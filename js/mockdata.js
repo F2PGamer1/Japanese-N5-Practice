@@ -13,7 +13,7 @@ function vocab(){return D().vocabData.map((x,i)=>({id:'w'+i,j:clean(x.j),k:clean
 function rules(){const out=[];D().grammarGuideData.forEach(g=>g.rules.forEach((r,i)=>{if(r[3]&&r[5])out.push({id:'r'+g.lesson+'-'+i,lesson:g.lesson,title:r[0],pat:r[1],jp:r[3],rom:r[4],bn:clean(r[5])})}));return out}
 let used=new Set();
 export function setAvoid(ids){used=new Set(ids||[])}
-function take(pool,n,ok){const f=shuf(pool.filter(x=>!used.has(x.id)&&(!ok||ok(x))));const g=shuf(pool.filter(x=>used.has(x.id)&&(!ok||ok(x))));return f.concat(g).slice(0,n)}
+function take(pool,n,ok){const f=shuf(pool.filter(x=>!used.has(x.id)&&(!ok||ok(x))));const g=shuf(pool.filter(x=>used.has(x.id)&&(!ok||ok(x))));const chosen=f.concat(g).slice(0,n);chosen.forEach(x=>used.add(x.id));return chosen}
 function mk(type,o){return Object.assign({type,marks:MARKS},o)}
 function finish(q,answerText,distract,n=4){const seen=new Set([answerText]),w=[];for(const d of shuf(distract)){if(d&&!seen.has(d)){seen.add(d);w.push(d);if(w.length>=n-1)break}}if(w.length<n-1)return null;const o=shuf([answerText].concat(w));q.options=o;q.answer=o.indexOf(answerText);return q}
 function build(spec,gens){const out=[];for(const [t,n] of spec){const items=gens[t](n+4);out.push(...items.slice(0,n))}return out}
@@ -35,7 +35,6 @@ export function buildGrammarReading(){return buildLanguage().filter(q=>GRAMMAR_T
 export function buildListening(){
  const V=vocab(),VK=V.filter(x=>x.k&&x.k!==x.j),R=rules();
  const wordQs=take(V,6).map(w=>finish(mk('lw',{id:'listen-word-'+w.id,say:w.j,label:'Listen to the word and choose its meaning.',exp:'You heard '+w.j+' ('+w.u+'), meaning '+w.b+'.'}),w.b,V.filter(x=>x.b!==w.b&&x.j!==w.j).map(x=>x.b))).filter(Boolean);
- const keyQs=take(VK,6).map(w=>finish(mk('lw',{id:'listen-key-'+w.id,say:w.j,label:'Listen carefully and choose the matching written word.',exp:'You heard '+w.j+', written '+w.k+'.'}),w.k,VK.filter(x=>x.k!==w.k&&x.j!==w.j).map(x=>x.k))).filter(Boolean);
  const taskQs=take(R,6).map(r=>finish(mk('ls',{id:'listen-task-'+r.id,say:r.jp,label:'Listen and choose the meaning of the sentence.',exp:r.jp+' ('+r.rom+') means '+r.bn+'.'}),r.bn,R.filter(x=>x.bn!==r.bn&&x.lesson!==r.lesson).map(x=>x.bn))).filter(Boolean);
  const expression=[
   ['あさ、がっこうへ いきます。','🏫','Choose the expression that fits this situation.','いってきます。',['いってきます。','いただきます。','おやすみなさい。','ただいま。']],
