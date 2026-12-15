@@ -11,7 +11,7 @@ fn ModuleCard(
 ) -> impl IntoView {
     view! {
         <button class="module-card" on:click=move |_| on_open.run(())>
-            <span class=\{format!("module-icon {tone}")}>{icon}</span>
+            <span class=format!("module-icon {tone}")}>{icon}</span>
             <span class="module-tag">{number}</span>
             <h3>{title}</h3>
             <p>{description}</p>
