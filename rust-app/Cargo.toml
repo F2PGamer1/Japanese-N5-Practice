@@ -1,0 +1,10 @@
+[package]
+name = "japanese-n5-practice"
+version = "0.1.0"
+edition = "2021"
+description = "Japanese N5 Practice — Rust + WebAssembly edition"
+license = "MIT"
+
+[dependencies]
+leptos = { version = "0.8", features = ["csr"] }
+console_error_panic_hook = "0.1"
