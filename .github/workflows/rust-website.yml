@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: Test Rust website builder
-        run: cargo test --locked
+        run: cargo test
       - name: Build website using Rust
         run: cargo run --release --bin build-site
       - name: Prepare Pages artifact
