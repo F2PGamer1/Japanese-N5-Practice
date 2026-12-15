@@ -1,4 +1,5 @@
 import './fx.js';
+import './ambient.js';
 import {bind,burst} from './fx.js';
 import {state,save,onChange,level,todayCount,liveStreak} from './store.js';
 import * as A from './audio.js';
