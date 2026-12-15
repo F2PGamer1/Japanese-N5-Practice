@@ -12,6 +12,12 @@
 <link rel="stylesheet" href="css/glass.css">
 <link rel="stylesheet" href="css/depth.css">
 <link rel="stylesheet" href="css/mock.css">
+<style>
+#musicPlayer{margin-top:12px;width:260px;max-width:min(260px,78vw);overflow:hidden;border-radius:12px;background:#090817}
+#musicPlayer[hidden]{display:none}
+#musicPlayer iframe{display:block;width:260px;max-width:100%;height:200px;border:0;border-radius:12px}
+.music-credit{display:block;margin-top:7px;font-size:11px;opacity:.72;line-height:1.4}
+</style>
 <script>try{var t=JSON.parse(localStorage.getItem('n5dojo.v3')).set.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -31,7 +37,9 @@
       <div class="pop">
         <button id="bMute" class="btn sm" aria-pressed="false">Sound on</button>
         <button id="bMusic" class="btn sm" aria-pressed="false">Music off</button>
-        <label class="vol">Volume <input id="vol" type="range" min="0" max="1" step="0.05" aria-label="Volume"></label>
+        <label class="vol">SFX volume <input id="vol" type="range" min="0" max="1" step="0.05" aria-label="Sound effects volume"></label>
+        <div id="musicPlayer" hidden aria-label="RADWIMPS Suzume music player"></div>
+        <span class="music-credit">Music: “Suzume feat. Toaka” · RADWIMPS · Official YouTube player</span>
         <button id="bTheme" class="btn sm">Light theme</button>
       </div>
     </details>
