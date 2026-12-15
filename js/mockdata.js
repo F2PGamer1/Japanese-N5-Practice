@@ -78,12 +78,12 @@ export function buildListening(){
  ];
  const keyQs=key.map((x,i)=>finish(mk('lw',{id:'listen-key-'+i,say:x[0],label:'Listen for the key information and choose the answer.',exp:'Key information: '+x[1]}),x[1],x[2].filter(o=>o!==x[1]))).filter(Boolean);
  const expression=[
-  ['あさ、がっこうへ いきます。','🏫','Choose the expression that fits this situation.','いってきます。',['いってきます。','いただきます。','おやすみなさい。','ただいま。']],
-  ['ともだちに はじめて あいました。','🤝','Choose the suitable greeting.','はじめまして。',['はじめまして。','ごちそうさまでした。','おかえりなさい。','おやすみなさい。']],
-  ['ごはんを たべる まえです。','🍚','Choose what the person should say.','いただきます。',['いただきます。','ごちそうさまでした。','いってらっしゃい。','こんばんは。']],
-  ['よる、ねる まえです。','🌙','Choose the suitable expression.','おやすみなさい。',['おやすみなさい。','おはようございます。','いってきます。','ただいま。']],
-  ['ひとに みちを ききたいです。','🗺️','Choose the polite way to get someone’s attention.','すみません。',['すみません。','いただきます。','さようなら。','おかえりなさい。']],
-  ['ともだちが かえって きました。','🏠','Choose what you say when someone comes home.','おかえりなさい。',['おかえりなさい。','いってきます。','はじめまして。','おやすみなさい。']]
+  ['あさ、がっこうへ いきます。','school','Choose the expression that fits this situation.','いってきます。',['いってきます。','いただきます。','おやすみなさい。','ただいま。']],
+  ['ともだちに はじめて あいました。','greeting','Choose the suitable greeting.','はじめまして。',['はじめまして。','ごちそうさまでした。','おかえりなさい。','おやすみなさい。']],
+  ['ごはんを たべる まえです。','meal','Choose what the person should say.','いただきます。',['いただきます。','ごちそうさまでした。','いってらっしゃい。','こんばんは。']],
+  ['よる、ねる まえです。','night','Choose the suitable expression.','おやすみなさい。',['おやすみなさい。','おはようございます。','いってきます。','ただいま。']],
+  ['ひとに みちを ききたいです。','map','Choose the polite way to get someone’s attention.','すみません。',['すみません。','いただきます。','さようなら。','おかえりなさい。']],
+  ['ともだちが かえって きました。','home','Choose what you say when someone comes home.','おかえりなさい。',['おかえりなさい。','いってきます。','はじめまして。','おやすみなさい。']]
  ];
  const verbalQs=expression.map((x,i)=>finish(mk('lk',{id:'listen-expression-'+i,say:x[0],visual:x[1],label:x[2],exp:'Situation: '+x[0]+' Best expression: '+x[3]}),x[3],x[4].filter(o=>o!==x[3]))).filter(Boolean);
  const quick=[
