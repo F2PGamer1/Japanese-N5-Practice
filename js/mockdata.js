@@ -29,26 +29,16 @@ export function buildLanguage(){
   {id:'ctx7',j:'ともだちに ___。',a:'あいます',o:['あいます','かえります','はしります','あらいます'],e:'You meet a friend.'},
   {id:'ctx8',j:'てがみを ___。',a:'かきます',o:['かきます','ききます','のみます','およぎます'],e:'You write a letter.'}
  ];
- const passages=[];
- for(let lesson=1;lesson<=25;lesson++){
-  const items=R.filter(x=>x.lesson===lesson);
-  if(items.length>=2){const selected=items.slice(0,3);passages.push({id:'passage-'+lesson,jp:selected.map(x=>x.jp).join(' '),bn:selected.map(x=>x.bn).join('。 '),lesson})}
- }
- const composition=[
-  {id:'comp1',p:'Choose the sentence with the correct word order.',a:'わたしは きのう ともだちと えいがを みました。',o:['わたしは きのう ともだちと えいがを みました。','わたしは えいがを きのう みました ともだちと。','きのう みました わたしは ともだちと えいがを。','ともだちと わたしは みました きのう えいがを。']},
-  {id:'comp2',p:'Choose the sentence with the correct word order.',a:'あした ７じに うちを でます。',o:['あした ７じに うちを でます。','７じに あした でます うちを。','うちを あした でます ７じに。','でます うちを ７じに あした。']},
-  {id:'comp3',p:'Choose the sentence with the correct word order.',a:'これは わたしの あたらしい ほんです。',o:['これは わたしの あたらしい ほんです。','わたしの これは ほんです あたらしい。','あたらしい ほんです これは わたしの。','ほんです これは あたらしい わたしの。']},
-  {id:'comp4',p:'Choose the sentence with the correct word order.',a:'わたしは まいにち にほんごを べんきょうします。',o:['わたしは まいにち にほんごを べんきょうします。','にほんごを わたしは べんきょうします まいにち。','べんきょうします まいにち わたしは にほんごを。','まいにち にほんごを べんきょうします わたしは。']},
-  {id:'comp5',p:'Choose the sentence with the correct word order.',a:'にちようびに かぞくと こうえんへ いきます。',o:['にちようびに かぞくと こうえんへ いきます。','こうえんへ いきます にちようびに かぞくと。','かぞくと にちようびに いきます こうえんへ。','いきます こうえんへ かぞくと にちようびに。']},
-  {id:'comp6',p:'Choose the sentence with the correct word order.',a:'きのう こうえんで こどもが あそびました。',o:['きのう こうえんで こどもが あそびました。','こどもが あそびました きのう こうえんで。','あそびました こうえんで きのう こどもが。','こうえんで きのう あそびました こどもが。']}
- ];
- const textGrammar=[
-  {id:'tg1',p:'わたしは がくせいです。まいあさ ７じ ___ おきます。８じに がっこうへ いきます。',a:'に',o:['に','で','を','へ']},
-  {id:'tg2',p:'きのう ともだち ___ えいがを みました。とても おもしろかったです。',a:'と',o:['と','を','へ','が']},
-  {id:'tg3',p:'にちようびは うち ___ ほんを よみます。ときどき おんがくも ききます。',a:'で',o:['で','に','を','へ']},
-  {id:'tg4',p:'わたしは コーヒー ___ のみません。おちゃを のみます。',a:'は',o:['は','を','に','で']},
-  {id:'tg5',p:'これは わたし ___ かさです。あそこに つくえが あります。',a:'の',o:['の','は','を','へ']},
-  {id:'tg6',p:'あした あめ ___、うちに います。テレビを みます。',a:'なら',o:['なら','まで','から','しか']}
+ const reading=[
+  {id:'read1',p:'わたしは マリアです。まいあさ ７じに おきます。８じに がっこうへ いきます。\nマリアさんは なんじに おきますか。',a:'７じ',o:['６じ','７じ','８じ','９じ'],exp:'マリアさんは ７じに おきます。'},
+  {id:'read2',p:'わたしの かぞくは ４にんです。ちちと ははと あにと わたしです。\nかぞくは なんにんですか。',a:'４にん',o:['２にん','３にん','４にん','５にん'],exp:'家族は４人です。'},
+  {id:'read3',p:'きのう デパートへ いきました。くつを かいました。かばんは かいませんでした。\nなにを かいましたか。',a:'くつ',o:['ぼうし','くつ','かばん','ほん'],exp:'くつを かいました。'},
+  {id:'read4',p:'どようびは ともだちと こうえんへ いきます。そこで サッカーを します。\nどようびに なにを しますか。',a:'サッカーを します',o:['えいがを みます','ほんを よみます','サッカーを します','べんきょうします'],exp:'こうえんで サッカーを します。'},
+  {id:'read5',p:'としょかんは げつようびから きんようびまで あいています。どようびと にちようびは やすみです。\nとしょかんは いつ やすみですか。',a:'どようびと にちようび',o:['げつようびと かようび','すいようび','きんようび','どようびと にちようび'],exp:'週末は休みです。'},
+  {id:'read6',p:'きょうは あめです。わたしは うちで おんがくを ききます。テレビは みません。\nきょう、なにを しますか。',a:'おんがくを ききます',o:['こうえんへ いきます','テレビを みます','おんがくを ききます','かいものを します'],exp:'うちで おんがくを ききます。'},
+  {id:'read7',p:'この レストランは １１じに はじまります。ひるごはんは １２じから ２じまでです。\nレストランは なんじに はじまりますか。',a:'１１じ',o:['１０じ','１１じ','１２じ','２じ'],exp:'１１じに はじまります。'},
+  {id:'read8',p:'たなかさんの たんじょうびは ５がつ １０にちです。プレゼントに とけいを もらいました。\nたなかさんは なにを もらいましたか。',a:'とけい',o:['ほん','かさ','とけい','くつ'],exp:'とけいを もらいました。'},
+  {id:'read9',p:'わたしは まいにち バスで かいしゃへ いきます。きょうは バスが きませんでしたから、タクシーで いきました。\nきょう、なにで かいしゃへ いきましたか。',a:'タクシー',o:['バス','でんしゃ','じてんしゃ','タクシー'],exp:'今日はタクシーで行きました。'}
  ];
  const paraphrases=[
   ['とても','たいへん'],['すこし','ちょっと'],['たくさん','いっぱい'],['だれ','どなた'],['なんさい','おいくつ'],['きれい','うつくしい'],['ちかく','そば'],['はやく','すぐに'],['よく','じょうずに']
@@ -62,7 +52,7 @@ export function buildLanguage(){
    return take(P,n).map(x=>{const q=mk('gp',{id:x.id,prompt:x.j,label:'Choose the word that fits the blank.',exp:'Correct: '+x.b+'. '+clean(x.u)});const op=x.options.includes(x.b)?x.options:x.options.concat(x.b);return finish(q,x.b,op.filter(o=>o!==x.b),Math.min(4,op.length))}).filter(Boolean)},
   g2:n=>take(composition,n).map(x=>finish(mk('g2',{id:x.id,prompt:x.p,label:x.p,exp:'Correct sentence: '+x.a}),x.a,x.o.filter(o=>o!==x.a))).filter(Boolean),
   g3:n=>take(textGrammar,n).map(x=>finish(mk('g3',{id:x.id,prompt:x.p,label:'Choose the particle or word that completes the short text.',exp:'Correct answer: '+x.a}),x.a,x.o.filter(o=>o!==x.a))).filter(Boolean),
-  rd:n=>take(passages,n).map(r=>finish(mk('rd',{id:r.id,prompt:r.jp,label:'Read the short passage and choose its meaning.',exp:'Passage meaning: '+r.bn+' (Lesson '+r.lesson+').'}),r.bn,passages.filter(x=>x.id!==r.id).map(x=>x.bn))).filter(Boolean)};
+  rd:n=>take(reading,n).map(r=>finish(mk('rd',{id:r.id,prompt:r.p,label:'Read the passage and answer the question.',exp:r.exp}),r.a,r.o.filter(o=>o!==r.a))).filter(Boolean)};
  let qs=build([['kr',9],['ort',9],['km',8],['vm',9],['gp',8],['g2',4],['g3',4],['rd',9]],gens);
  const need=LANG_N-qs.length;if(need>0)qs=qs.concat(gens.vm(need+4).slice(0,need));
  qs.forEach((q,i)=>q.n=i+1);return qs}
