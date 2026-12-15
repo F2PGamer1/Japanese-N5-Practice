@@ -17,15 +17,15 @@ function draw(still){
  for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.vy+=.12;b.x+=b.vx;b.y+=b.vy;b.r+=b.vr;b.ph+=.1;b.life--;if(b.life<=0){bits.splice(i,1);continue}tx.globalAlpha=Math.min(1,b.life/30);tx.fillStyle=b.c;petal(tx,b)}
  tx.globalAlpha=1}
 function loop(){if(!document.hidden)draw(false);raf=requestAnimationFrame(loop)}
-export function burst(x=innerWidth/2,y=innerHeight/2,n=50){if(RM)return;const cols=['#f6a6bf','#ef4b33','#e0b861','#fff3d6','#5fd39a'];for(let i=0;i<n;i++){const a=Math.random()*6.28,v=3+Math.random()*7;bits.push({x,y,s:3+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,ph:Math.random()*6,c:cols[i%cols.length],life:60+Math.random()*50})}}
+export function burst(x=innerWidth/2,y=innerHeight/2,n=50){if(RM||matchMedia('(pointer:coarse)').matches)return;const cols=['#f6a6bf','#ef4b33','#e0b861','#fff3d6','#5fd39a'];for(let i=0;i<n;i++){const a=Math.random()*6.28,v=3+Math.random()*7;bits.push({x,y,s:3+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,ph:Math.random()*6,c:cols[i%cols.length],life:60+Math.random()*50})}}
 export function countUp(el,to,ms=1200){if(RM){el.textContent=to;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 export function reveal(root){const els=[...root.querySelectorAll('.rv')];if(!('IntersectionObserver'in window)||RM){els.forEach(e=>e.classList.add('in'));return}const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});els.forEach(e=>io.observe(e))}
 export function bind(root){root.querySelectorAll('[data-par]').forEach(e=>e.style.setProperty('--k',e.dataset.par));reveal(root)}
 size();addEventListener('resize',size);
-const N=Math.round(Math.min(46,Math.max(18,innerWidth/28)));
+const coarse=matchMedia('(pointer:coarse)').matches;const N=coarse?7:Math.round(Math.min(46,Math.max(18,innerWidth/28)));
 for(let i=0;i<N;i++)petals.push(mk(true));
-if(RM)draw(true);else raf=requestAnimationFrame(loop);
-if(!RM){
+if(RM||coarse)draw(true);else raf=requestAnimationFrame(loop);
+if(!RM&&!coarse){
  addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(fine){const r=document.documentElement.style;r.setProperty('--px',(e.clientX/innerWidth-.5)*2);r.setProperty('--py',(e.clientY/innerHeight-.5)*2)}},{passive:true});
  addEventListener('pointerdown',e=>burst(e.clientX,e.clientY,10),{passive:true});
  let last=null;
