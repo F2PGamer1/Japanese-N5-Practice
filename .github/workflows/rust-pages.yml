@@ -1,35 +1,36 @@
-name: Rust WebAssembly site
+name: Publish original Japanese N5 website
 on:
   push:
     branches: [main]
     paths:
-      - "rust-app/**"
+      - "index.html"
       - ".github/workflows/rust-pages.yml"
+      - "rust-app/**"
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: "pages"
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Rust WASM target
-        run: rustup target add wasm32-unknown-unknown
-      - name: Install Trunk
-        uses: jetli/trunk-action@v0.5.0
-        with:
-          version: latest
-      - name: Build Leptos app
-        working-directory: rust-app
-        run: trunk build --release --public-url /Japanese-N5-Practice/
+      - name: Prepare the original root website
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: rust-app/dist
+          path: _site
+
   deploy:
     environment:
       name: github-pages
@@ -37,6 +38,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy original website to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
