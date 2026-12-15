@@ -1,12 +1,12 @@
 /* JLPT N5 mock test item builder. Every item is derived from the site's own content in assets/data.js. */
 const D=()=>window.JP_DATA;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-export const MARKS=3;
+export const MARKS=1;
 export const LANG_N=50,LIS_N=24;
 export const TYPES={
  kr:'Mondai 1 · Kanji reading',ort:'Mondai 2 · Orthography',km:'Mondai 3 · Kanji meaning',vm:'Mondai 4 · Word meaning',gp:'Grammar · Sentence grammar',rd:'Reading · Sentence comprehension',
  lw:'Listening Mondai 2 · Key points',lk:'Listening Mondai 3 · Verbal expressions',ls:'Listening Mondai 1 · Task comprehension',lq:'Listening Mondai 4 · Quick response'};
-export const VOCAB_TYPES=['kr','ort','km','vm'],GRAMMAR_TYPES=['gp','rd'],LANG_TYPES=['kr','ort','km','vm','gp','rd'],LIS_TYPES=['lw','lk','ls'];
+export const VOCAB_TYPES=['kr','ort','km','vm'],GRAMMAR_TYPES=['gp','rd'],LANG_TYPES=['kr','ort','km','vm','gp','rd'],LIS_TYPES=['ls','lw','lk','lq'];
 const clean=s=>String(s==null?'':s).trim();
 const firstBn=s=>{const t=clean(s).split(/[;；।]/)[0].trim();return t.length>60?t.slice(0,58)+'…':t};
 function vocab(){return D().vocabData.map((x,i)=>({id:'w'+i,j:clean(x.j),k:clean(x.k),u:clean(x.u),b:firstBn(x.b),l:x.l})).filter(x=>x.j&&x.b)}
@@ -30,8 +30,8 @@ export function buildLanguage(){
  let qs=build([['kr',7],['ort',6],['km',5],['vm',7],['gp',14],['rd',11]],gens);
  const need=LANG_N-qs.length;if(need>0)qs=qs.concat(gens.vm(need+4).slice(0,need));
  qs.forEach((q,i)=>q.n=i+1);return qs}
-export function buildVocab(){return buildLanguage().filter(q=>VOCAB_TYPES.includes(q.type)).slice(0,22).map((q,i)=>({...q,n:i+1}))}
-export function buildGrammarReading(){return buildLanguage().filter(q=>GRAMMAR_TYPES.includes(q.type)).slice(0,18).map((q,i)=>({...q,n:i+1}))}
+export function buildVocab(){return buildLanguage().filter(q=>VOCAB_TYPES.includes(q.type)).slice(0,25).map((q,i)=>({...q,n:i+1}))}
+export function buildGrammarReading(){return buildLanguage().filter(q=>GRAMMAR_TYPES.includes(q.type)).slice(0,25).map((q,i)=>({...q,n:i+1}))}
 export function buildListening(){
  const V=vocab(),VK=V.filter(x=>x.k&&x.k!==x.j),R=rules();
  const wordQs=take(V,6).map(w=>finish(mk('lw',{id:'listen-word-'+w.id,say:w.j,label:'Listen to the word and choose its meaning.',exp:'You heard '+w.j+' ('+w.u+'), meaning '+w.b+'.'}),w.b,V.filter(x=>x.b!==w.b&&x.j!==w.j).map(x=>x.b))).filter(Boolean);
