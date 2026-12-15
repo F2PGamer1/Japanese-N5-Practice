@@ -4,8 +4,8 @@ import {state,save,onChange,level,todayCount,liveStreak} from './store.js';
 import * as A from './audio.js';
 import {$,$$,keys,toast,sleep} from './ui.js';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const R={home:()=>import('./home.js'),study:()=>import('./study.js'),quiz:()=>import('./quiz.js'),kana:()=>import('./kana.js'),kanji:()=>import('./kanji.js'),grammar:()=>import('./grammar.js'),dict:()=>import('./dict.js'),me:()=>import('./profile.js')};
-const NAMES={home:'Home',study:'Flashcards',quiz:'Quiz',kana:'Kana',kanji:'Kanji',grammar:'Grammar',dict:'Search',me:'Progress'};
+const R={home:()=>import('./home.js'),study:()=>import('./study.js'),quiz:()=>import('./quiz.js'),kana:()=>import('./kana.js'),kanji:()=>import('./kanji.js'),grammar:()=>import('./grammar.js'),dict:()=>import('./dict.js'),me:()=>import('./profile.js'),mock:()=>import('./mock.js')};
+const NAMES={home:'Home',study:'Flashcards',quiz:'Quiz',kana:'Kana',kanji:'Kanji',grammar:'Grammar',dict:'Search',me:'Progress',mock:'Mock Test'};
 let cleanup=null,cur='',tok=0;
 async function go(){
  const my=++tok;const h=(location.hash.replace(/^#\/?/,'')||'home').split('/')[0];const key=R[h]?h:'home';

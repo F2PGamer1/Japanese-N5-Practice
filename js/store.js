@@ -29,7 +29,9 @@ export const BADGES=[
 ['m50','🎴','50 Mastered','50 cards at box 4+',s=>mastered()>=50],
 ['spd','⚡','Speed Demon','20+ in a speed round',s=>s.speedBest>=20],
 ['goal','🎯','Goal Getter','Hit your daily goal',s=>s.goals>=1],
-['acc','💎','Sharp Mind','90% accuracy over 100 answers',s=>s.ans>=100&&s.ok/s.ans>=.9]];
+['acc','💎','Sharp Mind','90% accuracy over 100 answers',s=>s.ans>=100&&s.ok/s.ans>=.9],
+['mock','📝','Mock Passer','Score 80+ of 180 on a full mock test',s=>(s.mockBest||0)>=80],
+['mock2','🏆','Mock Ace','Score 150+ of 180 on a full mock test',s=>(s.mockBest||0)>=150]];
 export function checkBadges(){for(const b of BADGES){if(!S.badges[b[0]]&&b[4](S)){S.badges[b[0]]=dkey();bus('badge',b)}}save()}
 export function record(ok,item){
  const k=dkey();S.ans++;if(ok)S.ok++;S.hist[k]=(S.hist[k]||0)+1;

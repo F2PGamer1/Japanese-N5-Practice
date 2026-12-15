@@ -1,0 +1,124 @@
+/* JLPT N5 mock test: 120 marks Vocabulary + Grammar (75 min), 60 marks Listening (35 min). Exam rules, no live feedback. */
+import {state,save,addXP,checkBadges} from './store.js';
+import {sfx,ttsOK} from './audio.js';
+import {burst} from './fx.js';
+import {$,$$,esc,keys,modal,toast} from './ui.js';
+import {buildLanguage,buildListening,setAvoid,TYPES,LANG_TYPES,LIS_TYPES,MARKS} from './mockdata.js';
+const KEY='n5dojo.mock',PASS=80,MAXPLAY=2;
+const SEC={
+ lang:{name:'Vocabulary + Grammar',jp:'言語知識',max:120,mins:75,types:LANG_TYPES,build:buildLanguage,listen:false},
+ lis:{name:'Listening',jp:'聴解',max:60,mins:35,types:LIS_TYPES,build:buildListening,listen:true}};
+const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a:[]}catch(e){return[]}};
+const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a.slice(-30)))}catch(e){}};
+let run=null,tm=null,rootEl=null,clickGuard=null,unload=null;
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const when=t=>new Date(t).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function say(text){if(!ttsOK)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ja-JP';const v=speechSynthesis.getVoices().find(x=>/^ja/i.test(x.lang));if(v)u.voice=v;u.rate=.85;u.volume=Math.max(.5,state.set.vol||.6);speechSynthesis.speak(u)}catch(e){}}
+function stopAll(){clearInterval(tm);tm=null;keys.fn=null;try{ttsOK&&speechSynthesis.cancel()}catch(e){}
+ if(clickGuard){document.removeEventListener('click',clickGuard,true);clickGuard=null}
+ if(unload){removeEventListener('beforeunload',unload);unload=null}}
+export function render(root){
+ rootEl=root;
+ if(run&&run.view==='result')return lobbyOrKeep(root);
+ lobby(root);return()=>{stopAll();run=null}}
+function lobbyOrKeep(root){lobby(root);return()=>{stopAll();run=null}}
+/* ---------- lobby ---------- */
+function lobby(root){
+ stopAll();run=null;const h=load();
+ const best=(k)=>h.reduce((m,a)=>a.sections[k]?Math.max(m,a.sections[k].score):m,0);
+ const cnt=k=>h.filter(a=>a.sections[k]).length;
+ const fullBest=h.filter(a=>a.mode==='full').reduce((m,a)=>Math.max(m,a.total),0);
+ const bar=(k)=>'<div class="mrow"><span>'+esc(SEC[k].name)+'</span><div class="pbar"><i style="width:'+(best(k)/SEC[k].max*100)+'%"></i></div><b>'+best(k)+' / '+SEC[k].max+'</b></div>';
+ root.innerHTML='<section class="wrap"><p class="eyebrow">模試 · JLPT N5 Mock Test</p><div class="head"><h2>Sit a full mock exam</h2></div>'+
+ '<p class="muted">Exam conditions: timed sections, no feedback until you submit, answers can be changed until the section is submitted. All items are drawn from this site\u2019s own vocabulary, kanji and grammar lessons.</p>'+
+ '<div class="grid g3 mstats"><div class="card stat" data-tilt><b>'+fullBest+'<small>/180</small></b><span>Best full mock</span></div><div class="card stat" data-tilt><b>'+h.length+'</b><span>Attempts</span></div><div class="card stat" data-tilt><b>'+(fullBest>=PASS?'Pass':'Not yet')+'</b><span>Benchmark: '+PASS+' / 180</span></div></div>'+
+ '<div class="grid g3 mstart">'+
+ '<div class="card tile" data-tilt><div class="k">180</div><h3>Full mock test</h3><p>Vocabulary + Grammar (120 marks, 75 min) then Listening (60 marks, 35 min).</p><button class="btn pri" data-m="full">Start full mock</button></div>'+
+ '<div class="card tile" data-tilt><div class="k">120</div><h3>Vocabulary + Grammar</h3><p>40 questions, 3 marks each, 75 minutes.</p><button class="btn" data-m="lang">Language section only</button></div>'+
+ '<div class="card tile" data-tilt><div class="k">60</div><h3>Listening</h3><p>20 questions, 3 marks each, 35 minutes. Each item plays up to twice.</p><button class="btn" data-m="lis">Listening only</button></div></div>'+
+ '<h3 style="margin-top:2rem">Your progress by section</h3><div class="card">'+bar('lang')+bar('lis')+'<p class="muted" style="margin:.6rem 0 0;font-size:.8rem">Best scores. Language attempts: '+cnt('lang')+' · Listening attempts: '+cnt('lis')+'</p></div>'+
+ '<h3 style="margin-top:2rem">Past attempts</h3>'+(h.length?'<div class="card"><table class="mtab"><thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Vocab + Grammar</th><th scope="col">Listening</th><th scope="col">Total</th></tr></thead><tbody>'+h.slice().reverse().slice(0,10).map(a=>'<tr><td>'+esc(when(a.t))+'</td><td>'+(a.mode==='full'?'Full':a.mode==='lang'?'Language':'Listening')+'</td><td>'+(a.sections.lang?a.sections.lang.score+'/120':'-')+'</td><td>'+(a.sections.lis?a.sections.lis.score+'/60':'-')+'</td><td><b>'+a.total+'/'+a.max+'</b>'+(a.mode==='full'?(a.total>=PASS?' <span class="mpass">pass</span>':' <span class="mfail">below 80</span>'):'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No attempts yet. Your first one will appear here.</p>')+
+ '<p class="muted" style="font-size:.8rem">Practice approximation of the JLPT N5 format. The official pass benchmark is 80 out of 180. Every new attempt draws a fresh set of items.</p></section>';
+ $$('[data-m]',root).forEach(b=>b.onclick=()=>start(b.dataset.m));
+}
+/* ---------- run ---------- */
+function start(mode){
+ const h=load(),last=h.length?h[h.length-1].ids||[]:[];setAvoid(last);
+ const order=mode==='full'?['lang','lis']:[mode];
+ run={mode,order,si:0,done:{},view:'intro',ids:[],t0:Date.now()};
+ clickGuard=e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||!run||run.view==='result'||run.view==='intro-lobby')return;e.preventDefault();e.stopPropagation();const href=a.getAttribute('href');const m=modal('<h3>Leave the mock test?</h3><p>Your progress in this attempt will be lost.</p><div class="row"><button class="btn pri" id="ly">Leave</button><button class="btn" id="ls">Keep going</button></div>');$('#ls',m.el).onclick=m.close;$('#ly',m.el).onclick=()=>{m.close();stopAll();run=null;location.hash=href}};
+ document.addEventListener('click',clickGuard,true);
+ unload=e=>{if(run&&run.view!=='result'){e.preventDefault();e.returnValue=''}};addEventListener('beforeunload',unload);
+ intro();
+}
+function intro(){
+ const k=run.order[run.si],S=SEC[k];run.view='intro';keys.fn=null;
+ rootEl.innerHTML='<section class="wrap mintro"><p class="eyebrow">Section '+(run.si+1)+' of '+run.order.length+'</p><div class="card"><div class="tag">'+esc(S.jp)+'</div><h2>'+esc(S.name)+'</h2><ul class="mlist"><li><b>'+S.max+'</b> marks, '+(S.max/MARKS)+' questions, '+MARKS+' marks each</li><li>Time limit <b>'+S.mins+' minutes</b>. The section submits itself when time runs out.</li><li>Choose an answer with the mouse or keys <kbd>1</kbd> to <kbd>4</kbd>. Change it any time before you submit.</li><li>Move with the navigator, <kbd>\u2190</kbd> <kbd>\u2192</kbd>, and mark questions to revisit with <kbd>F</kbd>.</li><li>No right or wrong feedback until the results screen.</li>'+(S.listen?'<li>Each item is read aloud by your browser\u2019s Japanese voice. It plays once automatically, and you may replay it once (<kbd>P</kbd>). '+(ttsOK?'':'<b>Speech is not available in this browser, so the script will be shown instead.</b>')+'</li>':'')+'</ul><div class="row"><button class="btn pri" id="go">Begin section</button><button class="btn" id="ab">Back</button></div></div></section>';
+ $('#go').onclick=()=>begin(k);$('#ab').onclick=()=>{stopAll();run=null;lobby(rootEl)};$('#go').focus();
+}
+function begin(k){
+ const S=SEC[k],qs=S.build();run.ids=run.ids.concat(qs.map(q=>q.id));
+ run.cur={k,qs,ans:qs.map(()=>-1),flag:qs.map(()=>false),plays:qs.map(()=>0),i:0,end:Date.now()+S.mins*60000,warned:0};run.view='exam';
+ tm=setInterval(tick,500);
+ keys.fn=e=>{const c=run.cur;if(!c||run.view!=='exam')return;if(/^[1-4]$/.test(e.key)){pick(+e.key-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(c.i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(c.i-1)}else if(e.key==='f'||e.key==='F'){c.flag[c.i]=!c.flag[c.i];paint()}else if((e.key==='p'||e.key==='P')&&SEC[k].listen)replay()};
+ draw();
+}
+function tick(){const c=run&&run.cur;if(!c||run.view!=='exam')return;const left=(c.end-Date.now())/1000;const t=$('#mtm');if(t){t.textContent=fmt(left);t.classList.toggle('low',left<300)}
+ if(left<=300&&c.warned<1){c.warned=1;const a=$('#mlive');if(a)a.textContent='Five minutes remaining.'}
+ if(left<=60&&c.warned<2){c.warned=2;const a=$('#mlive');if(a)a.textContent='One minute remaining.'}
+ if(left<=0){toast('Time is up. The section was submitted.','\u23f1');finishSection(true)}}
+function draw(){
+ const c=run.cur,S=SEC[c.k];
+ rootEl.innerHTML='<section class="wrap mexam" aria-label="'+esc(S.name)+' exam"><div class="card mhead"><div><div class="tag">'+esc(S.jp)+' · '+esc(S.name)+' · '+S.max+' marks</div><div class="mmeta"><span id="mprog"></span></div></div><div class="mtimer"><span class="muted">Time left</span> <b id="mtm" role="timer" aria-label="Time left">'+fmt((c.end-Date.now())/1000)+'</b></div><button class="btn pri" id="msub">Submit section</button></div><div id="mlive" class="sr" aria-live="polite"></div><div class="mbody"><nav class="card mnav" aria-label="Question navigator"><div id="mgrid"></div><p class="muted mleg"><i class="a"></i>answered <i class="f"></i>marked <i class="c"></i>current</p></nav><div id="mq"></div></div></section>';
+ $('#msub').onclick=askSubmit;
+ $('#mgrid').innerHTML=c.qs.map((q,i)=>'<button type="button" data-i="'+i+'"></button>').join('');
+ $$('#mgrid button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+ paint(true);
+}
+function go(i){const c=run.cur;if(i<0||i>=c.qs.length)return;c.i=i;paint(true)}
+function paint(focusQ){
+ const c=run.cur,S=SEC[c.k],q=c.qs[c.i],N=c.qs.length;if(!q)return;
+ const answered=c.ans.filter(a=>a>=0).length;
+ $('#mprog').textContent='Question '+(c.i+1)+' of '+N+' · answered '+answered+' / '+N;
+ $$('#mgrid button').forEach((b,i)=>{b.className=(c.ans[i]>=0?'a ':'')+(c.flag[i]?'f ':'')+(i===c.i?'c':'');b.textContent=i+1;b.setAttribute('aria-label','Question '+(i+1)+(c.ans[i]>=0?', answered':', not answered')+(c.flag[i]?', marked for review':''));if(i===c.i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
+ let top='';
+ if(S.listen){const left=MAXPLAY-c.plays[c.i];top='<div class="mlis"><button type="button" class="btn sm" id="mpl"'+(left<=0||!ttsOK?' disabled':'')+' aria-label="Replay audio, '+Math.max(0,left)+' plays left">\ud83d\udd0a '+(c.plays[c.i]?'Replay':'Play')+'</button><span class="muted" id="mpc">Plays left: '+Math.max(0,left)+'</span>'+(ttsOK?'':'<div class="mscript lang-jp" lang="ja">'+esc(q.say)+'</div>')+'</div>'}
+ else top='<div class="big mp" lang="ja">'+esc(q.prompt)+'</div>'+(q.sub?'<div class="mid muted" lang="ja">'+esc(q.sub)+'</div>':'');
+ $('#mq').innerHTML='<div class="card qcard mqcard"><div class="tag">'+esc(TYPES[q.type])+' · '+MARKS+' marks</div><h3 class="mlab" id="mlab">'+esc(q.label)+'</h3>'+top+'</div><div class="opts" role="radiogroup" aria-labelledby="mlab">'+q.options.map((o,i)=>'<button type="button" role="radio" class="opt'+(c.ans[c.i]===i?' sel':'')+'" aria-checked="'+(c.ans[c.i]===i)+'" data-i="'+i+'"><kbd>'+(i+1)+'</kbd><span lang="ja">'+esc(o)+'</span></button>').join('')+'</div><div class="row mctl"><button type="button" class="btn" id="mpv"'+(c.i===0?' disabled':'')+'>\u2190 Previous</button><button type="button" class="btn" id="mfl" aria-pressed="'+c.flag[c.i]+'">'+(c.flag[c.i]?'Unmark':'Mark for review')+' (F)</button><button type="button" class="btn pri" id="mnx"'+(c.i===N-1?' disabled':'')+'>Next \u2192</button></div>';
+ $$('#mq .opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+ $('#mpv').onclick=()=>go(c.i-1);$('#mnx').onclick=()=>go(c.i+1);$('#mfl').onclick=()=>{c.flag[c.i]=!c.flag[c.i];paint()};
+ const pl=$('#mpl');if(pl)pl.onclick=replay;
+ if(S.listen&&focusQ&&c.plays[c.i]===0&&ttsOK){c.plays[c.i]=1;setTimeout(()=>{if(run&&run.cur===c&&c.i===q.n-1){say(q.say);const p=$('#mpc');if(p)p.textContent='Plays left: '+(MAXPLAY-1);const b=$('#mpl');if(b){b.textContent='\ud83d\udd0a Replay';b.setAttribute('aria-label','Replay audio, '+(MAXPLAY-1)+' plays left')}}},350)}
+ if(focusQ){const m=$('#mq .opt');if(m&&document.activeElement&&document.activeElement.tagName==='BODY')m.focus({preventScroll:true})}
+}
+function replay(){const c=run.cur,q=c.qs[c.i];if(!ttsOK||c.plays[c.i]>=MAXPLAY||c.plays[c.i]<1)return;c.plays[c.i]++;say(q.say);paint()}
+function pick(i){const c=run.cur,q=c.qs[c.i];if(!q||i>=q.options.length)return;c.ans[c.i]=i;sfx('tap');paint()}
+function askSubmit(){
+ const c=run.cur,un=c.ans.filter(a=>a<0).length,fl=c.flag.filter(Boolean).length;
+ const m=modal('<h3>Submit this section?</h3><p>'+(un?'<b>'+un+'</b> question'+(un>1?'s are':' is')+' unanswered. ':'All questions are answered. ')+(fl?fl+' marked for review. ':'')+'You cannot change answers after submitting.</p><div class="row"><button class="btn pri" id="sy">Submit section</button><button class="btn" id="sn">Keep working</button></div>');
+ $('#sn',m.el).onclick=m.close;$('#sy',m.el).onclick=()=>{m.close();finishSection(false)};$('#sn',m.el).focus();
+}
+function finishSection(auto){
+ if(run.view!=='exam')return;const c=run.cur;clearInterval(tm);tm=null;keys.fn=null;try{ttsOK&&speechSynthesis.cancel()}catch(e){}
+ document.querySelectorAll('.mask').forEach(m=>m.remove());
+ const types={};let correct=0;
+ c.qs.forEach((q,i)=>{const t=types[q.type]||(types[q.type]={ok:0,n:0});t.n++;if(c.ans[i]===q.answer){t.ok++;correct++}});
+ run.done[c.k]={score:correct*MARKS,max:c.qs.length*MARKS,correct,n:c.qs.length,types,qs:c.qs,ans:c.ans,auto:!!auto};
+ run.si++;run.cur=null;
+ if(run.si<run.order.length){run.view='intro';intro()}else result();
+}
+function result(){
+ run.view='result';stopAll();
+ const tot=run.order.reduce((s,k)=>s+run.done[k].score,0),max=run.order.reduce((s,k)=>s+run.done[k].max,0),full=run.mode==='full';
+ const sections={};run.order.forEach(k=>{const d=run.done[k];const ty={};for(const t in d.types)ty[t]=[d.types[t].ok,d.types[t].n];sections[k]={score:d.score,max:d.max,types:ty}});
+ const h=load();h.push({t:Date.now(),mode:run.mode,total:tot,max,sections,ids:run.ids,dur:Math.round((Date.now()-run.t0)/1000)});store(h);
+ if(full){state.mockBest=Math.max(state.mockBest||0,tot);save()}
+ addXP(Math.round(tot/3));checkBadges();
+ const pass=full&&tot>=PASS;if(pass||tot/max>=.8){burst(innerWidth/2,innerHeight/3,90);sfx('level')}else sfx('good');
+ const wrong=[];run.order.forEach(k=>{const d=run.done[k];d.qs.forEach((q,i)=>{if(d.ans[i]!==q.answer)wrong.push({k,q,a:d.ans[i]})})});
+ const secCard=k=>{const d=run.done[k],S=SEC[k];return '<div class="card msec"><div class="tag">'+esc(S.jp)+'</div><h3>'+esc(S.name)+'</h3><div class="mbig">'+d.score+'<small> / '+S.max+'</small></div><div class="pbar"><i style="width:'+(d.score/S.max*100)+'%"></i></div><p class="muted">'+d.correct+' of '+d.n+' correct'+(d.auto?' · submitted automatically when time ran out':'')+'</p><table class="mtab"><thead><tr><th scope="col">Question type</th><th scope="col">Correct</th><th scope="col">Marks</th></tr></thead><tbody>'+S.types.filter(t=>d.types[t]).map(t=>'<tr><td>'+esc(TYPES[t])+'</td><td>'+d.types[t].ok+' / '+d.types[t].n+'</td><td>'+d.types[t].ok*MARKS+' / '+d.types[t].n*MARKS+'</td></tr>').join('')+'</tbody></table></div>'};
+ rootEl.innerHTML='<section class="wrap mres"><p class="eyebrow">Results · 結果</p><div class="card mtotal" data-tilt><div class="tag">'+(full?'Total score':'Section score')+'</div><div class="mbig xl">'+tot+'<small> / '+max+'</small></div>'+(full?'<p class="mverdict '+(pass?'ok':'no')+'">'+(pass?'Above the official benchmark of '+PASS+' / 180. Well done.':'Below the official benchmark of '+PASS+' / 180. Keep practising.')+'</p>':'<p class="muted">Section practice. The official benchmark of '+PASS+' / 180 applies to the full test.</p>')+(full?'<div class="mgauge" role="img" aria-label="Score '+tot+' of 180, benchmark '+PASS+'"><i style="width:'+(tot/180*100)+'%"></i><u style="left:'+(PASS/180*100)+'%"></u></div><p class="muted" style="font-size:.8rem">Marker shows the '+PASS+' point benchmark.</p>':'')+'<div class="row" style="justify-content:center"><button class="btn pri" id="nw">New attempt (fresh items)</button><button class="btn" id="lb">Mock test home</button></div></div><div class="grid g2">'+run.order.map(secCard).join('')+'</div>'+
+ '<h3 style="margin-top:2rem">Review: '+wrong.length+' to learn from</h3>'+(wrong.length?'<div class="mwrong">'+wrong.map(w=>'<details class="card"><summary><span class="tag">'+esc(TYPES[w.q.type])+'</span> '+(SEC[w.k].listen?'Listening Q'+w.q.n+': '+esc(w.q.say):'Q'+w.q.n+': <span lang="ja">'+esc(w.q.prompt)+'</span>')+'</summary><p>Your answer: <b class="no">'+(w.a>=0?esc(w.q.options[w.a]):'No answer')+'</b></p><p>Correct answer: <b class="okk">'+esc(w.q.options[w.q.answer])+'</b></p><p class="muted">'+esc(w.q.exp)+'</p></details>').join('')+'</div>':'<p class="muted">A perfect score. Nothing to review.</p>')+'</section>';
+ $('#nw').onclick=()=>{const m=run.mode;stopAll();run=null;start(m)};
+ $('#lb').onclick=()=>{stopAll();run=null;lobby(rootEl)};
+}
