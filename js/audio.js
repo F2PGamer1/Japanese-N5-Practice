@@ -18,9 +18,10 @@ export function startMusic(){
  player=document.createElement('iframe');
  player.title='RADWIMPS - Suzume feat. Toaka (official YouTube player)';
  player.width='260';player.height='200';
- player.src='https://www.youtube-nocookie.com/embed/Xs0Lxif1u9E?autoplay=1&playsinline=1&controls=1&rel=0';
+ player.src='https://www.youtube.com/embed/Xs0Lxif1u9E?autoplay=1&playsinline=1&controls=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
  player.allow='autoplay; encrypted-media; picture-in-picture; web-share';
- player.referrerPolicy='strict-origin-when-cross-origin';
+ player.referrerPolicy='origin';
+ player.loading='eager';
  player.allowFullscreen=true;
  host.replaceChildren(player);
 }
