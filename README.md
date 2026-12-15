@@ -1,9 +1,17 @@
-# Japanese N5 Practice — Rust static website build
+# Japanese N5 Learning Studio
 
-The original root `index.html` is the website source and is intentionally preserved.
-The Rust program validates that source and produces `dist/index.html` for GitHub Pages.
+A complete visual refresh of the original Japanese N5 Practice website.
 
-This is a Rust-powered **static website build**, not a newly designed dashboard or SPA.
-The existing HTML/CSS and browser-side JavaScript are retained unchanged in this first
-static-build stage. Replacing the existing interactive JavaScript with Rust would require
-a separate, feature-by-feature rewrite and is not claimed by this build.
+## What changed
+- New responsive dark learning-studio visual system with animated screen transitions, glass panels, ambient background, hover states and mobile navigation.
+- A compact navigation rail links to the existing Home, Practice, Grammar, Kanji, Kaiwa, Mock Exam and Settings screens.
+- Original vocabulary, grammar, kanji, listening, kaiwa, mock exam data and existing practice engines remain in the original `index.html`.
+- The Rust builder injects the new design assets into the generated site and copies the assets directory to `dist`.
+
+## Build
+```sh
+cargo test
+cargo run --release --bin build-site
+```
+
+This is a Rust-powered static build with the existing browser-based learning app preserved. The new visual layer is CSS/JavaScript; the original learning data and engines have not been discarded.
