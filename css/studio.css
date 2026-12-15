@@ -26,3 +26,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer; -webkit-ta
 
 /* Correct ambient layer stacking */
 #liquid-ambient{z-index:0}#firefly-field{z-index:1}#app{position:relative;z-index:2}
+
+/* Center the entire learning workspace in the space beside the sidebar. */
+@media(min-width:701px){
+  #view{width:min(calc(100% - 244px),1420px);margin-left:calc(244px + max(0px,(100vw - 244px - 1420px)/2));margin-right:0;max-width:none}
+}
+@media(min-width:701px) and (max-width:1050px){
+  #view{width:calc(100% - 210px);margin-left:210px}
+}
+@media(max-width:700px){
+  #view{width:100%;margin-left:0;margin-right:0}
+}
