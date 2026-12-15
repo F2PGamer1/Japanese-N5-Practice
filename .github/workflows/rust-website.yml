@@ -1,4 +1,4 @@
-name: Build and deploy original website with Rust
+name: Build and deploy Japanese N5 Learning Studio
 on:
   push:
     branches: [main]
@@ -6,6 +6,7 @@ on:
       - "index.html"
       - "Cargo.toml"
       - "src/**"
+      - "assets/**"
       - ".github/workflows/rust-website.yml"
   pull_request:
     branches: [main]
@@ -13,6 +14,7 @@ on:
       - "index.html"
       - "Cargo.toml"
       - "src/**"
+      - "assets/**"
       - ".github/workflows/rust-website.yml"
   workflow_dispatch:
 
@@ -33,7 +35,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Test Rust website builder
         run: cargo test
-      - name: Build website using Rust
+      - name: Build redesigned website using Rust
         run: cargo run --release --bin build-site
       - name: Prepare Pages artifact
         run: touch dist/.nojekyll
@@ -49,6 +51,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Deploy Rust-built website
+      - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
