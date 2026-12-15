@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import '../css/app.css';
 import '../css/studio.css';
 import '../css/firefly-field.css';
+import '../css/study-lab.css';
 import './bootstrap.css';
 
 type BootState = 'loading' | 'ready' | 'error';
