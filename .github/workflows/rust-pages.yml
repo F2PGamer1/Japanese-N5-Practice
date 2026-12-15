@@ -1,7 +1,7 @@
 name: Rust WebAssembly site
 on:
   push:
-    branches: ["**"]
+    branches: [main]
     paths:
       - "rust-app/**"
       - "rust-toolchain.toml"
@@ -13,18 +13,21 @@ on:
       - "rust-toolchain.toml"
       - ".github/workflows/rust-pages.yml"
   workflow_dispatch:
+
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
+
 concurrency:
-  group: "pages-${{ github.ref }}"
+  group: "rust-pages-${{ github.ref }}"
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Install Rust WASM target
         run: rustup target add wasm32-unknown-unknown
       - name: Install Trunk
@@ -34,17 +37,17 @@ jobs:
       - name: Build Leptos app
         working-directory: rust-app
         run: trunk build --release --public-url /Japanese-N5-Practice/
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: rust-app/dist
-  deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Publish generated site to the live Pages root
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          cp -a rust-app/dist/. .
+          rm -rf rust-app/dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Generated site is already up to date."
+          else
+            git commit -m "Deploy Rust/WASM website to Pages root"
+            git push origin HEAD:main
+          fi
