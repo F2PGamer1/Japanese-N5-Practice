@@ -1,18 +1,20 @@
-# Kotoba — Japanese N5 Studio
+# Japanese N5 Practice — SiRJ0
 
-A fast, static Japanese-learning website hosted directly on GitHub Pages.
+A dark, animated Japanese-learning studio with Bangla explanations and the original practice workflow.
 
 ## Stack
-- HTML for the app shell.
-- CSS for responsive layout, visual effects and animation.
-- JavaScript for learning features and interactions.
-- A separate JavaScript data file for the preserved Japanese-learning datasets.
+- `index.html`: page structure and screen markup.
+- `assets/site.css`: complete visual system, responsive layout, and animations.
+- `assets/data.js`: separate Japanese learning datasets.
+- `assets/app.js`: core study engine and page interactions.
+- `assets/modules/`: kanji practice, Kaiwa/listening, JLPT mock tests, vocabulary audio, and supporting features.
 
-## Project structure
-- `index.html`: page structure and asset references only.
-- `assets/modern.css`: responsive visual system and animations.
-- `assets/app.js`: dashboard, vocabulary, grammar, kanji/kana, verbs, quizzes, speech and local progress.
-- `assets/data.js`: preserved learning datasets, loaded separately from the UI.
+## Features
+- Lesson-based vocabulary and grammar practice.
+- Kana, kanji writing and recognition practice.
+- Listening and Kaiwa conversation studio.
+- JLPT N5 mock tests and answer review.
+- Progress tracking, speech playback, and responsive mobile layout.
 
 ## Deployment
-GitHub Actions publishes the repository directly to GitHub Pages. No Rust, Cargo, compile step, server, or build directory is required.
+Static HTML, CSS, and JavaScript hosted on GitHub Pages. No Rust, Cargo, server, or build step is required.
