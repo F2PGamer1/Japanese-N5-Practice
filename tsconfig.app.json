@@ -22,7 +22,8 @@
     "noFallthroughCasesInSwitch": true,
     "types": [
       "vite/client"
-    ]
+    ],
+    "allowJs": true
   },
   "include": [
     "src"
