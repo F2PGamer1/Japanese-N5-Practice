@@ -17,7 +17,7 @@ function take(pool,n,ok){const f=shuf(pool.filter(x=>!used.has(x.id)&&(!ok||ok(x
 function mk(type,o){return Object.assign({type,marks:MARKS},o)}
 function finish(q,answerText,distract,n=4){const seen=new Set([answerText]),w=[];for(const d of shuf(distract)){if(d&&!seen.has(d)){seen.add(d);w.push(d);if(w.length>=n-1)break}}if(w.length<n-1)return null;const o=shuf([answerText].concat(w));q.options=o;q.answer=o.indexOf(answerText);return q}
 function build(spec,gens){const out=[];for(const [t,n] of spec){const items=gens[t](n+4);out.push(...items.slice(0,n))}return out}
-export function buildLanguage(){
+function buildSections(spec){
  const V=vocab(),VK=V.filter(x=>x.k&&x.k!==x.j),R=rules(),G=D().grammarData;
  const contexts=[
   {id:'ctx1',j:'まいあさ ７じに ___。',a:'おきます',o:['おきます','ねます','たべます','のみます'],e:'Every morning, I wake up at seven.'},
@@ -64,11 +64,13 @@ export function buildLanguage(){
   rd:n=>take(reading,n).map(r=>finish(mk('rd',{id:r.id,prompt:r.p,label:'Read the short passage and answer the question.',exp:r.exp}),r.a,r.o.filter(o=>o!==r.a))).filter(Boolean),
   rm:n=>take(midReading,n).map(r=>finish(mk('rm',{id:r.id,prompt:r.p,label:'Read the mid-size passage and answer the question.',exp:r.exp}),r.a,r.o.filter(o=>o!==r.a))).filter(Boolean),
   ri:n=>take(notices,n).map(r=>finish(mk('ri',{id:r.id,prompt:r.p,label:'Read the notice and find the required information.',exp:r.exp}),r.a,r.o.filter(o=>o!==r.a))).filter(Boolean)};
- let qs=build([['kr',9],['ort',9],['km',8],['vm',9],['gp',8],['g2',4],['g3',4],['rd',4],['rm',3],['ri',2]],gens);
- const need=LANG_N-qs.length;if(need>0)qs=qs.concat(gens.vm(need+4).slice(0,need));
+ let qs=build(spec,gens);
  qs.forEach((q,i)=>q.n=i+1);return qs}
-export function buildVocab(){return buildLanguage().filter(q=>VOCAB_TYPES.includes(q.type)).slice(0,35).map((q,i)=>({...q,n:i+1}))}
-export function buildGrammarReading(){return buildLanguage().filter(q=>GRAMMAR_TYPES.includes(q.type)).slice(0,25).map((q,i)=>({...q,n:i+1}))}
+const VOCAB_SPEC=[['kr',9],['ort',9],['km',8],['vm',9]];
+const GRAMMAR_SPEC=[['gp',8],['g2',4],['g3',4],['rd',4],['rm',3],['ri',2]];
+export function buildLanguage(){return buildSections([...VOCAB_SPEC,...GRAMMAR_SPEC])}
+export function buildVocab(){return buildSections(VOCAB_SPEC).map((q,i)=>({...q,n:i+1}))}
+export function buildGrammarReading(){return buildSections(GRAMMAR_SPEC).map((q,i)=>({...q,n:i+1}))}
 export function buildListening(){
  const task=[
   ['あした、スーパーへ いきます。なにを かいますか。','やさい',['やさい','ほん','くつ','かばん']],
