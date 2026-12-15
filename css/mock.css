@@ -30,3 +30,6 @@
 .mwrong{display:grid;gap:10px}.mwrong summary{cursor:pointer}.mwrong .no{color:var(--bad)}.mwrong .okk{color:var(--ok)}
 @media(max-width:820px){.mbody{grid-template-columns:1fr}.mnav{position:static}#mgrid{grid-template-columns:repeat(10,1fr)}.mrow{grid-template-columns:1fr}.mtab{font-size:.8rem}}
 @media(max-width:480px){#mgrid{grid-template-columns:repeat(8,1fr)}.mctl .btn{flex:1;padding-inline:.5rem}}
+
+.mvisual{display:grid;place-items:center;min-height:112px;margin:0 0 12px;border:1px solid var(--gl-edge);border-radius:18px;background:linear-gradient(135deg,rgba(122,92,255,.16),rgba(24,198,216,.12));font-size:3.8rem;line-height:1.2}
+.mvisual svg{width:min(100%,260px);height:120px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.2))}
