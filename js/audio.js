@@ -1,9 +1,9 @@
 import {state,save} from './store.js';
-let ctx,master,mus,timer,drone;
-function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();master.gain.value=state.set.mute?0:state.set.vol;master.connect(ctx.destination);mus=ctx.createGain();mus.gain.value=.35;mus.connect(master)}
+let ctx,master,player;
+function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();master.gain.value=state.set.mute?0:state.set.vol;master.connect(ctx.destination)}
 export function unlock(){init();if(ctx&&ctx.state==='suspended')ctx.resume();if(state.set.music&&!state.set.mute)startMusic()}
 ['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,unlock,{passive:true}));
-function tone(f,t0,d,type='sine',g=.18,dest){if(!ctx)return;const o=ctx.createOscillator(),a=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);a.gain.setValueAtTime(0,t0);a.gain.linearRampToValueAtTime(g,t0+.01);a.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(a);a.connect(dest||master);o.start(t0);o.stop(t0+d+.05)}
+function tone(f,t0,d,type='sine',g=.18){if(!ctx)return;const o=ctx.createOscillator(),a=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);a.gain.setValueAtTime(0,t0);a.gain.linearRampToValueAtTime(g,t0+.01);a.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(a);a.connect(master);o.start(t0);o.stop(t0+d+.05)}
 export function sfx(n){if(state.set.mute||!ctx)return;const t=ctx.currentTime;
  if(n==='tap')tone(660,t,.08,'triangle',.12);
  else if(n==='flip'){tone(330,t,.12,'triangle',.12);tone(520,t+.05,.12,'triangle',.1)}
@@ -11,11 +11,23 @@ export function sfx(n){if(state.set.mute||!ctx)return;const t=ctx.currentTime;
  else if(n==='bad'){tone(220,t,.25,'sawtooth',.1);tone(165,t+.1,.3,'sawtooth',.08)}
  else if(n==='level'||n==='badge'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.09,.35,'triangle',.15))}
  else if(n==='tick')tone(900,t,.04,'square',.04)}
-const SC=[293.66,311.13,392,440,466.16,587.33];
-export function startMusic(){init();if(!ctx||timer)return;mus.gain.cancelScheduledValues(ctx.currentTime);mus.gain.setTargetAtTime(.35,ctx.currentTime,.5);
- drone=ctx.createOscillator();const dg=ctx.createGain();drone.type='sine';drone.frequency.value=146.83;dg.gain.value=.12;drone.connect(dg);dg.connect(mus);drone.start();drone._g=dg;
- const play=()=>{const f=SC[Math.random()*SC.length|0]*(Math.random()<.3?.5:1);tone(f,ctx.currentTime,2.6,'triangle',.2,mus)};play();timer=setInterval(play,1700)}
-export function stopMusic(){clearInterval(timer);timer=null;if(drone){try{drone._g.gain.setTargetAtTime(0,ctx.currentTime,.2);drone.stop(ctx.currentTime+1)}catch(e){}drone=null}}
+export function startMusic(){
+ const host=document.getElementById('musicPlayer');
+ if(!host||player)return;
+ host.hidden=false;
+ player=document.createElement('iframe');
+ player.title='RADWIMPS - Suzume feat. Toaka (official YouTube player)';
+ player.width='260';player.height='200';
+ player.src='https://www.youtube-nocookie.com/embed/m2qWVjOtCCY?autoplay=1&playsinline=1&controls=1&rel=0';
+ player.allow='autoplay; encrypted-media; picture-in-picture; web-share';
+ player.referrerPolicy='strict-origin-when-cross-origin';
+ player.allowFullscreen=true;
+ host.replaceChildren(player);
+}
+export function stopMusic(){
+ if(player){player.src='about:blank';player.remove();player=null}
+ const host=document.getElementById('musicPlayer');if(host){host.replaceChildren();host.hidden=true}
+}
 export function setVol(v){state.set.vol=v;save();if(master)master.gain.value=state.set.mute?0:v}
 export function setMute(m){state.set.mute=m;save();if(master)master.gain.value=m?0:state.set.vol;if(m)stopMusic();else if(state.set.music)startMusic()}
 export function setMusic(on){state.set.music=on;save();if(on&&!state.set.mute)startMusic();else stopMusic()}
