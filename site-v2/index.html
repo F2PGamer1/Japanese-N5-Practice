@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="bn" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本語 N5 Studio | Japanese N5 Practice</title>
+<meta name="description" content="Animated Japanese N5 practice: kana, vocabulary, kanji, grammar, flashcards and quizzes with sound.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23e0245e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="sakura" aria-hidden="true"></canvas>
+<div class="cursor" aria-hidden="true"></div>
+<header class="top">
+  <a class="logo" href="#home"><b>桜</b><span>N5 Studio</span></a>
+  <nav class="main" aria-label="Main">
+    <a href="#home" data-nav="home">Home</a>
+    <a href="#kana" data-nav="kana">Kana</a>
+    <a href="#vocab" data-nav="vocab">Vocabulary</a>
+    <a href="#kanji" data-nav="kanji">Kanji</a>
+    <a href="#grammar" data-nav="grammar">Grammar</a>
+    <a href="#cards" data-nav="cards">Flashcards</a>
+    <a href="#quiz" data-nav="quiz">Quiz</a>
+    <a href="#progress" data-nav="progress">Progress</a>
+  </nav>
+  <div class="tools">
+    <button class="ibtn" id="btnMute" aria-label="Sound on/off" title="Sound">🔊</button>
+    <input class="vol" id="vol" type="range" min="0" max="1" step="0.05" aria-label="Volume">
+    <button class="ibtn" id="btnMusic" aria-label="Ambient music on/off" aria-pressed="false" title="Ambient music">🎵</button>
+    <button class="ibtn" id="btnTheme" aria-label="Dark/light theme" title="Theme">🌙</button>
+  </div>
+</header>
+<div class="xpbar" aria-hidden="true"><i id="xpfill"></i></div>
+<main id="main" tabindex="-1">
+
+<section class="page" id="p-home" aria-labelledby="hh">
+  <div class="hero" id="hero">
+    <div class="layer" data-depth="30"><div class="sun"></div></div>
+    <svg class="mtn layer" data-depth="12" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V190L170 90l120 80 150-120 160 150 130-90 170 120 150-70 150 100v70z" fill="#2a1a52" opacity=".7"/></svg>
+    <svg class="mtn layer" data-depth="22" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true" style="height:34%"><path d="M0 300V210L200 120l140 90 160-100 180 130 150-80 200 110 170-60v180z" fill="#140b2e"/></svg>
+    <div class="hero-in" data-depth="-10">
+      <p class="big-kanji" aria-hidden="true">日本語</p>
+      <h1 id="hh">Japanese N5 Studio</h1>
+      <p class="phrase" id="phrase" aria-live="off">はじめまして</p>
+      <p class="lead" style="margin:0 auto 18px">কানা, শব্দ, কানজি, ব্যাকরণ, ফ্ল্যাশকার্ড আর কুইজ। সব একসাথে, সাউন্ড আর অ্যানিমেশনসহ।</p>
+      <a class="btn" href="#quiz">Start quiz</a> <a class="btn ghost" href="#cards">Flashcards</a>
+      <div class="stats" id="heroStats"></div>
+    </div>
+  </div>
+  <div class="grid g4 cards-nav" style="margin-top:22px" id="homeCards"></div>
+</section>
+
+<section class="page" id="p-kana"><h2>ひらがな・カタカナ</h2><p class="lead">যেকোনো অক্ষরে ক্লিক করলে উচ্চারণ শোনা যাবে।</p>
+  <div class="tabs" id="kanaTabs"><button class="chip" data-k="hiragana" aria-pressed="true">Hiragana</button><button class="chip" data-k="katakana" aria-pressed="false">Katakana</button></div>
+  <div class="kana-grid" id="kanaGrid"></div></section>
+
+<section class="page" id="p-vocab"><h2>Vocabulary 単語</h2>
+  <div class="bar"><input type="search" id="vq" placeholder="Search Japanese, romaji or Bangla" aria-label="Search vocabulary"><select id="vl" aria-label="Lesson"></select><select id="vtype" aria-label="Type"><option value="vocab">Words</option><option value="verbs">Verbs</option></select><span class="small" id="vcount"></span></div>
+  <div class="vlist" id="vlist"></div><p class="center"><button class="btn ghost" id="vmore" style="display:none">Show more</button></p></section>
+
+<section class="page" id="p-kanji"><h2>Kanji 漢字</h2><p class="lead">কানজিতে ক্লিক করে রিডিং আর অর্থ দেখো।</p>
+  <div class="bar"><select id="kl" aria-label="Lesson"></select></div><div class="kgrid" id="kgrid"></div></section>
+
+<section class="page" id="p-grammar"><h2>Grammar 文法</h2><p class="lead">প্রতিটি Lesson-এর নিয়ম আর উদাহরণ। উদাহরণের পাশের বাটনে শুনতে পারবে।</p><div id="gacc"></div>
+  <h3 style="margin-top:28px">Particle practice</h3><p class="lead">Grammar কুইজ দিয়ে অনুশীলন করো।</p><a class="btn" href="#quiz" id="gQuizGo">Grammar quiz</a></section>
+
+<section class="page" id="p-cards"><h2>Flashcards</h2>
+  <div class="bar"><select id="fl" aria-label="Lesson"></select><button class="btn ghost sm" id="fshuf">Shuffle</button><span class="small" id="fcount"></span></div>
+  <div class="fc-wrap"><div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip card"><div class="front"><div><div class="t" id="fcf"></div><div class="s" id="fcfs"></div></div></div><div class="back"><div><div class="t" id="fcb"></div><div class="s" id="fcbs"></div></div></div></div></div>
+  <div class="bar" style="justify-content:center"><button class="btn ghost" id="fprev">← Prev</button><button class="btn ghost" id="fsay">🔊 Listen</button><button class="btn" id="fknow">✓ Know it</button><button class="btn ghost" id="fnext">Next →</button></div>
+  <p class="small" style="text-align:center">Keys: Space = flip, ← → = move, K = know it, S = listen</p></section>
+
+<section class="page" id="p-quiz"><h2>Quiz</h2>
+  <div class="card qbox" id="qsetup">
+    <div class="bar"><label>Topic <select id="qsrc"><option value="vocab">Vocabulary</option><option value="kana">Kana</option><option value="kanji">Kanji</option><option value="grammar">Grammar particles</option><option value="verbs">Verbs</option></select></label>
+    <label>Mode <select id="qmode"><option value="choice">Multiple choice</option><option value="typing">Typing</option><option value="listening">Listening</option></select></label>
+    <label>Questions <select id="qn"><option>5</option><option selected>10</option><option>20</option></select></label>
+    <label>Lesson <select id="qless"></select></label></div>
+    <p class="small" id="qnote"></p><button class="btn" id="qstart">Start</button></div>
+  <div class="qbox" id="qplay" style="display:none">
+    <div class="hud"><span>Q <b id="qi">1</b>/<b id="qt">10</b></span><span>Score <b id="qs">0</b></span><span>🔥 Streak <b id="qk">0</b></span><span>XP <b id="qx">0</b></span></div>
+    <div class="prog"><i id="qp"></i></div>
+    <div class="qprompt" id="qprompt"></div><div class="qsub" id="qsub"></div>
+    <p style="text-align:center"><button class="btn ghost sm" id="qsay">🔊 Listen</button></p>
+    <div class="opts" id="qopts"></div>
+    <form class="typebox" id="qtype" style="display:none" autocomplete="off"><input type="text" id="qinput" aria-label="Your answer" autocapitalize="off" placeholder="Type your answer"><button class="btn" type="submit">Check</button></form>
+    <div class="fb" id="qfb" aria-live="polite"></div>
+    <p style="text-align:center"><button class="btn" id="qnext" style="display:none">Next →</button> <button class="btn ghost sm" id="qquit">Quit</button></p>
+  </div>
+  <div class="card qbox result" id="qres" style="display:none"></div></section>
+
+<section class="page" id="p-progress"><h2>Your progress</h2>
+  <div class="grid g4" id="pstats"></div><div class="card" style="margin-top:14px"><h3>Accuracy by topic</h3><div class="bars" id="pbars"></div></div>
+  <p style="margin-top:16px"><button class="btn ghost" id="preset">Reset progress</button></p></section>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Detail"><div class="card" id="modalc"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<footer>日本語 N5 Studio · data from this repo's assets/data.js · works offline after first load</footer>
+<script src="../assets/data.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
