@@ -6,7 +6,7 @@ export const LANG_N=40,LIS_N=20;
 export const TYPES={
  kr:'Kanji reading',ort:'Orthography',km:'Kanji meaning',vm:'Word meaning',gp:'Grammar: particles',rd:'Sentence comprehension',
  lw:'Listening: word meaning',lk:'Listening: word recognition',ls:'Listening: sentence meaning'};
-export const LANG_TYPES=['kr','ort','km','vm','gp','rd'],LIS_TYPES=['lw','lk','ls'];
+export const VOCAB_TYPES=['kr','ort','km','vm'],GRAMMAR_TYPES=['gp','rd'],LANG_TYPES=['kr','ort','km','vm','gp','rd'],LIS_TYPES=['lw','lk','ls'];
 const clean=s=>String(s==null?'':s).trim();
 const firstBn=s=>{const t=clean(s).split(/[;；।]/)[0].trim();return t.length>60?t.slice(0,58)+'…':t};
 function vocab(){return D().vocabData.map((x,i)=>({id:'w'+i,j:clean(x.j),k:clean(x.k),u:clean(x.u),b:firstBn(x.b),l:x.l})).filter(x=>x.j&&x.b)}
@@ -30,6 +30,8 @@ export function buildLanguage(){
  let qs=build([['kr',6],['ort',6],['km',4],['vm',6],['gp',10],['rd',8]],gens);
  const need=LANG_N-qs.length;if(need>0)qs=qs.concat(gens.vm(need+4).slice(0,need));
  qs.forEach((q,i)=>q.n=i+1);return qs}
+export function buildVocab(){return buildLanguage().filter(q=>VOCAB_TYPES.includes(q.type)).slice(0,22).map((q,i)=>({...q,n:i+1}))}
+export function buildGrammarReading(){return buildLanguage().filter(q=>GRAMMAR_TYPES.includes(q.type)).slice(0,18).map((q,i)=>({...q,n:i+1}))}
 export function buildListening(){
  const V=vocab(),VK=V.filter(x=>x.k&&x.k!==x.j),R=rules();
  const gens={

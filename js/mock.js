@@ -1,13 +1,14 @@
-/* JLPT N5 mock test: 120 marks Vocabulary + Grammar (75 min), 60 marks Listening (35 min). Exam rules, no live feedback. */
+/* Original JLPT N5-style full practice: Vocabulary 20m, Grammar+Reading 40m, Listening 30m. Not an official paper or scaled score. */
 import {state,save,addXP,checkBadges} from './store.js';
 import {sfx,ttsOK} from './audio.js';
 import {burst} from './fx.js';
 import {$,$$,esc,keys,modal,toast} from './ui.js';
-import {buildLanguage,buildListening,setAvoid,TYPES,LANG_TYPES,LIS_TYPES,MARKS} from './mockdata.js';
+import {buildLanguage,buildVocab,buildGrammarReading,buildListening,setAvoid,TYPES,LANG_TYPES,LIS_TYPES,VOCAB_TYPES,GRAMMAR_TYPES,MARKS} from './mockdata.js';
 const KEY='n5dojo.mock',PASS=80,MAXPLAY=2;
 const SEC={
- lang:{name:'Vocabulary + Grammar',jp:'言語知識',max:120,mins:75,types:LANG_TYPES,build:buildLanguage,listen:false},
- lis:{name:'Listening',jp:'聴解',max:60,mins:35,types:LIS_TYPES,build:buildListening,listen:true}};
+ vocab:{name:'Language Knowledge · Vocabulary',jp:'言語知識（文字・語彙）',max:66,mins:20,types:VOCAB_TYPES,build:buildVocab,listen:false},
+ grammar:{name:'Language Knowledge · Grammar + Reading',jp:'言語知識（文法）・読解',max:54,mins:40,types:GRAMMAR_TYPES,build:buildGrammarReading,listen:false},
+ lis:{name:'Listening',jp:'聴解',max:60,mins:30,types:LIS_TYPES,build:buildListening,listen:true}};
 const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a:[]}catch(e){return[]}};
 const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a.slice(-30)))}catch(e){}};
 let run=null,tm=null,rootEl=null,clickGuard=null,unload=null;
@@ -30,21 +31,21 @@ function lobby(root){
  const fullBest=h.filter(a=>a.mode==='full').reduce((m,a)=>Math.max(m,a.total),0);
  const bar=(k)=>'<div class="mrow"><span>'+esc(SEC[k].name)+'</span><div class="pbar"><i style="width:'+(best(k)/SEC[k].max*100)+'%"></i></div><b>'+best(k)+' / '+SEC[k].max+'</b></div>';
  root.innerHTML='<section class="wrap"><p class="eyebrow">模試 · JLPT N5 Mock Test</p><div class="head"><h2>Sit a full mock exam</h2></div>'+
- '<p class="muted">Exam conditions: timed sections, no feedback until you submit, answers can be changed until the section is submitted. All items are drawn from this site\u2019s own vocabulary, kanji and grammar lessons.</p>'+
+ '<p class="muted">Exam conditions: Vocabulary 20 min, Grammar + Reading 40 min, Listening 30 min. No feedback until submission; questions are original practice items from this site's study data.</p>'+
  '<div class="grid g3 mstats"><div class="card stat" data-tilt><b>'+fullBest+'<small>/180</small></b><span>Best full mock</span></div><div class="card stat" data-tilt><b>'+h.length+'</b><span>Attempts</span></div><div class="card stat" data-tilt><b>'+(fullBest>=PASS?'Pass':'Not yet')+'</b><span>Benchmark: '+PASS+' / 180</span></div></div>'+
  '<div class="grid g3 mstart">'+
- '<div class="card tile" data-tilt><div class="k">180</div><h3>Full mock test</h3><p>Vocabulary + Grammar (120 marks, 75 min) then Listening (60 marks, 35 min).</p><button class="btn pri" data-m="full">Start full mock</button></div>'+
- '<div class="card tile" data-tilt><div class="k">120</div><h3>Vocabulary + Grammar</h3><p>40 questions, 3 marks each, 75 minutes.</p><button class="btn" data-m="lang">Language section only</button></div>'+
- '<div class="card tile" data-tilt><div class="k">60</div><h3>Listening</h3><p>20 questions, 3 marks each, 35 minutes. Each item plays up to twice.</p><button class="btn" data-m="lis">Listening only</button></div></div>'+
- '<h3 style="margin-top:2rem">Your progress by section</h3><div class="card">'+bar('lang')+bar('lis')+'<p class="muted" style="margin:.6rem 0 0;font-size:.8rem">Best scores. Language attempts: '+cnt('lang')+' · Listening attempts: '+cnt('lis')+'</p></div>'+
- '<h3 style="margin-top:2rem">Past attempts</h3>'+(h.length?'<div class="card"><table class="mtab"><thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Vocab + Grammar</th><th scope="col">Listening</th><th scope="col">Total</th></tr></thead><tbody>'+h.slice().reverse().slice(0,10).map(a=>'<tr><td>'+esc(when(a.t))+'</td><td>'+(a.mode==='full'?'Full':a.mode==='lang'?'Language':'Listening')+'</td><td>'+(a.sections.lang?a.sections.lang.score+'/120':'-')+'</td><td>'+(a.sections.lis?a.sections.lis.score+'/60':'-')+'</td><td><b>'+a.total+'/'+a.max+'</b>'+(a.mode==='full'?(a.total>=PASS?' <span class="mpass">pass</span>':' <span class="mfail">below 80</span>'):'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No attempts yet. Your first one will appear here.</p>')+
- '<p class="muted" style="font-size:.8rem">Practice approximation of the JLPT N5 format. The official pass benchmark is 80 out of 180. Every new attempt draws a fresh set of items.</p></section>';
+ '<div class="card tile" data-tilt><div class="k">180</div><h3>Full mock test</h3><p>Vocabulary (20 min), Grammar + Reading (40 min), then Listening (30 min).</p><button class="btn pri" data-m="full">Start full mock</button></div>'+
+ '<div class="card tile" data-tilt><div class="k">60</div><h3>Language Knowledge</h3><p>Vocabulary, grammar and reading practice. 60 questions across two timed sections.</p><button class="btn" data-m="lang">Language sections only</button></div>'+
+ '<div class="card tile" data-tilt><div class="k">60</div><h3>Listening</h3><p>20 questions · 30 minutes. Each item plays up to twice.</p><button class="btn" data-m="lis">Listening only</button></div></div>'+
+ '<h3 style="margin-top:2rem">Your progress by section</h3><div class="card">'+bar('vocab')+bar('grammar')+bar('lis')+'<p class="muted" style="margin:.6rem 0 0;font-size:.8rem">Best scores. Vocabulary attempts: '+cnt('vocab')+' · Grammar/Reading attempts: '+cnt('grammar')+' · Listening attempts: '+cnt('lis')+'</p></div>'+
+ '<h3 style="margin-top:2rem">Past attempts</h3>'+(h.length?'<div class="card"><table class="mtab"><thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Vocabulary</th><th scope="col">Grammar + Reading</th><th scope="col">Listening</th><th scope="col">Total</th></tr></thead><tbody>'+h.slice().reverse().slice(0,10).map(a=>'<tr><td>'+esc(when(a.t))+'</td><td>'+(a.mode==='full'?'Full':a.mode==='lang'?'Language':a.mode==='vocab'?'Vocabulary':a.mode==='grammar'?'Grammar + Reading':'Listening')+'</td><td>'+(a.sections.vocab?a.sections.vocab.score+'/66':'-')+'</td><td>'+(a.sections.grammar?a.sections.grammar.score+'/54':'-')+'</td><td>'+(a.sections.lis?a.sections.lis.score+'/60':'-')+'</td><td><b>'+a.total+'/'+a.max+'</b>'+(a.mode==='full'?(a.total>=PASS?' <span class="mpass">pass</span>':' <span class="mfail">below 80</span>'):'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No attempts yet. Your first one will appear here.</p>')+
+ '<p class="muted" style="font-size:.8rem">Original practice questions in a JLPT N5-style structure. The real JLPT uses scaled scoring and variable question counts; this app score is a practice estimate, not an official result. The 80/180 line is only a reference benchmark. Fresh items are selected from the site’s own study content.</p></section>';
  $$('[data-m]',root).forEach(b=>b.onclick=()=>start(b.dataset.m));
 }
 /* ---------- run ---------- */
 function start(mode){
  const h=load(),last=h.length?h[h.length-1].ids||[]:[];setAvoid(last);
- const order=mode==='full'?['lang','lis']:[mode];
+ const order=mode==='full'?['vocab','grammar','lis']:mode==='lang'?['vocab','grammar']:[mode];
  run={mode,order,si:0,done:{},view:'intro',ids:[],t0:Date.now()};
  clickGuard=e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||!run||run.view==='result'||run.view==='intro-lobby')return;e.preventDefault();e.stopPropagation();const href=a.getAttribute('href');const m=modal('<h3>Leave the mock test?</h3><p>Your progress in this attempt will be lost.</p><div class="row"><button class="btn pri" id="ly">Leave</button><button class="btn" id="ls">Keep going</button></div>');$('#ls',m.el).onclick=m.close;$('#ly',m.el).onclick=()=>{m.close();stopAll();run=null;location.hash=href}};
  document.addEventListener('click',clickGuard,true);
