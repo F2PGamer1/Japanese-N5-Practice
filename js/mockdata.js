@@ -51,9 +51,24 @@ export function buildLanguage(){
 export function buildVocab(){return buildLanguage().filter(q=>VOCAB_TYPES.includes(q.type)).slice(0,35).map((q,i)=>({...q,n:i+1}))}
 export function buildGrammarReading(){return buildLanguage().filter(q=>GRAMMAR_TYPES.includes(q.type)).slice(0,25).map((q,i)=>({...q,n:i+1}))}
 export function buildListening(){
- const V=vocab(),VK=V.filter(x=>x.k&&x.k!==x.j),R=rules();
- const wordQs=take(V,6).map(w=>finish(mk('lw',{id:'listen-word-'+w.id,say:w.j,label:'Listen to the word and choose its meaning.',exp:'You heard '+w.j+' ('+w.u+'), meaning '+w.b+'.'}),w.b,V.filter(x=>x.b!==w.b&&x.j!==w.j).map(x=>x.b))).filter(Boolean);
- const taskQs=take(R,6).map(r=>finish(mk('ls',{id:'listen-task-'+r.id,say:r.jp,label:'Listen and choose the meaning of the sentence.',exp:r.jp+' ('+r.rom+') means '+r.bn+'.'}),r.bn,R.filter(x=>x.bn!==r.bn&&x.lesson!==r.lesson).map(x=>x.bn))).filter(Boolean);
+ const task=[
+  ['あした、スーパーへ いきます。なにを かいますか。','やさい',['やさい','ほん','くつ','かばん']],
+  ['きょうは あめです。なにを もって いきますか。','かさ',['かさ','ぼうし','かばん','くつ']],
+  ['おなかが すきました。なにを たべますか。','サンドイッチ',['サンドイッチ','みず','コーヒー','しんぶん']],
+  ['でんしゃに おくれそうです。どうしますか。','いそぎます',['いそぎます','ねます','やすみます','あそびます']],
+  ['あしたは テストです。こんばん なにを しますか。','べんきょうします',['べんきょうします','テレビを みます','こうえんへ いきます','ねます']],
+  ['へやが くらいです。なにを つけますか。','でんきを つけます',['でんきを つけます','まどを あけます','みずを のみます','ほんを よみます']]
+ ];
+ const taskQs=task.map((x,i)=>finish(mk('ls',{id:'listen-task-'+i,say:x[0],label:'Listen and choose what the person should do.',exp:'Best action: '+x[1]}),x[1],x[2].filter(o=>o!==x[1]))).filter(Boolean);
+ const key=[
+  ['あした なんじに あいますか。１０じに えきで あいましょう。','１０じ',['９じ','１０じ','１１じ','１２じ']],
+  ['ひるごはんは どこで たべますか。がっこうの しょくどうです。','がっこうの しょくどう',['うち','レストラン','がっこうの しょくどう','こうえん']],
+  ['きょうは なんようびですか。すいようびです。','すいようび',['げつようび','かようび','すいようび','きんようび']],
+  ['なんばんせんの でんしゃに のりますか。２ばんせんです。','２ばんせん',['１ばんせん','２ばんせん','３ばんせん','４ばんせん']],
+  ['この りんごは いくらですか。５００えんです。','５００えん',['１００えん','３００えん','５００えん','８００えん']],
+  ['だれと きょうとへ いきますか。ともだちと いきます。','ともだち',['ひとりで','かぞくと','せんせいと','ともだちと']]
+ ];
+ const keyQs=key.map((x,i)=>finish(mk('lw',{id:'listen-key-'+i,say:x[0],label:'Listen for the key information and choose the answer.',exp:'Key information: '+x[1]}),x[1],x[2].filter(o=>o!==x[1]))).filter(Boolean);
  const expression=[
   ['あさ、がっこうへ いきます。','🏫','Choose the expression that fits this situation.','いってきます。',['いってきます。','いただきます。','おやすみなさい。','ただいま。']],
   ['ともだちに はじめて あいました。','🤝','Choose the suitable greeting.','はじめまして。',['はじめまして。','ごちそうさまでした。','おかえりなさい。','おやすみなさい。']],
@@ -72,6 +87,6 @@ export function buildListening(){
   ['コーヒーを のみますか。','いいえ、のみません。',['いいえ、のみません。','はい、あしたです。','９じからです。','えきに います。']]
  ];
  const quickQs=quick.map((x,i)=>finish(mk('lq',{id:'listen-quick-'+i,say:x[0],label:'Choose the most natural response.',exp:'Prompt: '+x[0]+' Natural response: '+x[1]}),x[1],x[2].filter(o=>o!==x[1]))).filter(Boolean);
- const qs=[...taskQs,...wordQs,...verbalQs,...quickQs];
+ const qs=[...taskQs,...keyQs,...verbalQs,...quickQs];
  qs.forEach((q,i)=>q.n=i+1);return qs;
 }
