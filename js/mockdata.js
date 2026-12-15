@@ -4,9 +4,9 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 export const MARKS=1;
 export const LANG_N=60,LIS_N=24;
 export const TYPES={
- kr:'Mondai 1 · Kanji reading',ort:'Mondai 2 · Orthography',km:'Mondai 3 · Contextually-defined expressions',vm:'Mondai 4 · Paraphrase',gp:'Grammar Mondai 1 · Sentence grammar',g2:'Grammar Mondai 2 · Sentence composition',g3:'Grammar Mondai 3 · Text grammar',rd:'Reading · Short passage comprehension',
+ kr:'Mondai 1 · Kanji reading',ort:'Mondai 2 · Orthography',km:'Mondai 3 · Contextually-defined expressions',vm:'Mondai 4 · Paraphrase',gp:'Grammar Mondai 1 · Sentence grammar',g2:'Grammar Mondai 2 · Sentence composition',g3:'Grammar Mondai 3 · Text grammar',rd:'Reading Mondai 4 · Short passage comprehension',rm:'Reading Mondai 5 · Mid-size passage comprehension',ri:'Reading Mondai 6 · Information retrieval',
  lw:'Listening Mondai 2 · Key points',lk:'Listening Mondai 3 · Verbal expressions',ls:'Listening Mondai 1 · Task comprehension',lq:'Listening Mondai 4 · Quick response'};
-export const VOCAB_TYPES=['kr','ort','km','vm'],GRAMMAR_TYPES=['gp','g2','g3','rd'],LANG_TYPES=['kr','ort','km','vm','gp','g2','g3','rd'],LIS_TYPES=['ls','lw','lk','lq'];
+export const VOCAB_TYPES=['kr','ort','km','vm'],GRAMMAR_TYPES=['gp','g2','g3','rd','rm','ri'],LANG_TYPES=['kr','ort','km','vm','gp','g2','g3','rd','rm','ri'],LIS_TYPES=['ls','lw','lk','lq'];
 const clean=s=>String(s==null?'':s).trim();
 const firstBn=s=>{const t=clean(s).split(/[;；।]/)[0].trim();return t.length>60?t.slice(0,58)+'…':t};
 function vocab(){return D().vocabData.map((x,i)=>({id:'w'+i,j:clean(x.j),k:clean(x.k),u:clean(x.u),b:firstBn(x.b),l:x.l})).filter(x=>x.j&&x.b)}
@@ -40,7 +40,16 @@ export function buildLanguage(){
   {id:'read8',p:'たなかさんの たんじょうびは ５がつ １０にちです。プレゼントに とけいを もらいました。\nたなかさんは なにを もらいましたか。',a:'とけい',o:['ほん','かさ','とけい','くつ'],exp:'とけいを もらいました。'},
   {id:'read9',p:'わたしは まいにち バスで かいしゃへ いきます。きょうは バスが きませんでしたから、タクシーで いきました。\nきょう、なにで かいしゃへ いきましたか。',a:'タクシー',o:['バス','でんしゃ','じてんしゃ','タクシー'],exp:'今日はタクシーで行きました。'}
  ];
- const paraphrases=[
+ const midReading=[
+  {id:'mid1',p:'わたしは まいしゅう にちようびに ともだちの うちへ いきます。ともだちは えきの ちかくに すんでいます。ひるごはんを いっしょに たべて、それから こうえんで さんぽします。きのうは あめでしたから、うちで えいがを みました。\nきのう、どこで えいがを みましたか。',a:'ともだちの うち',o:['こうえん','ともだちの うち','えき','レストラン'],exp:'雨だったので、ともだちの家で映画を見ました。'},
+  {id:'mid2',p:'たなかさんは まいあさ バスで かいしゃへ いきます。いつも ８じに うちを でます。でも、きょうは バスが おくれましたから、９じに かいしゃに つきました。あしたは いつもより はやく うちを でます。\nきょう、たなかさんは なんじに かいしゃに つきましたか。',a:'９じ',o:['７じ','８じ','９じ','１０じ'],exp:'今日は９時に会社に着きました。'},
+  {id:'mid3',p:'わたしは まいにち としょかんで べんきょうします。としょかんは あさ９じから よる８じまでです。どようびは ５じに しまります。にちようびは やすみです。きょうは どようびですから、５じまで べんきょうします。\nきょう、としょかんは なんじに しまりますか。',a:'５じ',o:['３じ','５じ','８じ','９じ'],exp:'土曜日は５時に閉まります。'}
+ ];
+ const notices=[
+  {id:'notice1',p:'さくら日本語学校のお知らせ\n日本語スピーチ大会：６月１５日（日）\n時間：午前１０時から１２時まで\n場所：３階の教室\n学生は９時５０分までに来てください。\n\nスピーチ大会は なんじに はじまりますか。',a:'午前１０時',o:['午前９時５０分','午前１０時','午前１１時','午後１２時'],exp:'大会は午前１０時に始まります。'},
+  {id:'notice2',p:'スーパーさくら\n営業時間：月曜日〜金曜日 ９：００〜２０：００\n土曜日 ９：００〜１８：００\n日曜日：休み\nりんご：１こ１００円\n\n日曜日に スーパーは あいていますか。',a:'いいえ、やすみです',o:['はい、９じからです','はい、２０じまでです','いいえ、やすみです','１８じに あきます'],exp:'日曜日は休みです。'}
+ ];
+  const paraphrases=[
   ['とても','たいへん'],['すこし','ちょっと'],['たくさん','いっぱい'],['だれ','どなた'],['なんさい','おいくつ'],['きれい','うつくしい'],['ちかく','そば'],['はやく','すぐに'],['よく','じょうずに']
  ].map((x,i)=>({id:'para'+i,word:x[0],answer:x[1]}));
  const gens={
@@ -52,8 +61,10 @@ export function buildLanguage(){
    return take(P,n).map(x=>{const q=mk('gp',{id:x.id,prompt:x.j,label:'Choose the word that fits the blank.',exp:'Correct: '+x.b+'. '+clean(x.u)});const op=x.options.includes(x.b)?x.options:x.options.concat(x.b);return finish(q,x.b,op.filter(o=>o!==x.b),Math.min(4,op.length))}).filter(Boolean)},
   g2:n=>take(composition,n).map(x=>finish(mk('g2',{id:x.id,prompt:x.p,label:x.p,exp:'Correct sentence: '+x.a}),x.a,x.o.filter(o=>o!==x.a))).filter(Boolean),
   g3:n=>take(textGrammar,n).map(x=>finish(mk('g3',{id:x.id,prompt:x.p,label:'Choose the particle or word that completes the short text.',exp:'Correct answer: '+x.a}),x.a,x.o.filter(o=>o!==x.a))).filter(Boolean),
-  rd:n=>take(reading,n).map(r=>finish(mk('rd',{id:r.id,prompt:r.p,label:'Read the passage and answer the question.',exp:r.exp}),r.a,r.o.filter(o=>o!==r.a))).filter(Boolean)};
- let qs=build([['kr',9],['ort',9],['km',8],['vm',9],['gp',8],['g2',4],['g3',4],['rd',9]],gens);
+  rd:n=>take(reading,n).map(r=>finish(mk('rd',{id:r.id,prompt:r.p,label:'Read the short passage and answer the question.',exp:r.exp}),r.a,r.o.filter(o=>o!==r.a))).filter(Boolean),
+  rm:n=>take(midReading,n).map(r=>finish(mk('rm',{id:r.id,prompt:r.p,label:'Read the mid-size passage and answer the question.',exp:r.exp}),r.a,r.o.filter(o=>o!==r.a))).filter(Boolean),
+  ri:n=>take(notices,n).map(r=>finish(mk('ri',{id:r.id,prompt:r.p,label:'Read the notice and find the required information.',exp:r.exp}),r.a,r.o.filter(o=>o!==r.a))).filter(Boolean)};
+ let qs=build([['kr',9],['ort',9],['km',8],['vm',9],['gp',8],['g2',4],['g3',4],['rd',4],['rm',3],['ri',2]],gens);
  const need=LANG_N-qs.length;if(need>0)qs=qs.concat(gens.vm(need+4).slice(0,need));
  qs.forEach((q,i)=>q.n=i+1);return qs}
 export function buildVocab(){return buildLanguage().filter(q=>VOCAB_TYPES.includes(q.type)).slice(0,35).map((q,i)=>({...q,n:i+1}))}
