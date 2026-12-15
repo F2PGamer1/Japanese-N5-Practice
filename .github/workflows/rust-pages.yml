@@ -1,9 +1,16 @@
 name: Rust WebAssembly site
 on:
   push:
+    branches: ["**"]
+    paths:
+      - "rust-app/**"
+      - "rust-toolchain.toml"
+      - ".github/workflows/rust-pages.yml"
+  pull_request:
     branches: [main]
     paths:
       - "rust-app/**"
+      - "rust-toolchain.toml"
       - ".github/workflows/rust-pages.yml"
   workflow_dispatch:
 permissions:
@@ -31,6 +38,7 @@ jobs:
         with:
           path: rust-app/dist
   deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
