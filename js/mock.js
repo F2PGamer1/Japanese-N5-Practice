@@ -6,9 +6,9 @@ import {$,$$,esc,keys,modal,toast} from './ui.js';
 import {buildLanguage,buildVocab,buildGrammarReading,buildListening,setAvoid,TYPES,LANG_TYPES,LIS_TYPES,VOCAB_TYPES,GRAMMAR_TYPES,MARKS} from './mockdata.js';
 const KEY='n5dojo.mock',PASS=80,MAXPLAY=2;
 const SEC={
- vocab:{name:'Language Knowledge · Vocabulary',jp:'言語知識（文字・語彙）',max:66,mins:20,types:VOCAB_TYPES,build:buildVocab,listen:false},
- grammar:{name:'Language Knowledge · Grammar + Reading',jp:'言語知識（文法）・読解',max:54,mins:40,types:GRAMMAR_TYPES,build:buildGrammarReading,listen:false},
- lis:{name:'Listening',jp:'聴解',max:60,mins:30,types:LIS_TYPES,build:buildListening,listen:true}};
+ vocab:{name:'Language Knowledge · Vocabulary',jp:'言語知識（文字・語彙）',max:60,count:25,mins:20,types:VOCAB_TYPES,build:buildVocab,listen:false},
+ grammar:{name:'Language Knowledge · Grammar + Reading',jp:'言語知識（文法）・読解',max:60,count:25,mins:40,types:GRAMMAR_TYPES,build:buildGrammarReading,listen:false},
+ lis:{name:'Listening',jp:'聴解',max:60,count:24,mins:30,types:LIS_TYPES,build:buildListening,listen:true}};
 const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&x.sections&&typeof x.sections==='object'&&Number.isFinite(+x.t)):[]}catch(e){return[]}};
 const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a.slice(-30)))}catch(e){}};
 let run=null,tm=null,rootEl=null,clickGuard=null,unload=null;
@@ -58,7 +58,7 @@ function intro(){
  $('#go').onclick=()=>begin(k);$('#ab').onclick=()=>{stopAll();run=null;lobby(rootEl)};$('#go').focus();
 }
 function begin(k){
- const S=SEC[k],qs=S.build();run.ids=run.ids.concat(qs.map(q=>q.id));
+ const S=SEC[k],qs=S.build();run.ids=run.ids.concat(qs.map(q=>q.id));setAvoid(run.ids);
  run.cur={k,qs,ans:qs.map(()=>-1),flag:qs.map(()=>false),plays:qs.map(()=>0),i:0,end:Date.now()+S.mins*60000,warned:0};run.view='exam';
  tm=setInterval(tick,500);
  keys.fn=e=>{const c=run.cur;if(!c||run.view!=='exam')return;if(/^[1-4]$/.test(e.key)){pick(+e.key-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(c.i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(c.i-1)}else if(e.key==='f'||e.key==='F'){c.flag[c.i]=!c.flag[c.i];paint()}else if((e.key==='p'||e.key==='P')&&SEC[k].listen)replay()};
@@ -83,7 +83,7 @@ function paint(focusQ){
  $('#mprog').textContent='Question '+(c.i+1)+' of '+N+' · answered '+answered+' / '+N;
  $$('#mgrid button').forEach((b,i)=>{b.className=(c.ans[i]>=0?'a ':'')+(c.flag[i]?'f ':'')+(i===c.i?'c':'');b.textContent=i+1;b.setAttribute('aria-label','Question '+(i+1)+(c.ans[i]>=0?', answered':', not answered')+(c.flag[i]?', marked for review':''));if(i===c.i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
  let top='';
- if(S.listen){const left=MAXPLAY-c.plays[c.i];top='<div class="mlis"><button type="button" class="btn sm" id="mpl"'+(left<=0||!ttsOK?' disabled':'')+' aria-label="Replay audio, '+Math.max(0,left)+' plays left">\ud83d\udd0a '+(c.plays[c.i]?'Replay':'Play')+'</button><span class="muted" id="mpc">Plays left: '+Math.max(0,left)+'</span>'+(ttsOK?'':'<div class="mscript lang-jp" lang="ja">'+esc(q.say)+'</div>')+'</div>'}
+ if(S.listen){const left=MAXPLAY-c.plays[c.i];top=(q.visual?'<div class="mvisual" aria-label="Illustration for this listening question"><span>'+esc(q.visual)+'</span></div>':'')+'<div class="mlis"><button type="button" class="btn sm" id="mpl"'+(left<=0||!ttsOK?' disabled':'')+' aria-label="Replay audio, '+Math.max(0,left)+' plays left">\ud83d\udd0a '+(c.plays[c.i]?'Replay':'Play')+'</button><span class="muted" id="mpc">Plays left: '+Math.max(0,left)+'</span>'+(ttsOK?'':'<div class="mscript lang-jp" lang="ja">'+esc(q.say)+'</div>')+'</div>'}
  else top='<div class="big mp" lang="ja">'+esc(q.prompt)+'</div>'+(q.sub?'<div class="mid muted" lang="ja">'+esc(q.sub)+'</div>':'');
  $('#mq').innerHTML='<div class="card qcard mqcard"><div class="tag">'+esc(TYPES[q.type])+' · '+MARKS+' marks</div><h3 class="mlab" id="mlab">'+esc(q.label)+'</h3>'+top+'</div><div class="opts" role="radiogroup" aria-labelledby="mlab">'+q.options.map((o,i)=>'<button type="button" role="radio" class="opt'+(c.ans[c.i]===i?' sel':'')+'" aria-checked="'+(c.ans[c.i]===i)+'" data-i="'+i+'"><kbd>'+(i+1)+'</kbd><span lang="ja">'+esc(o)+'</span></button>').join('')+'</div><div class="row mctl"><button type="button" class="btn" id="mpv"'+(c.i===0?' disabled':'')+'>\u2190 Previous</button><button type="button" class="btn" id="mfl" aria-pressed="'+c.flag[c.i]+'">'+(c.flag[c.i]?'Unmark':'Mark for review')+' (F)</button><button type="button" class="btn pri" id="mnx"'+(c.i===N-1?' disabled':'')+'>Next \u2192</button></div>';
  $$('#mq .opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
@@ -104,7 +104,7 @@ function finishSection(auto){
  document.querySelectorAll('.mask').forEach(m=>m.remove());
  const types={};let correct=0;
  c.qs.forEach((q,i)=>{const t=types[q.type]||(types[q.type]={ok:0,n:0});t.n++;if(c.ans[i]===q.answer){t.ok++;correct++}});
- run.done[c.k]={score:correct*MARKS,max:c.qs.length*MARKS,correct,n:c.qs.length,types,qs:c.qs,ans:c.ans,auto:!!auto};
+ run.done[c.k]={score:Math.round(correct/c.qs.length*SEC[c.k].max),max:SEC[c.k].max,correct,n:c.qs.length,types,qs:c.qs,ans:c.ans,auto:!!auto};
  run.si++;run.cur=null;
  if(run.si<run.order.length){run.view='intro';intro()}else result();
 }
@@ -115,10 +115,10 @@ function result(){
  const h=load();h.push({t:Date.now(),mode:run.mode,total:tot,max,sections,ids:run.ids,dur:Math.round((Date.now()-run.t0)/1000)});store(h);
  if(full){state.mockBest=Math.max(state.mockBest||0,tot);save()}
  addXP(Math.round(tot/3));checkBadges();
- const pass=full&&tot>=PASS;if(pass||tot/max>=.8){burst(innerWidth/2,innerHeight/3,90);sfx('level')}else sfx('good');
+ const languageScore=(run.done.vocab?.score||0)+(run.done.grammar?.score||0),listeningScore=run.done.lis?.score||0;const pass=full&&tot>=PASS&&languageScore>=38&&listeningScore>=19;if(pass||tot/max>=.8){burst(innerWidth/2,innerHeight/3,90);sfx('level')}else sfx('good');
  const wrong=[];run.order.forEach(k=>{const d=run.done[k];d.qs.forEach((q,i)=>{if(d.ans[i]!==q.answer)wrong.push({k,q,a:d.ans[i]})})});
  const secCard=k=>{const d=run.done[k],S=SEC[k];return '<div class="card msec"><div class="tag">'+esc(S.jp)+'</div><h3>'+esc(S.name)+'</h3><div class="mbig">'+d.score+'<small> / '+S.max+'</small></div><div class="pbar"><i style="width:'+(d.score/S.max*100)+'%"></i></div><p class="muted">'+d.correct+' of '+d.n+' correct'+(d.auto?' · submitted automatically when time ran out':'')+'</p><table class="mtab"><thead><tr><th scope="col">Question type</th><th scope="col">Correct</th><th scope="col">Marks</th></tr></thead><tbody>'+S.types.filter(t=>d.types[t]).map(t=>'<tr><td>'+esc(TYPES[t])+'</td><td>'+d.types[t].ok+' / '+d.types[t].n+'</td><td>'+d.types[t].ok*MARKS+' / '+d.types[t].n*MARKS+'</td></tr>').join('')+'</tbody></table></div>'};
- rootEl.innerHTML='<section class="wrap mres"><p class="eyebrow">Results · 結果</p><div class="card mtotal" data-tilt><div class="tag">'+(full?'Total score':'Section score')+'</div><div class="mbig xl">'+tot+'<small> / '+max+'</small></div>'+(full?'<p class="mverdict '+(pass?'ok':'no')+'">'+(pass?'Above the official benchmark of '+PASS+' / 180. Well done.':'Below the official benchmark of '+PASS+' / 180. Keep practising.')+'</p>':'<p class="muted">Section practice. The official benchmark of '+PASS+' / 180 applies to the full test.</p>')+(full?'<div class="mgauge" role="img" aria-label="Score '+tot+' of 180, benchmark '+PASS+'"><i style="width:'+(tot/180*100)+'%"></i><u style="left:'+(PASS/180*100)+'%"></u></div><p class="muted" style="font-size:.8rem">Marker shows the '+PASS+' point benchmark.</p>':'')+'<div class="row" style="justify-content:center"><button class="btn pri" id="nw">New attempt (fresh items)</button><button class="btn" id="lb">Mock test home</button></div></div><div class="grid g2">'+run.order.map(secCard).join('')+'</div>'+
+ rootEl.innerHTML='<section class="wrap mres"><p class="eyebrow">Results · 結果</p><div class="card mtotal" data-tilt><div class="tag">'+(full?'Total score':'Section score')+'</div><div class="mbig xl">'+tot+'<small> / '+max+'</small></div>'+(full?'<p class="mverdict '+(pass?'ok':'no')+'">'+(pass?'Total and section minimums reached. Well done.':tot>=PASS?'Total score reached, but one or more section minimums were not met. Keep practising.':'Below the total benchmark of '+PASS+' / 180. Keep practising.')+'</p>':'<p class="muted">Section practice. The official benchmark of '+PASS+' / 180 applies to the full test.</p>')+(full?'<div class="mgauge" role="img" aria-label="Score '+tot+' of 180, benchmark '+PASS+'"><i style="width:'+(tot/180*100)+'%"></i><u style="left:'+(PASS/180*100)+'%"></u></div><p class="muted" style="font-size:.8rem">Marker shows the '+PASS+' point benchmark.</p>':'')+'<div class="row" style="justify-content:center"><button class="btn pri" id="nw">New attempt (fresh items)</button><button class="btn" id="lb">Mock test home</button></div></div><div class="grid g2">'+run.order.map(secCard).join('')+'</div>'+
  '<h3 style="margin-top:2rem">Review: '+wrong.length+' to learn from</h3>'+(wrong.length?'<div class="mwrong">'+wrong.map(w=>'<details class="card"><summary><span class="tag">'+esc(TYPES[w.q.type])+'</span> '+(SEC[w.k].listen?'Listening Q'+w.q.n+': '+esc(w.q.say):'Q'+w.q.n+': <span lang="ja">'+esc(w.q.prompt)+'</span>')+'</summary><p>Your answer: <b class="no">'+(w.a>=0?esc(w.q.options[w.a]):'No answer')+'</b></p><p>Correct answer: <b class="okk">'+esc(w.q.options[w.q.answer])+'</b></p><p class="muted">'+esc(w.q.exp)+'</p></details>').join('')+'</div>':'<p class="muted">A perfect score. Nothing to review.</p>')+'</section>';
  $('#nw').onclick=()=>{const m=run.mode;stopAll();run=null;start(m)};
  $('#lb').onclick=()=>{stopAll();run=null;lobby(rootEl)};
