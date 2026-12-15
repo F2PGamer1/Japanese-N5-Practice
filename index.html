@@ -7,8 +7,11 @@
 <meta name="description" content="A cinematic JLPT N5 dojo: flashcards, spaced repetition, quizzes, kana, kanji and grammar.">
 <meta name="theme-color" content="#07061a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ef4b33'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='white'%3E道%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/glass.css">
+<link rel="stylesheet" href="css/depth.css">
+<link rel="stylesheet" href="css/mock.css">
 <script>try{var t=JSON.parse(localStorage.getItem('n5dojo.v3')).set.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -41,6 +44,7 @@
   <a href="#/kana" data-r="kana"><b>あ</b><span>Kana</span></a>
   <a href="#/kanji" data-r="kanji"><b>漢</b><span>Kanji</span></a>
   <a href="#/grammar" data-r="grammar"><b>文</b><span>Grammar</span></a>
+  <a href="#/mock" data-r="mock"><b>模</b><span>Mock</span></a>
   <a href="#/dict" data-r="dict"><b>辞</b><span>Search</span></a>
   <a href="#/me" data-r="me"><b>我</b><span>Me</span></a>
 </nav>
@@ -50,5 +54,7 @@
 <script src="assets/data.js"></script>
 <script type="module" src="js/app.js"></script>
 <script type="module" src="js/glass.js"></script>
+<script type="module" src="js/depth.js"></script>
+<script type="module" src="js/extras.js"></script>
 </body>
 </html>
