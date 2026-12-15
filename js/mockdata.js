@@ -1,0 +1,41 @@
+/* JLPT N5 mock test item builder. Every item is derived from the site's own content in assets/data.js. */
+const D=()=>window.JP_DATA;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+export const MARKS=3;
+export const LANG_N=40,LIS_N=20;
+export const TYPES={
+ kr:'Kanji reading',ort:'Orthography',km:'Kanji meaning',vm:'Word meaning',gp:'Grammar: particles',rd:'Sentence comprehension',
+ lw:'Listening: word meaning',lk:'Listening: word recognition',ls:'Listening: sentence meaning'};
+export const LANG_TYPES=['kr','ort','km','vm','gp','rd'],LIS_TYPES=['lw','lk','ls'];
+const clean=s=>String(s==null?'':s).trim();
+const firstBn=s=>{const t=clean(s).split(/[;；।]/)[0].trim();return t.length>60?t.slice(0,58)+'…':t};
+function vocab(){return D().vocabData.map((x,i)=>({id:'w'+i,j:clean(x.j),k:clean(x.k),u:clean(x.u),b:firstBn(x.b),l:x.l})).filter(x=>x.j&&x.b)}
+function rules(){const out=[];D().grammarGuideData.forEach(g=>g.rules.forEach((r,i)=>{if(r[3]&&r[5])out.push({id:'r'+g.lesson+'-'+i,lesson:g.lesson,title:r[0],pat:r[1],jp:r[3],rom:r[4],bn:clean(r[5])})}));return out}
+let used=new Set();
+export function setAvoid(ids){used=new Set(ids||[])}
+function take(pool,n,ok){const f=shuf(pool.filter(x=>!used.has(x.id)&&(!ok||ok(x))));const g=shuf(pool.filter(x=>used.has(x.id)&&(!ok||ok(x))));return f.concat(g).slice(0,n)}
+function mk(type,o){return Object.assign({type,marks:MARKS},o)}
+function finish(q,answerText,distract,n=4){const seen=new Set([answerText]),w=[];for(const d of shuf(distract)){if(d&&!seen.has(d)){seen.add(d);w.push(d);if(w.length>=n-1)break}}if(w.length<n-1)return null;const o=shuf([answerText].concat(w));q.options=o;q.answer=o.indexOf(answerText);return q}
+function build(spec,gens){const out=[];for(const [t,n] of spec){const items=gens[t](n+4);out.push(...items.slice(0,n))}return out}
+export function buildLanguage(){
+ const V=vocab(),VK=V.filter(x=>x.k&&x.k!==x.j),R=rules(),G=D().grammarData,K=D().kanjiMasterData.map((x,i)=>({id:'k'+i,ch:x[1],read:clean(x[2]),bn:firstBn(x[4])})).filter(x=>x.ch&&x.bn);
+ const gens={
+  kr:n=>take(VK,n).map(w=>finish(mk('kr',{id:w.id,prompt:w.k,label:'Choose the correct reading of this kanji word.',exp:w.k+' is read '+w.j+(w.u?' ('+w.u+')':'')+', meaning '+w.b+'.'}),w.j,VK.filter(x=>x.j!==w.j).map(x=>x.j))).filter(Boolean),
+  ort:n=>take(VK,n).map(w=>finish(mk('ort',{id:w.id,prompt:w.j,label:'Choose the correct way to write this word.',exp:w.j+' is written '+w.k+', meaning '+w.b+'.'}),w.k,VK.filter(x=>x.k!==w.k&&x.j!==w.j).map(x=>x.k))).filter(Boolean),
+  km:n=>take(K,n).map(k=>finish(mk('km',{id:k.id,prompt:k.ch,label:'What does this kanji mean?',exp:k.ch+' means '+k.bn+(k.read?' (readings: '+k.read+')':'')+'.'}),k.bn,K.filter(x=>x.bn!==k.bn).map(x=>x.bn))).filter(Boolean),
+  vm:n=>take(V,n).map(w=>finish(mk('vm',{id:w.id,prompt:w.k&&w.k!==w.j?w.k:w.j,sub:w.k&&w.k!==w.j?w.j:'',label:'Choose the meaning of the word.',exp:w.j+(w.u?' ('+w.u+')':'')+' means '+w.b+'.'}),w.b,V.filter(x=>x.b!==w.b&&x.j!==w.j).map(x=>x.b))).filter(Boolean),
+  gp:n=>{const P=G.filter(x=>x.options&&x.options.length>1&&x.j.indexOf('___')>=0).map((x,i)=>Object.assign({id:'g'+i},x));
+   return take(P,n).map(x=>{const q=mk('gp',{id:x.id,prompt:x.j,label:'Choose the word that fits the blank.',exp:'Correct: '+x.b+'. '+clean(x.u)});const op=x.options.includes(x.b)?x.options:x.options.concat(x.b);return finish(q,x.b,op.filter(o=>o!==x.b),Math.min(4,op.length))}).filter(Boolean)},
+  rd:n=>take(R,n).map(r=>finish(mk('rd',{id:r.id,prompt:r.jp,label:'Read the sentence and choose its meaning.',exp:r.jp+' ('+r.rom+') means "'+r.bn+'". Pattern: '+r.pat+' ('+r.title+', Lesson '+r.lesson+').'}),r.bn,R.filter(x=>x.bn!==r.bn&&x.lesson!==r.lesson).map(x=>x.bn))).filter(Boolean)};
+ let qs=build([['kr',6],['ort',6],['km',4],['vm',6],['gp',10],['rd',8]],gens);
+ const need=LANG_N-qs.length;if(need>0)qs=qs.concat(gens.vm(need+4).slice(0,need));
+ qs.forEach((q,i)=>q.n=i+1);return qs}
+export function buildListening(){
+ const V=vocab(),VK=V.filter(x=>x.k&&x.k!==x.j),R=rules();
+ const gens={
+  lw:n=>take(V,n).map(w=>finish(mk('lw',{id:w.id,say:w.j,label:'Listen to the word, then choose its meaning.',exp:'You heard '+w.j+(w.k&&w.k!==w.j?' ('+w.k+')':'')+(w.u?' ('+w.u+')':'')+', meaning '+w.b+'.'}),w.b,V.filter(x=>x.b!==w.b&&x.j!==w.j).map(x=>x.b))).filter(Boolean),
+  lk:n=>take(VK,n).map(w=>finish(mk('lk',{id:w.id,say:w.j,label:'Listen to the word, then choose how it is written.',exp:'You heard '+w.j+', written '+w.k+', meaning '+w.b+'.'}),w.k,VK.filter(x=>x.k!==w.k&&x.j!==w.j).map(x=>x.k))).filter(Boolean),
+  ls:n=>take(R,n).map(r=>finish(mk('ls',{id:r.id,say:r.jp,label:'Listen to the sentence, then choose its meaning.',exp:'You heard '+r.jp+' ('+r.rom+'), meaning "'+r.bn+'". Pattern: '+r.pat+' (Lesson '+r.lesson+').'}),r.bn,R.filter(x=>x.bn!==r.bn&&x.lesson!==r.lesson).map(x=>x.bn))).filter(Boolean)};
+ let qs=build([['lw',8],['lk',6],['ls',6]],gens);
+ const need=LIS_N-qs.length;if(need>0)qs=qs.concat(gens.lw(need+4).slice(0,need));
+ qs.forEach((q,i)=>q.n=i+1);return qs}
