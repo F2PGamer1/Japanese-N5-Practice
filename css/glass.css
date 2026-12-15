@@ -209,7 +209,10 @@ select option{background:var(--bg2);color:var(--tx)}
 /* Cinematic looping video background */
 html{background:var(--bg)}
 body{background:transparent!important}
-.video-backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
+.video-backdrop{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--bg)}
+/* Keep the video as the bottom visual layer; every UI/FX layer stays above it. */
+#bg,#scene,.aurora{z-index:1!important}
+#fly,#ambient-network,.spot{z-index:2!important}
 .video-backdrop__media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.48;filter:saturate(1.12) contrast(1.08);transform:scale(1.025)}
 .video-backdrop__shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,26,.5),rgba(7,6,26,.38) 48%,rgba(7,6,26,.7)),radial-gradient(ellipse at center,transparent 10%,rgba(7,6,26,.35) 100%)}
 [data-theme=light] .video-backdrop__media{opacity:.2;filter:saturate(.9) brightness(1.2)}
