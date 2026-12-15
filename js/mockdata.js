@@ -4,7 +4,7 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 export const MARKS=1;
 export const LANG_N=60,LIS_N=24;
 export const TYPES={
- kr:'Mondai 1 · Kanji reading',ort:'Mondai 2 · Orthography',km:'Mondai 3 · Contextually-defined expressions',vm:'Mondai 4 · Paraphrase',gp:'Grammar Mondai 1 · Sentence grammar',rd:'Reading · Sentence comprehension',
+ kr:'Mondai 1 · Kanji reading',ort:'Mondai 2 · Orthography',km:'Mondai 3 · Contextually-defined expressions',vm:'Mondai 4 · Paraphrase',gp:'Grammar Mondai 1 · Sentence grammar',rd:'Reading · Short passage comprehension',
  lw:'Listening Mondai 2 · Key points',lk:'Listening Mondai 3 · Verbal expressions',ls:'Listening Mondai 1 · Task comprehension',lq:'Listening Mondai 4 · Quick response'};
 export const VOCAB_TYPES=['kr','ort','km','vm'],GRAMMAR_TYPES=['gp','rd'],LANG_TYPES=['kr','ort','km','vm','gp','rd'],LIS_TYPES=['ls','lw','lk','lq'];
 const clean=s=>String(s==null?'':s).trim();
@@ -29,6 +29,11 @@ export function buildLanguage(){
   {id:'ctx7',j:'ともだちに ___。',a:'あいます',o:['あいます','かえります','はしります','あらいます'],e:'You meet a friend.'},
   {id:'ctx8',j:'てがみを ___。',a:'かきます',o:['かきます','ききます','のみます','およぎます'],e:'You write a letter.'}
  ];
+ const passages=[];
+ for(let lesson=1;lesson<=25;lesson++){
+  const items=R.filter(x=>x.lesson===lesson);
+  if(items.length>=2){const selected=items.slice(0,3);passages.push({id:'passage-'+lesson,jp:selected.map(x=>x.jp).join(' '),bn:selected.map(x=>x.bn).join('。 '),lesson})}
+ }
  const paraphrases=[
   ['とても','たいへん'],['すこし','ちょっと'],['たくさん','いっぱい'],['だれ','どなた'],['なんさい','おいくつ'],['きれい','うつくしい'],['ちかく','そば'],['はやく','すぐに'],['よく','じょうずに']
  ].map((x,i)=>({id:'para'+i,word:x[0],answer:x[1]}));
@@ -39,7 +44,7 @@ export function buildLanguage(){
   vm:n=>take(paraphrases,n).map(x=>finish(mk('vm',{id:x.id,prompt:x.word,label:'Choose the closest meaning.',exp:x.word+' is close in meaning to '+x.answer+'.'}),x.answer,paraphrases.filter(y=>y.id!==x.id).map(y=>y.answer))).filter(Boolean),
   gp:n=>{const P=G.filter(x=>x.options&&x.options.length>1&&x.j.indexOf('___')>=0).map((x,i)=>Object.assign({id:'g'+i},x));
    return take(P,n).map(x=>{const q=mk('gp',{id:x.id,prompt:x.j,label:'Choose the word that fits the blank.',exp:'Correct: '+x.b+'. '+clean(x.u)});const op=x.options.includes(x.b)?x.options:x.options.concat(x.b);return finish(q,x.b,op.filter(o=>o!==x.b),Math.min(4,op.length))}).filter(Boolean)},
-  rd:n=>take(R,n).map(r=>finish(mk('rd',{id:r.id,prompt:r.jp,label:'Read the sentence and choose its meaning.',exp:r.jp+' ('+r.rom+') means "'+r.bn+'". Pattern: '+r.pat+' ('+r.title+', Lesson '+r.lesson+').'}),r.bn,R.filter(x=>x.bn!==r.bn&&x.lesson!==r.lesson).map(x=>x.bn))).filter(Boolean)};
+  rd:n=>take(passages,n).map(r=>finish(mk('rd',{id:r.id,prompt:r.jp,label:'Read the short passage and choose its meaning.',exp:'Passage meaning: '+r.bn+' (Lesson '+r.lesson+').'}),r.bn,passages.filter(x=>x.id!==r.id).map(x=>x.bn))).filter(Boolean)};
  let qs=build([['kr',9],['ort',9],['km',8],['vm',9],['gp',14],['rd',11]],gens);
  const need=LANG_N-qs.length;if(need>0)qs=qs.concat(gens.vm(need+4).slice(0,need));
  qs.forEach((q,i)=>q.n=i+1);return qs}
