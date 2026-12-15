@@ -15,15 +15,24 @@ export function startMusic(){
  const host=document.getElementById('musicPlayer');
  if(!host||player)return;
  host.hidden=false;
- player=document.createElement('iframe');
- player.title='RADWIMPS - Suzume feat. Toaka (official YouTube player)';
- player.width='260';player.height='200';
- player.src='https://www.youtube.com/embed/Xs0Lxif1u9E?autoplay=1&playsinline=1&controls=1&rel=0&enablejsapi=1&origin='+encodeURIComponent(location.origin);
- player.allow='autoplay; encrypted-media; picture-in-picture; web-share';
- player.referrerPolicy='origin';
- player.loading='eager';
- player.allowFullscreen=true;
- host.replaceChildren(player);
+ host.replaceChildren();
+ const frame=document.createElement('iframe');
+ frame.title='RADWIMPS - Suzume feat. Toaka (YouTube player)';
+ frame.width='260';frame.height='200';
+ frame.src='https://www.youtube.com/embed/Xs0Lxif1u9E?autoplay=1&playsinline=1&controls=1&rel=0';
+ frame.allow='autoplay; encrypted-media; picture-in-picture; web-share';
+ // Keep a real HTTP referrer for YouTube's embedded-player requirements.
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.allowFullscreen=true;
+ player=frame;
+ host.appendChild(frame);
+ const fallback=document.createElement('a');
+ fallback.href='https://www.youtube.com/watch?v=Xs0Lxif1u9E';
+ fallback.target='_blank';
+ fallback.rel='noopener noreferrer';
+ fallback.className='music-open-link';
+ fallback.textContent='If playback is unavailable, open the official video on YouTube ↗';
+ host.appendChild(fallback);
 }
 export function stopMusic(){
  if(player){player.src='about:blank';player.remove();player=null}
