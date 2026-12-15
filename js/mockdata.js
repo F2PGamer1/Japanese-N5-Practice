@@ -30,7 +30,9 @@ export function buildLanguage(){
  let qs=build([['kr',6],['ort',6],['km',4],['vm',6],['gp',10],['rd',8]],gens);
  const need=LANG_N-qs.length;if(need>0)qs=qs.concat(gens.vm(need+4).slice(0,need));
  qs.forEach((q,i)=>q.n=i+1);return qs}
-export function buildVocab(){return buildLanguage().filter(q=>VOCAB_TYPES.includes(q.type)).slice(0,22).map((q,i)=>({...q,n:i+1}))}\nexport function buildGrammarReading(){return buildLanguage().filter(q=>GRAMMAR_TYPES.includes(q.type)).slice(0,18).map((q,i)=>({...q,n:i+1}))}\nexport function buildListening(){
+export function buildVocab(){return buildLanguage().filter(q=>VOCAB_TYPES.includes(q.type)).slice(0,22).map((q,i)=>({...q,n:i+1}))}
+export function buildGrammarReading(){return buildLanguage().filter(q=>GRAMMAR_TYPES.includes(q.type)).slice(0,18).map((q,i)=>({...q,n:i+1}))}
+export function buildListening(){
  const V=vocab(),VK=V.filter(x=>x.k&&x.k!==x.j),R=rules();
  const gens={
   lw:n=>take(V,n).map(w=>finish(mk('lw',{id:w.id,say:w.j,label:'Listen to the word, then choose its meaning.',exp:'You heard '+w.j+(w.k&&w.k!==w.j?' ('+w.k+')':'')+(w.u?' ('+w.u+')':'')+', meaning '+w.b+'.'}),w.b,V.filter(x=>x.b!==w.b&&x.j!==w.j).map(x=>x.b))).filter(Boolean),
