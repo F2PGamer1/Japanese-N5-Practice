@@ -3152,7 +3152,7 @@ function applyPrefs(){
 }
 function savePrefs(){writeStore(storageKeys.prefs,prefs);applyPrefs()}
 function showToast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>el.classList.remove('show'),2300)}
-function showScreen(id){const alreadyActive=$(id);const same=!!(alreadyActive&&alreadyActive.classList.contains('active'));document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));if(alreadyActive)alreadyActive.classList.add('active');document.body.classList.toggle('login-mode',id==='login-screen');if(!same)window.scrollTo({top:0,behavior:prefs.reducedMotion?'auto':'smooth'})}
+function showScreen(id){if(window.N5Rust?.showScreen){try{window.N5Rust.showScreen(id);return}catch(error){console.error('Rust screen navigation failed; using compatibility fallback.',error)}}const alreadyActive=$(id);const same=!!(alreadyActive&&alreadyActive.classList.contains('active'));document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));if(alreadyActive)alreadyActive.classList.add('active');document.body.classList.toggle('login-mode',id==='login-screen');if(!same)window.scrollTo({top:0,behavior:prefs.reducedMotion?'auto':'smooth'})}
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function playSound(type){
   if(!prefs.sound)return;
@@ -6191,5 +6191,14 @@ html.mobile-performance .jp-parallax-wall { display: none !important; }
 })();
 </script>
 
+
+<script type="module">
+  import init, * as N5Rust from './pkg/japanese_n5_core.js';
+  init().then(() => {
+    window.N5Rust = N5Rust;
+    window.dispatchEvent(new Event('n5rustready'));
+    console.info('Japanese N5 Rust/WASM core ready.');
+  }).catch(error => console.error('Rust/WASM core failed to initialize; compatibility mode remains active.', error));
+</script>
 </body>
 </html>
