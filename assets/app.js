@@ -1,3 +1,1708 @@
-(()=>{'use strict';const D=window.JP_DATA||{},V=D.vocabData||[],G=D.grammarData||[],R=D.grammarGuideData||[],K=D.kanjiMasterData||[],N=D.kanaData||{},B=D.verbBankData||[];const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let P={page:'home',q:'',lesson:'all',gl:1,kana:'hiragana',quiz:[],i:0,score:0,answered:false,flash:0,reveal:false},S={};try{S=JSON.parse(localStorage.getItem('kotoba-state')||'{}')}catch{}const save=()=>localStorage.setItem('kotoba-state',JSON.stringify(S)),shuffle=a=>[...a].sort(()=>Math.random()-.5),today=()=>new Date().toISOString().slice(0,10);function head(a,b,c){return '<div class="pagehead"><div class="eyebrow">'+a+'</div><h1>'+b+'</h1><p>'+c+'</p></div>'}function streak(){let n=0,d=new Date();while((S.days||[]).includes(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}$('#streak').textContent='✦ '+n+' day streak'}function mark(){S.days=[...new Set([...(S.days||[]),today()])];S.sessions=(S.sessions||0)+1;save()}function moduleCard(icon,title,desc,count,page){return '<article class="module-card" data-page="'+page+'"><span class="arrow">↗</span><div class="module-icon">'+icon+'</div><h3>'+title+'</h3><p>'+desc+'</p><small>'+count+'</small></article>'}
-function home(){let learned=(S.learned||[]).length,rules=R.reduce((n,x)=>n+(x.rules||[]).length,0),pct=Math.round(learned/Math.max(V.length,1)*100);return '<section class="hero"><div><div class="eyebrow">YOUR JAPANESE LEARNING SPACE</div><h1>Learn Japanese.<br><span>One step at a time.</span></h1><p>বাংলায় সহজ ব্যাখ্যা, উদাহরণ ও অনুশীলনের মাধ্যমে জাপানি শেখো। N5-এর ভিত্তি মজবুত করো নিজের গতিতে।</p><div class="hero-actions"><button class="btn primary" data-act="start">Start learning ↗</button><button class="btn" data-page="vocabulary">Explore vocabulary</button></div></div><div class="hero-art"><div class="hero-kanji">日本語</div><div class="hero-orbit"><b>学</b></div></div></section><div class="level-strip"><span>Choose your JLPT level</span><button class="level-chip active">N5 · Beginner</button><button class="level-chip" disabled>N4</button><button class="level-chip" disabled>N3</button><button class="level-chip" disabled>N2</button><button class="level-chip" disabled>N1</button></div><div class="section-head"><div><h2>What would you like to learn?</h2><p>Choose a topic and start exploring.</p></div></div><div class="module-grid">'+moduleCard('文','Grammar','বাংলা ব্যাখ্যা, pattern ও example sentence.',R.length+' lessons · '+rules+' rules','grammar')+moduleCard('漢','Kanji','Meaning, reading ও বাংলা অর্থসহ kanji atlas.',K.length+' characters','kanji')+moduleCard('あ','Vocabulary','Minna no Nihongo lesson অনুযায়ী শব্দভান্ডার.',V.length+' words · 25 lessons','vocabulary')+moduleCard('読','Reading','ছোট passage পড়ে comprehension অনুশীলন করো.','Beginner reading practice','reading')+moduleCard('会','Conversation','দৈনন্দিন পরিস্থিতির dialogue ও অর্থ শেখো.','Useful N5 dialogues','conversation')+moduleCard('✳','Quiz','Vocabulary ও grammar দিয়ে নিজেকে যাচাই করো.','10 questions · instant feedback','quiz')+moduleCard('ア','Hiragana & Katakana','দুই ধরনের kana অক্ষর চিনে নাও.',''+((N.hiragana||[]).length+(N.katakana||[]).length)+' characters','kana')+moduleCard('動','Verb reference','Verb group, kanji ও বাংলা অর্থসহ dictionary.',B.length+' verbs','verbs')+'</div><div class="section-head"><div><h2>Your progress</h2><p>তোমার শেখার অগ্রগতি এখানে দেখতে পারবে।</p></div></div><div class="stats"><div class="stat"><label>Vocabulary</label><strong>'+V.length.toLocaleString()+'</strong><small>Words in library</small></div><div class="stat"><label>Grammar rules</label><strong>'+rules+'</strong><small>Bangla explanations</small></div><div class="stat"><label>Kanji</label><strong>'+K.length+'</strong><small>Characters to explore</small></div><div class="stat"><label>Study sessions</label><strong>'+(S.sessions||0)+'</strong><small>Keep your rhythm</small></div></div><div class="home-bottom"><div class="panel"><h3>Vocabulary progress</h3><div class="progress-meta"><span>Marked as learned</span><b>'+pct+'%</b></div><div class="progress-track"><span style="width:'+pct+'%"></span></div><div class="progress-meta"><span>'+learned+' learned</span><span>'+(V.length-learned)+' remaining</span></div></div><div class="panel"><h3>Daily learning</h3><p>তোমার active study days: <b>'+(S.days||[]).length+'</b><br>সঠিক quiz answer: <b>'+(S.correct||0)+'</b></p><button class="btn soft" data-page="quiz">Practice now →</button></div></div>'}function vocab(){let a=V.filter(x=>(P.lesson==='all'||+x.l===+P.lesson)&&(!P.q||[x.j,x.u,x.b,x.k].join(' ').toLowerCase().includes(P.q.toLowerCase())));return head('WORD BANK','Vocabulary library','জাপানি শব্দের বাংলা অর্থ, reading এবং lesson ধরে অনুশীলন করো।')+'<div class="toolbar"><div class="search"><input id="search" placeholder="Search Japanese or Bangla…" value="'+esc(P.q)+'"></div><select class="select" id="lesson"><option value="all">All lessons</option>'+Array.from({length:25},(_,i)=>'<option value="'+(i+1)+'" '+(P.lesson==i+1?'selected':'')+'>Lesson '+(i+1)+'</option>').join('')+'</select><button class="btn" data-act="flash">Flashcards</button></div><p class="desc">'+a.length+' words found</p><div class="list">'+(a.slice(0,300).map(x=>'<div class="row"><div class="glyph">'+esc(x.k||'・')+'</div><div class="word"><b>'+esc(x.j)+'</b><small>'+esc(x.u||'')+' · Lesson '+x.l+'</small></div><div class="meaning">'+esc(x.b)+'<button class="sound" data-speak="'+esc(x.j)+'">♫</button><button class="sound" data-learn="'+esc(x.j)+'">'+((S.learned||[]).includes(x.j)?'✓':'+')+'</button></div></div>').join('')||'<div class="empty">কোনো শব্দ পাওয়া যায়নি।</div>')+'</div>'}function grammar(){let x=R.find(y=>+y.lesson===+P.gl)||R[0];return head('GRAMMAR MAP','Grammar guide','সহজ বাংলা ব্যাখ্যা ও উদাহরণসহ grammar নিয়মগুলো শেখো।')+'<div class="lessongrid">'+R.map(y=>'<button class="chip '+(y.lesson==P.gl?'active':'')+'" data-gl="'+y.lesson+'">L'+y.lesson+'</button>').join('')+'</div><div class="panel"><div class="eyebrow">LESSON '+x.lesson+'</div><h2>'+esc(x.title)+'</h2><p class="desc">'+esc(x.intro||'')+'</p></div>'+(x.rules||[]).map((r,i)=>'<article class="rule"><h3>'+(i+1)+'. '+esc(r[0])+'</h3><div class="formula">'+esc(r[1])+'</div><p>'+esc(r[2])+'</p><div class="example"><b>'+esc(r[3])+'</b><small>'+esc(r[4])+' · '+esc(r[5])+'</small></div></article>').join('')}function kanji(){let a=K.filter(x=>(P.lesson==='all'||+x[0]===+P.lesson)&&(!P.q||x.join(' ').toLowerCase().includes(P.q.toLowerCase())));return head('CHARACTER ATLAS','Kanji explorer','Reading, romaji ও বাংলা অর্থসহ kanji দেখো।')+'<div class="toolbar"><div class="search"><input id="search" placeholder="Search kanji or meaning…" value="'+esc(P.q)+'"></div><select class="select" id="lesson"><option value="all">All levels</option>'+[3,4,5,6,7,8,9,10,11,12].map(n=>'<option value="'+n+'" '+(P.lesson==n?'selected':'')+'>Level '+n+'</option>').join('')+'</select></div><div class="grid6">'+a.map(x=>'<div class="tile"><b>'+esc(x[1])+'</b><small>'+esc(x[4])+'</small><small>'+esc(x[2])+'</small></div>').join('')+'</div>'}function kana(){return head('SOUND SYSTEM','Kana practice','Hiragana ও Katakana অক্ষর দেখে reading মনে রাখো।')+'<div class="tabs"><button class="tab '+(P.kana==='hiragana'?'active':'')+'" data-kana="hiragana">Hiragana</button><button class="tab '+(P.kana==='katakana'?'active':'')+'" data-kana="katakana">Katakana</button></div><div class="grid6">'+(N[P.kana]||[]).map(x=>'<div class="tile"><b>'+esc(x.char)+'</b><small>'+esc(x.romaji)+'</small><button class="sound" data-speak="'+esc(x.char)+'">♫</button></div>').join('')+'</div>'}function verbs(){let a=B.filter(x=>!P.q||[x.d,x.k,x.bn].join(' ').toLowerCase().includes(P.q.toLowerCase()));return head('VERB LAB','Verb studio','N5 dictionary form, kanji, group ও বাংলা অর্থ।')+'<div class="toolbar"><div class="search"><input id="search" placeholder="Search verb or Bangla meaning…" value="'+esc(P.q)+'"></div></div><div class="list">'+a.slice(0,300).map(x=>'<div class="row"><div class="glyph">'+esc(x.k)+'</div><div class="word"><b>'+esc(x.d)+'</b><small>'+esc(x.level)+' · Group '+x.g+'</small></div><div class="meaning">'+esc(x.bn)+'<button class="sound" data-speak="'+esc(x.d)+'">♫</button></div></div>').join('')+'</div>'}function reading(){return head('READING PRACTICE','Reading','ছোট N5 passage পড়ো, অর্থ বোঝো এবং প্রশ্নের উত্তর দাও।')+'<div class="reading-card"><div class="eyebrow">N5 · BEGINNER PASSAGE</div><h3>わたしの一日</h3><div class="jp-text">わたしは まいあさ 7じに おきます。あさごはんを たべて、8じに がっこうへ いきます。</div><button class="btn soft" data-speak="わたしは まいあさ 7じに おきます。あさごはんを たべて、8じに がっこうへ いきます。">Listen to passage ♫</button><div class="translation"><b>Romaji</b><br>Watashi wa maiasa shichi-ji ni okimasu. Asagohan o tabete, hachi-ji ni gakkou e ikimasu.<br><br><b>বাংলা অর্থ</b><br>আমি প্রতিদিন সকালে ৭টায় উঠি। নাশতা খেয়ে ৮টায় স্কুলে যাই।</div></div><div class="panel"><h3>Comprehension check</h3><p class="jp-text">わたしは なんじに おきますか。</p><div class="answers"><button class="answer" data-reading="0">6じ</button><button class="answer" data-reading="1">7じ</button><button class="answer" data-reading="2">8じ</button><button class="answer" data-reading="3">9じ</button></div><div id="readingFeedback" class="feedback"></div></div>'}
-function conversation(){let d=[['A','おはようございます。','সুপ্রভাত।'],['B','おはようございます。','সুপ্রভাত।'],['A','おなまえは？','আপনার নাম কী?'],['B','シルジョです。','আমি সিরজো।'],['A','どうぞよろしく。','আপনার সঙ্গে পরিচিত হয়ে ভালো লাগল।'],['B','こちらこそ。','আমারও তাই।']];return head('SPEAKING & LISTENING','Conversation','দৈনন্দিন পরিস্থিতির ছোট Japanese dialogue, pronunciation ও বাংলা অর্থ শেখো।')+'<div class="dialogue-card"><div class="eyebrow">N5 · FIRST MEETING</div><h3>はじめまして — First meeting</h3>'+d.map(x=>'<div class="dialogue-line"><span class="speaker">Speaker '+x[0]+'</span><div><b>'+x[1]+'</b><small>'+x[2]+'</small></div><button class="sound" data-speak="'+x[1]+'">♫</button></div>').join('')+'<div class="translation">Tip: প্রথম পরিচয়ে はじめまして (Hajimemashite) ব্যবহার করা হয়।</div></div>'}function quiz(){if(!P.quiz.length)return head('DAILY PRACTICE','Quick practice','Vocabulary ও grammar থেকে ১০টি random প্রশ্ন।')+'<div class="quiz"><h2>Ready for a quick challenge?</h2><p class="desc">১০টি প্রশ্ন, instant feedback, score tracking।</p><button class="btn primary" data-act="start">Start 10 questions ↗</button></div>';if(P.i>=P.quiz.length)return '<div class="quiz"><div class="eyebrow">SESSION COMPLETE</div><h1>'+P.score+'/'+P.quiz.length+'</h1><p class="desc">তোমার ফলাফল '+Math.round(100*P.score/P.quiz.length)+'%</p><button class="btn primary" data-act="start">Practice again</button> <button class="btn" data-page="home">Overview</button></div>';let q=P.quiz[P.i];return head('QUESTION '+(P.i+1)+' OF 10','Quick practice','উত্তর বেছে নাও—সঙ্গে সঙ্গে ফলাফল দেখাবে।')+'<div class="quiz"><div class="quiztop"><span>'+q.kind+'</span><span>Score '+P.score+'</span></div><div class="question">'+esc(q.question)+'</div><p class="desc">'+esc(q.hint)+'</p><div class="answers">'+q.options.map((x,i)=>'<button class="answer" data-answer="'+i+'" '+(P.answered?'disabled':'')+'>'+esc(x)+'</button>').join('')+'</div><div class="feedback">'+(P.answered?(q.selected===q.correct?'সঠিক উত্তর!':'সঠিক উত্তর: '+esc(q.options[q.correct])):'')+'</div>'+(P.answered?'<button class="btn primary" data-act="next">Next →</button>':'')+'</div>'}function render(){let pages={home,vocabulary:vocab,grammar,kanji,kana,verbs,reading,conversation,quiz};$('#view').innerHTML=(pages[P.page]||home)();document.querySelectorAll('.main-nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===P.page));}function start(){let a=shuffle(V).slice(0,5).map(x=>{let o=shuffle([x.b,...shuffle(V.filter(y=>y.b!==x.b)).slice(0,3).map(y=>y.b)]);return{kind:'Vocabulary',question:x.j,options:o,correct:o.indexOf(x.b),hint:'বাংলা অর্থটি বেছে নাও।'}}),b=shuffle(G).slice(0,5).map(x=>{let o=shuffle([x.b,...(x.options||[]).filter(y=>y!==x.b).slice(0,3)]);return{kind:'Grammar · Lesson '+x.l,question:x.j,options:o,correct:o.indexOf(x.b),hint:x.u||'সঠিক উত্তরটি বেছে নাও।'}});P.quiz=shuffle(a.concat(b));P.i=0;P.score=0;P.answered=false;P.page='quiz';mark();render()}function speak(t){if(!window.speechSynthesis)return;let u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.82;speechSynthesis.cancel();speechSynthesis.speak(u)}function flash(){let x=V[P.flash];$('#view').innerHTML=head('ACTIVE RECALL','Vocabulary flashcards','শব্দটি মনে করার চেষ্টা করো, তারপর অর্থ দেখো।')+'<div class="flash" data-act="reveal"><div><div class="eyebrow">WORD '+(P.flash+1)+' / '+V.length+'</div><b>'+esc(x.j)+'</b><p>'+(P.reveal?esc(x.b):'Tap to reveal meaning')+'</p></div></div><div class="actions" style="justify-content:center"><button class="btn" data-act="skip">Skip</button><button class="btn primary" data-act="known">I know this ✓</button><button class="btn" data-act="reveal">Reveal / Hide</button></div>'}document.addEventListener('click',e=>{let p=e.target.closest('[data-page]');if(p){P.page=p.dataset.page;P.q='';P.lesson='all';P.quiz=[];$('#mainNav').classList.remove('open');render();return}let gl=e.target.closest('[data-gl]');if(gl){P.gl=+gl.dataset.gl;render();return}let kt=e.target.closest('[data-kana]');if(kt){P.kana=kt.dataset.kana;render();return}let sp=e.target.closest('[data-speak]');if(sp){speak(sp.dataset.speak);return}let lr=e.target.closest('[data-learn]');if(lr){S.learned=S.learned||[];let w=lr.dataset.learn;S.learned=S.learned.includes(w)?S.learned.filter(x=>x!==w):S.learned.concat(w);save();render();return}let an=e.target.closest('[data-answer]');if(an&&!P.answered){let q=P.quiz[P.i];q.selected=+an.dataset.answer;P.answered=true;if(q.selected===q.correct){P.score++;S.correct=(S.correct||0)+1;save()}render();return}let ra=e.target.closest('[data-reading]');if(ra){$('#readingFeedback').textContent=+ra.dataset.reading===1?'সঠিক উত্তর!':'আবার চেষ্টা করো।';return}let act=e.target.closest('[data-act]')?.dataset.act;if(act==='start'){start();return}if(act==='next'){P.i++;P.answered=false;render();return}if(act==='flash'){P.flash=0;P.reveal=false;flash();return}if(act==='reveal'){P.reveal=!P.reveal;flash();return}if(act==='skip'||act==='known'){if(act==='known'){S.learned=[...new Set([...(S.learned||[]),V[P.flash].j])];save()}P.flash=(P.flash+1)%V.length;P.reveal=false;flash()}});document.addEventListener('input',e=>{if(e.target.id==='search'){P.q=e.target.value;let n=e.target.selectionStart;render();let f=$('#search');if(f){f.focus();f.setSelectionRange(n,n)}}});document.addEventListener('change',e=>{if(e.target.id==='lesson'){P.lesson=e.target.value;render()}});$('#menu').addEventListener('click',()=>$('#mainNav').classList.toggle('open'));render()})();
+
+
+
+
+function selectedLessonNumbers(selectedLesson='all'){
+  if(Array.isArray(selectedLesson)) return selectedLesson.includes('all')||!selectedLesson.length?Array.from({length:25},(_,i)=>i+1):selectedLesson.map(Number).filter(n=>n>=1&&n<=25);
+  return selectedLesson==='all'?Array.from({length:25},(_,i)=>i+1):[Number(selectedLesson)];
+}
+function generateGrammarQuestions(selectedLesson='all'){
+  // Curated beginner-safe patterns from Minna no Nihongo I, Lessons 1–10.
+  // Japanese examples intentionally use kana / beginner-friendly spellings.
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const shuffleLocal=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const lessons=selectedLessonNumbers(selectedLesson);
+  const q=(l,full,blank,answer,bn,explanation,options)=>({l,j:full,question:blank,blank,correctAnswer:answer,b:bn,u:explanation,explanation,options,type:'grammar'});
+  const bank=[];
+  const person=pick([{jp:'わたし',bn:'আমি'},{jp:'ミラーさん',bn:'মি. মিলার'},{jp:'サントスさん',bn:'মি. সান্তোস'},{jp:'グプタさん',bn:'মি. গুপ্ত'}]);
+  const other=pick([{jp:'ミラーさん',bn:'মি. মিলার'},{jp:'サントスさん',bn:'মি. সান্তোস'},{jp:'グプタさん',bn:'মি. গুপ্ত'},{jp:'たなかさん',bn:'মি. তানাকা'}].filter(p=>p.jp!==person.jp));
+  const obj=pick([{jp:'ほん',bn:'বই'},{jp:'じしょ',bn:'অভিধান'},{jp:'かばん',bn:'ব্যাগ'},{jp:'ノート',bn:'নোটবুক'}]);
+  const place=pick([{jp:'きょうしつ',bn:'শ্রেণিকক্ষ'},{jp:'トイレ',bn:'টয়লেট'},{jp:'うけつけ',bn:'রিসেপশন'},{jp:'しょくいんしつ',bn:'শিক্ষক কক্ষ'}]);
+  const destination=pick([{jp:'きょうと',bn:'কিয়োতো'},{jp:'とうきょう',bn:'টোকিও'},{jp:'おおさか',bn:'ওসাকা'}]);
+  const vehicle=pick([{jp:'でんしゃ',bn:'ট্রেন'},{jp:'バス',bn:'বাস'},{jp:'タクシー',bn:'ট্যাক্সি'}]);
+  const drink=pick([{jp:'ジュース',bn:'জুস',verb:'のみます',verbBn:'পান করি'},{jp:'コーヒー',bn:'কফি',verb:'のみます',verbBn:'পান করি'},{jp:'おちゃ',bn:'চা',verb:'のみます',verbBn:'পান করি'}]);
+  const food=pick([{jp:'パン',bn:'পাউরুটি',verb:'たべます',verbBn:'খাই'},{jp:'たまご',bn:'ডিম',verb:'たべます',verbBn:'খাই'},{jp:'やさい',bn:'সবজি',verb:'たべます',verbBn:'খাই'}]);
+  for(const l of lessons){
+    if(l===1){
+      bank.push(q(l,`${person.jp}は がくせいです。`,`${person.jp} ___ がくせいです。`,'は',`${person.bn} ছাত্র/ছাত্রী।`,'は বাক্যের topic চিহ্নিত করে।',['は','も','の','か']));
+      bank.push(q(l,`${other.jp}も かいしゃいんです。`,`${other.jp} ___ かいしゃいんです。`,'も',`${other.bn}-ও কোম্পানির কর্মচারী।`,'も মানে “এছাড়াও/ও”; একই তথ্য অন্য ব্যক্তির ক্ষেত্রেও প্রযোজ্য।',['も','は','を','へ']));
+      bank.push(q(l,`${person.jp}は がくせいじゃありません。`,`${person.jp}は がくせい ___ 。`,'じゃありません',person.jp==='わたし'?'আমি ছাত্র/ছাত্রী নই。':`${person.bn} ছাত্র/ছাত্রী নন।`,'Noun-এর ভদ্র negative pattern হলো Nじゃありません।',['じゃありません','です','ます','でした']));
+      bank.push(q(l,`${other.jp}は アメリカじんですか。`,`${other.jp}は アメリカじんです ___ 。`,'か',`${other.bn} কি আমেরিকান?`,'ですか-তে か বাক্যকে প্রশ্নে পরিণত করে।',['か','の','も','と']));
+      bank.push(q(l,`${person.jp}は IMCの しゃいんです。`,`${person.jp}は IMC ___ しゃいんです。`,'の',`${person.bn} IMC-এর কর্মচারী।`,'の এখানে প্রতিষ্ঠানের সঙ্গে কর্মচারীর সম্পর্ক/অধিকার বোঝায়।',['の','も','か','で']));
+      bank.push(q(l,`あのひとは せんせいです。`,`あのひとは ___ です。`,'せんせい','ওই ব্যক্তি শিক্ষক।','পরিচয় জানাতে Nです pattern ব্যবহার হয়।',['せんせい','せんせいの','せんせいか','せんせいを']));
+      bank.push(q(l,`たなかさんは にほんじんです。`,`たなかさんは にほんじん ___ 。`,'です','মি. তানাকা জাপানি।','পরিচয় বা জাতীয়তা জানাতে Nです ব্যবহার হয়।',['です','ます','でした','ません']));
+      bank.push(q(l,`${person.jp}は がくせいです。${other.jp} ___ がくせいです。`,`${other.jp} ___ がくせいです。`,'も',`${person.bn} ছাত্র/ছাত্রী। ${other.bn}-ও ছাত্র/ছাত্রী।`,'দ্বিতীয় ব্যক্তির ক্ষেত্রেও একই কথা বোঝাতে も ব্যবহার হয়।',['も','は','の','を']));
+      bank.push(q(l,`ミラーさんは かいしゃいんです。`,`ミラーさんは かいしゃいん ___ 。`,'です','মি. মিলার কোম্পানির কর্মচারী।','ভদ্র affirmative sentence-এর শেষে です বসে।',['です','ます','ません','でした']));
+      bank.push(q(l,`サントスさんは ブラジルじんですか。`,`サントスさんは ブラジルじんです ___ 。`,'か','মি. সান্তোস কি ব্রাজিলিয়ান?','হ্যাঁ/না প্রশ্নের শেষে か বসে।',['か','の','も','へ']));
+    }
+    if(l===2){
+      bank.push(q(l,`これは ${obj.jp}です。`,`これ ___ ${obj.jp}です。`,'は',`এটি ${obj.bn}।`,'これ-এর পরে topic particle は বসে: これは…。',['は','を','へ','に']));
+      bank.push(q(l,`この${obj.jp}は わたしのです。`,`この ___ は わたしのです。`,obj.jp,`এই ${obj.bn}টি আমার।`,'この-এর পরে noun লাগে; これ-এর মতো একা ব্যবহার হয় না।',[obj.jp,'これ','ここ','だれ']));
+      bank.push(q(l,`それは だれの かばんですか。`,`それは だれ ___ かばんですか。`,'の','ওটা কার ব্যাগ?','だれの মানে “কার”; の মালিকানা বোঝায়।',['の','は','も','へ']));
+      bank.push(q(l,`これは なんですか。`,`これは ___ ですか。`,'なん','এটা কী?','বস্তু সম্পর্কে “কী?” জিজ্ঞেস করতে なん ব্যবহার হয়।',['なん','だれ','どこ','いつ']));
+      bank.push(q(l,`このノートは わたしのです。`,`このノートは ___ です。`,'わたしの','এই নোটবুকটি আমার।','noun বাদ দিয়ে মালিকানা বোঝাতে わたしの বলা যায়।',['わたしの','わたしは','わたしを','わたしへ']));
+      bank.push(q(l,`これは じしょですか。はい、そうです。`,`これは じしょですか。はい、___ 。`,'そうです','এটা কি অভিধান? হ্যাঁ, তাই।','ইতিবাচকভাবে নিশ্চিত করতে はい、そうです বলা হয়।',['そうです','そうじゃありません','だれです','どこです']));
+      bank.push(q(l,`それは わたしの ほんじゃありません。`,`それは わたしの ほん ___ 。`,'じゃありません','ওটা আমার বই নয়।','Nじゃありません দিয়ে “N নয়” বোঝায়।',['じゃありません','です','ます','でした']));
+      bank.push(q(l,`あれは だれの かさですか。`,`あれは ___ かさですか。`,'だれの','ওটা কার ছাতা?','ব্যক্তি/মালিক জানতে だれの ব্যবহার হয়।',['だれの','なんの','どこの','いつの']));
+      bank.push(q(l,`このかばんは ミラーさんのです。`,`このかばんは ミラーさん ___ です。`,'の','এই ব্যাগটি মি. মিলারের।','ব্যক্তির নামের পরে の বসিয়ে মালিকানা বোঝানো হয়।',['の','は','も','へ']));
+      bank.push(q(l,`それは ほんですか。いいえ、そうじゃありません。`,`いいえ、___ 。`,'そうじゃありません','ওটা কি বই? না, তা নয়।','নেতিবাচকভাবে উত্তর দিতে いいえ、そうじゃありません বলা হয়।',['そうじゃありません','そうです','なんです','だれです']));
+    }
+    if(l===3){
+      bank.push(q(l,`${place.jp}は あそこです。`,`${place.jp} ___ あそこです。`,'は',`${place.bn} ওখানে।`,'কোনো স্থানের topic চিহ্নিত করতে は ব্যবহার হয়।',['は','を','に','も']));
+      bank.push(q(l,`${place.jp}は どこですか。`,`${place.jp}は ___ ですか。`,'どこ',`${place.bn} কোথায়?`,'অবস্থান জানতে どこ (“কোথায়”) ব্যবহার হয়।',['どこ','だれ','いつ','どれ']));
+      bank.push(q(l,`うけつけは ここです。`,`うけつけは ___ です。`,'ここ','রিসেপশন এখানে।','এখানে বোঝাতে ここ ব্যবহার হয়।',['ここ','そこ','あそこ','どこ']));
+      bank.push(q(l,`トイレは あそこです。`,`トイレは ___ です。`,'あそこ','টয়লেট ওখানে।','বক্তা ও শ্রোতা থেকে দূরের স্থান বোঝাতে あそこ ব্যবহার হয়।',['あそこ','ここ','だれ','いつ']));
+      bank.push(q(l,`エレベーターは どちらですか。`,`エレベーターは ___ ですか。`,'どちら','লিফট কোন দিকে?','দিক/স্থান ভদ্রভাবে জানতে どちら ব্যবহার হয়।',['どちら','だれ','いつ','いくら']));
+      bank.push(q(l,`ここは きょうしつです。`,`ここ ___ きょうしつです。`,'は','এখানে শ্রেণিকক্ষ।','স্থানকে topic হিসেবে চিহ্নিত করতে ここは… বলা হয়।',['は','の','を','へ']));
+      bank.push(q(l,`これは にほんの コンピューターです。`,`これは にほん ___ コンピューターです。`,'の','এটি জাপানের কম্পিউটার।','দেশ ও পণ্যের সম্পর্ক বোঝাতে にほんの ব্যবহার হয়।',['の','へ','を','か']));
+      bank.push(q(l,`じむしょは どこですか。`,`じむしょは ___ ですか。`,'どこ','অফিস কোথায়?','কোনো জায়গার অবস্থান জানতে どこですか বলা হয়।',['どこ','なん','だれ','いくら']));
+      bank.push(q(l,`ミラーさんは どこですか。`,`ミラーさんは ___ ですか。`,'どこ','মি. মিলার কোথায়?','কোথায় জানতে どこ, আর কে জানতে だれ ব্যবহার হয়।',['どこ','だれ','なん','いつ']));
+      bank.push(q(l,`トイレは こちらです。`,`トイレは ___ です。`,'こちら','টয়লেট এই দিকে।','ভদ্রভাবে “এই দিকে” বোঝাতে こちら ব্যবহার করা হয়।',['こちら','どちら','だれ','なん']));
+    }
+    if(l===4){
+      bank.push(q(l,`いま ７じです。`,`いま ７じ ___ 。`,'です','এখন সাতটা।','সময় জানাতে 〜じです pattern ব্যবহার হয়।',['です','ます','でした','ません']));
+      bank.push(q(l,`６じに おきます。`,`６じ ___ おきます。`,'に','আমি ছয়টায় উঠি।','নির্দিষ্ট সময়ের পরে সাধারণত に বসে।',['に','で','を','も']));
+      bank.push(q(l,`９じから ５じまで はたらきます。`,`９じ ___ ５じまで はたらきます。`,'から','আমি ৯টা থেকে ৫টা পর্যন্ত কাজ করি।','শুরুর সময় বোঝাতে から, শেষ সময় বোঝাতে まで।',['から','まで','に','へ']));
+      bank.push(q(l,`９じから ５じまで はたらきます。`,`９じから ５じ ___ はたらきます。`,'まで','আমি ৯টা থেকে ৫টা পর্যন্ত কাজ করি।','সময়-পরিসরের শেষ সীমা বোঝাতে まで বসে।',['まで','から','に','で']));
+      bank.push(q(l,`まいにち べんきょうします。`,`まいにち べんきょうし ___ 。`,'ます','আমি প্রতিদিন পড়াশোনা করি।','বর্তমান/অভ্যাসের ভদ্র verb form হলো ます।',['ます','ました','ません','ましょう']));
+      bank.push(q(l,`きのう やすみました。`,`きのう やすみ ___ 。`,'ました','গতকাল বিশ্রাম নিয়েছিলাম।','অতীতের ভদ্র affirmative form হলো ました।',['ました','ます','ません','ましょう']));
+      bank.push(q(l,`きょう はたらきません。`,`きょう はたらき ___ 。`,'ません','আজ কাজ করি না।','বর্তমান/ভবিষ্যৎ ভদ্র negative form হলো ません।',['ません','ます','ました','ましょう']));
+      bank.push(q(l,`きのう べんきょうしませんでした。`,`きのう べんきょうし ___ 。`,'ませんでした','গতকাল পড়াশোনা করিনি।','অতীতের ভদ্র negative form হলো ませんでした।',['ませんでした','ません','ました','ましょう']));
+      bank.push(q(l,`げつようびと どようびに やすみます。`,`げつようび ___ どようびに やすみます。`,'と','সোমবার ও শনিবার ছুটি নিই।','noun-গুলোকে “এবং” দিয়ে যুক্ত করতে と ব্যবহার হয়।',['と','に','を','の']));
+      bank.push(q(l,`なんじに ねますか。`,`___ に ねますか。`,'なんじ','কয়টায় ঘুমাতে যাও?','সময় জানতে なんじに ব্যবহার হয়।',['なんじ','なんにち','だれ','どこ']));
+    }
+    if(l===5){
+      bank.push(q(l,`${destination.jp}へ いきます。`,`${destination.jp} ___ いきます。`,'へ',`আমি ${destination.bn} যাই।`,'গন্তব্য বোঝাতে へ ব্যবহার হয়; へ-র উচ্চারণ এখানে “এ”।',['へ','を','の','も']));
+      bank.push(q(l,`${vehicle.jp}で いきます。`,`${vehicle.jp} ___ いきます。`,'で',`${vehicle.bn} দিয়ে যাই।`,'যাতায়াতের মাধ্যম বোঝাতে で ব্যবহার হয়।',['で','に','へ','と']));
+      bank.push(q(l,`ともだちと とうきょうへ いきます。`,`ともだち ___ とうきょうへ いきます。`,'と','বন্ধুর সঙ্গে টোকিও যাই।','কারও সঙ্গে বোঝাতে ব্যক্তি + と ব্যবহার হয়।',['と','へ','で','の']));
+      bank.push(q(l,`いつ にほんへ きましたか。`,`いつ にほんへ きました ___ 。`,'か','কখন জাপানে এসেছিলে?','প্রশ্নের শেষে か বসে।',['か','の','も','と']));
+      bank.push(q(l,`うちへ かえります。`,`うち ___ かえります。`,'へ','বাড়ি ফিরি।','ফেরার গন্তব্য বোঝাতে へ ব্যবহার হয়।',['へ','を','の','と']));
+      bank.push(q(l,`ひこうきで にほんへ きました。`,`ひこうき ___ にほんへ きました。`,'で','বিমানে জাপানে এসেছি।','যাতায়াতের মাধ্যমের পরে で বসে।',['で','に','へ','と']));
+      bank.push(q(l,`らいしゅう おおさかへ いきます。`,`らいしゅう おおさかへ ___ 。`,'いきます','আগামী সপ্তাহে ওসাকা যাব।','গন্তব্যের দিকে যাওয়া বোঝাতে いきます ব্যবহার হয়।',['いきます','きます','かえります','のみます']));
+      bank.push(q(l,`せんしゅう とうきょうへ いきました。`,`せんしゅう とうきょうへ いき ___ 。`,'ました','গত সপ্তাহে টোকিও গিয়েছিলাম।','অতীতের ভদ্র affirmative form হলো ました।',['ました','ます','ません','ましょう']));
+      bank.push(q(l,`ともだちと バスで がっこうへ いきます。`,`ともだち ___ バスで がっこうへ いきます。`,'と','বন্ধুর সঙ্গে বাসে স্কুলে যাই।','সঙ্গী বোঝাতে と, আর মাধ্যম বোঝাতে で ব্যবহার হয়।',['と','へ','で','の']));
+      bank.push(q(l,`なんで かいしゃへ いきますか。`,`___ かいしゃへ いきますか。`,'なんで','কী দিয়ে/কোন মাধ্যমে অফিসে যাও?','যাতায়াতের মাধ্যম জানতে なんで ব্যবহার হয়।',['なんで','なんじ','だれ','どこ']));
+    }
+    if(l===6){
+      bank.push(q(l,`${drink.jp}を ${drink.verb}。`,`${drink.jp} ___ ${drink.verb}。`,'を',`আমি ${drink.bn} ${drink.verbBn}।`,'কাজের সরাসরি object-এর পরে を বসে।',['を','で','へ','も']));
+      bank.push(q(l,`${food.jp}を ${food.verb}。`,`${food.jp} ___ ${food.verb}。`,'を',`আমি ${food.bn} ${food.verbBn}।`,'কী খাই/পান করি—সেই object চিহ্নিত করতে を ব্যবহার হয়।',['を','で','に','へ']));
+      bank.push(q(l,`えきで しんぶんを かいます。`,`えき ___ しんぶんを かいます。`,'で','স্টেশনে সংবাদপত্র কিনি।','কোন স্থানে কাজটি হয় তা বোঝাতে で ব্যবহার হয়।',['で','に','を','へ']));
+      bank.push(q(l,`いっしょに コーヒーを のみませんか。`,`いっしょに コーヒーを のみ ___ か。`,'ません','একসঙ্গে কফি পান করবে?','ভদ্র আমন্ত্রণের pattern হলো verb-ます stem + ませんか।',['ません','ました','ませんでした','ましょう']));
+      bank.push(q(l,`ちょっと やすみましょう。`,`ちょっと やすみ ___ 。`,'ましょう','চলো একটু বিশ্রাম নিই।','প্রস্তাব/চলো করি বোঝাতে ましょう ব্যবহার হয়।',['ましょう','ません','ました','ませんでした']));
+      bank.push(q(l,`こうえんで サッカーを します。`,`こうえん ___ サッカーを します。`,'で','পার্কে ফুটবল খেলি।','কাজের স্থান বোঝাতে で বসে।',['で','に','を','へ']));
+      bank.push(q(l,`なにを たべますか。`,`なに ___ たべますか。`,'を','কী খাবে?','なに (“কী”) যখন object, তখন なにを ব্যবহার হয়।',['を','で','へ','の']));
+      bank.push(q(l,`ここで しゃしんを とります。`,`ここ ___ しゃしんを とります。`,'で','এখানে ছবি তুলি।','কাজটি কোথায় হচ্ছে—এখানে で ব্যবহার হয়।',['で','に','を','へ']));
+      bank.push(q(l,`いっしょに えいがを みましょう。`,`いっしょに えいがを み ___ 。`,'ましょう','চলো একসঙ্গে সিনেমা দেখি।','একসঙ্গে কিছু করার প্রস্তাবে ましょう বসে।',['ましょう','ません','ました','ませんでした']));
+      bank.push(q(l,`デパートで くつを かいます。`,`デパート ___ くつを かいます。`,'で','ডিপার্টমেন্ট স্টোরে জুতা কিনি।','কেনাকাটার কাজের স্থান বোঝাতে で বসে।',['で','に','を','へ']));
+    }
+    if(l===7){
+      bank.push(q(l,`はしで ごはんを たべます。`,`はし ___ ごはんを たべます。`,'で','চপস্টিক দিয়ে ভাত খাই।','কাজের মাধ্যম/যন্ত্র বোঝাতে N で V ব্যবহার হয়।',['で','に','を','へ']));
+      bank.push(q(l,`「ありがとう」は えいごで なんですか。`,`「ありがとう」は えいご ___ なんですか。`,'で','“ありがとう” ইংরেজিতে কী?','অন্য ভাষায় কী বলা হয় জানতে ～ごで なんですか ব্যবহার হয়।',['で','に','を','から']));
+      bank.push(q(l,`きむらさんに はなを あげました。`,`きむらさん ___ はなを あげました。`,'に','কিমুরা-সানকে ফুল দিয়েছি।','あげます-এর প্রাপকের পরে に বসে।',['に','を','で','へ']));
+      bank.push(q(l,`やまださんから はなを もらいました。`,`やまださん ___ はなを もらいました。`,'から','ইয়ামাদা-সানের কাছ থেকে ফুল পেয়েছি।','もらいます-এর উৎস বোঝাতে に/から ব্যবহার হয়; এখানে から সঠিক।',['から','を','で','へ']));
+      bank.push(q(l,`もう にもつを おくりました。`,`もう にもつを おくり ___ 。`,'ました','ইতিমধ্যে পার্সেল পাঠিয়েছি।','もう + ました সম্পন্ন কাজ বোঝায়।',['ました','ます','ません','ましょう']));
+    }
+    if(l===8){
+      bank.push(q(l,`ワットせんせいは しんせつです。`,`ワットせんせいは ___ です。`,'しんせつ','ওয়াট-সেন্সেই সদয়।','な-adjective বাক্যের শেষে です-এর আগে な ছাড়া বসে।',['しんせつ','しんせつな','しんせつく','しんせつい']));
+      bank.push(q(l,`このほんは おもしろくないです。`,`このほんは おもしろ ___ です。`,'くない','এই বইটি খুব একটা মজার নয়।','い-adjective-এর negative form: い বাদ দিয়ে くない।',['くない','じゃありません','な','です']));
+      bank.push(q(l,`ふじさんは たかい やまです。`,`ふじさんは ___ やまです。`,'たかい','ফুজি একটি উঁচু পাহাড়।','noun-এর আগে い-adjective-এর い বজায় থাকে।',['たかい','たかな','たかく','たかいな']));
+      bank.push(q(l,`にほんの たべものは おいしいですが、たかいです。`,`にほんの たべものは おいしいです ___、たかいです。`,'が','জাপানি খাবার সুস্বাদু, কিন্তু দামি।','দুটি বিপরীত ভাবের বাক্য যুক্ত করতে が (“কিন্তু”) ব্যবহার হয়।',['が','から','と','に']));
+      bank.push(q(l,`ペキンは とても さむいです。`,`ペキンは ___ さむいです。`,'とても','বেইজিং খুব ঠান্ডা।','ইতিবাচক বাক্যে “খুব” বোঝাতে とても ব্যবহার হয়।',['とても','あまり','ぜんぜん','どうして']));
+      bank.push(q(l,`にほんの せいかつは どうですか。`,`にほんの せいかつは ___ ですか。`,'どう','জাপানের জীবনযাপন কেমন?','মতামত/অভিজ্ঞতা জানতে N は どうですか ব্যবহার হয়।',['どう','どこ','だれ','いつ']));
+    }
+    if(l===9){
+      bank.push(q(l,`わたしは にほんごが わかります。`,`わたしは にほんご ___ わかります。`,'が','আমি জাপানি বুঝি।','わかります-এর সঙ্গে যা বোঝা যায়, তার পরে が বসে।',['が','を','で','へ']));
+      bank.push(q(l,`サッカーが すきです。`,`サッカー ___ すきです。`,'が','ফুটবল পছন্দ করি।','すきです/きらいです-এর পছন্দের বিষয়ের পরে が বসে।',['が','を','に','で']));
+      bank.push(q(l,`えいごが よく わかります。`,`えいごが ___ わかります。`,'よく','ইংরেজি ভালো বুঝি।','よく ইতিবাচক বাক্যে “ভালোভাবে/অনেকটা” বোঝায়।',['よく','あまり','ぜんぜん','どうして']));
+      bank.push(q(l,`じかんが ありませんから、しんぶんを よみません。`,`じかんが ありません ___、しんぶんを よみません。`,'から','সময় নেই বলে সংবাদপত্র পড়ি না।','কারণ বোঝাতে S1 から、S2 ব্যবহার হয়।',['から','が','を','に']));
+      bank.push(q(l,`どうして しんぶんを よみませんか。`,`___ しんぶんを よみませんか。`,'どうして','কেন সংবাদপত্র পড়ো না?','কারণ জানতে どうして (“কেন”) ব্যবহার হয়।',['どうして','どんな','どこ','だれ']));
+    }
+    if(l===10){
+      bank.push(q(l,`へやに つくえが あります。`,`へや ___ つくえが あります。`,'に','ঘরে একটি ডেস্ক আছে।','কোনো স্থানে বস্তু আছে বোঝাতে Place に N が あります ব্যবহার হয়।',['に','で','を','へ']));
+      bank.push(q(l,`おとこのひとが います。`,`おとこのひと ___ います。`,'が','একজন পুরুষ আছেন।','মানুষ ও প্রাণীর অস্তিত্ব বোঝাতে N が います ব্যবহার হয়।',['が','を','で','へ']));
+      bank.push(q(l,`つくえの うえに しゃしんが あります。`,`つくえの ___ に しゃしんが あります。`,'うえ','ডেস্কের উপরে ছবি আছে।','অবস্থান বোঝাতে N1 の うえ/した/まえ ইত্যাদি ব্যবহার হয়।',['うえ','なか','となり','そと']));
+      bank.push(q(l,`はこの なかに てがみや しゃしんなどが あります。`,`てがみ ___ しゃしんなどが あります。`,'や','বাক্সে চিঠি, ছবি ইত্যাদি আছে।','আংশিক তালিকা বোঝাতে N1 や N2 など ব্যবহার হয়।',['や','と','を','へ']));
+      bank.push(q(l,`とうきょうディズニーランドは ちばけんに あります。`,`とうきょうディズニーランドは ちばけん ___ あります。`,'に','টোকিও ডিজনিল্যান্ড চিবা প্রিফেকচারে অবস্থিত।','কোনো কিছুর অবস্থান জানাতে N は Place に あります/います ব্যবহার হয়।',['に','で','を','が']));
+    }
+  }
+
+  // Additional original practice questions for Minna no Nihongo I Lessons 11–25.
+  // These are newly authored learning questions, not copied textbook exercises.
+  const extraGrammarBank = [
+    [11,'みかんを みっつ かいました。','みかんを ___ かいました。','みっつ','তিনটি কমলা কিনেছি।','সাধারণ বস্তু গণনায় みっつ ব্যবহার করা হয়।',['みっつ','さんまい','さんにん','さんだい']],
+    [11,'がくせいが ふたり います。','がくせいが ___ います。','ふたり','দুজন শিক্ষার্থী আছে।','মানুষ গণনায় ひとり／ふたり ব্যবহার করা হয়।',['ふたり','ふたつ','にまい','にだい']],
+    [11,'１しゅうかんに ３かい にほんごを べんきょうします。','１しゅうかんに ３___ にほんごを べんきょうします。','かい','সপ্তাহে তিনবার জাপানি পড়ি।','কোনো কাজ কতবার হয় তা かい দিয়ে গণনা করা হয়।',['かい','にん','まい','だい']],
+    [11,'１００えんしか ありません。','１００えん ___ ありません。','しか','মাত্র ১০০ ইয়েন আছে।','しか-এর সঙ্গে negative form লাগে।',['しか','だけ','より','まで']],
+    [12,'きのうは さむかったです。','きのうは さむ___ です。','かった','গতকাল ঠান্ডা ছিল।','い-adjective-এর past affirmative: い বাদ দিয়ে かったです।',['かった','くない','でした','じゃない']],
+    [12,'おおさかは とうきょうより ちいさいです。','おおさかは とうきょう ___ ちいさいです。','より','ওসাকা টোকিওর চেয়ে ছোট।','তুলনার মানদণ্ডের পরে より বসে।',['より','ほうが','いちばん','だけ']],
+    [12,'スポーツの なかで サッカーが いちばん すきです。','スポーツの なかで サッカーが ___ すきです。','いちばん','খেলাধুলার মধ্যে ফুটবল সবচেয়ে পছন্দ।','দলের মধ্যে সর্বাধিক বোঝাতে いちばん ব্যবহার হয়।',['いちばん','より','どちら','しか']],
+    [13,'わたしは あたらしい くるまが ほしいです。','わたしは あたらしい くるま ___ ほしいです。','が','আমি নতুন গাড়ি চাই।','ほしいです-এর চাওয়া বস্তু সাধারণত が দিয়ে চিহ্নিত হয়।',['が','を','で','へ']],
+    [13,'にほんへ いきたいです。','にほんへ いき___ です。','たい','জাপানে যেতে চাই।','ます-stem + たいです কাজ করার ইচ্ছা বোঝায়।',['たい','て','ない','た']],
+    [13,'デパートへ くつを かいに いきます。','デパートへ くつを かい ___ いきます。','に','জুতা কিনতে ডিপার্টমেন্ট স্টোরে যাই।','Vます-stem + に行きます উদ্দেশ্য বোঝায়।',['に','で','を','が']],
+    [14,'ちょっと まってください。','ちょっと まっ___ ください。','て','একটু অপেক্ষা করুন।','অনুরোধে Vて-form + ください ব্যবহৃত হয়।',['て','た','ない','る']],
+    [14,'いま べんきょうしています。','いま べんきょうし___ います。','て','এখন পড়াশোনা করছি।','চলমান কাজ বোঝাতে Vています ব্যবহার হয়।',['て','た','ない','る']],
+    [14,'にもつを もちましょうか。','にもつを もちましょう ___ 。','か','আমি কি জিনিসপত্র বহন করে দেব?','সাহায্যের প্রস্তাবে ましょうか ব্যবহার হয়।',['か','ね','よ','を']],
+    [15,'ここで しゃしんを とっても いいですか。','ここで しゃしんを とっても ___ ですか。','いい','এখানে কি ছবি তুলতে পারি?','অনুমতি চাইতে Vてもいいですか বলা হয়।',['いい','いけません','ください','なりません']],
+    [15,'ここで およいでは いけません。','ここで およいでは ___ 。','いけません','এখানে সাঁতার কাটা নিষেধ।','নিষেধ বোঝাতে Vてはいけません ব্যবহার হয়।',['いけません','いいです','ください','います']],
+    [15,'わたしは とうきょうに すんでいます。','わたしは とうきょうに すんで ___ 。','います','আমি টোকিওতে থাকি।','すんでいます এখানে বসবাসের অবস্থা বোঝায়।',['います','あります','ください','しましょう']],
+    [16,'あさ おきて、かおを あらいます。','あさ おき___、かおを あらいます。','て','সকালে উঠে মুখ ধুই।','কাজের ক্রম যুক্ত করতে প্রথম verb-এর て-form হয়।',['て','た','ない','る']],
+    [16,'ごはんを たべてから、べんきょうします。','ごはんを たべて ___、べんきょうします。','から','খাবার খাওয়ার পর পড়াশোনা করি।','একটি কাজ শেষ করে পরের কাজ বোঝাতে てから ব্যবহৃত হয়।',['から','まで','より','しか']],
+    [16,'このまちは しずかで、きれいです。','このまちは しずか ___、きれいです。','で','এই শহর শান্ত ও সুন্দর।','な-adjective যুক্ত করতে な বাদ দিয়ে で হয়।',['で','くて','な','に']],
+    [17,'ここで しゃしんを とらないでください。','ここで しゃしんを とら ___ でください。','ない','দয়া করে এখানে ছবি তুলবেন না।','নিষেধের অনুরোধে Vないでください ব্যবহার হয়।',['ない','なく','なければ','ないで']],
+    [17,'まいにち べんきょうしなければなりません。','まいにち べんきょうしなければ ___ 。','なりません','প্রতিদিন পড়াশোনা করতেই হবে।','বাধ্যবাধকতা বোঝাতে なければなりません ব্যবহার হয়।',['なりません','いいです','ありません','できます']],
+    [17,'あしたは はやく おきなくても いいです。','あしたは はやく おきなくても ___ です。','いい','আগামীকাল তাড়াতাড়ি না উঠলেও চলবে।','কোনো কাজ না করলেও চলে বোঝাতে なくてもいいです।',['いい','いけません','なりません','あります']],
+    [17,'５じまでに レポートを だしてください。','５じ ___ レポートを だしてください。','までに','পাঁচটার মধ্যে রিপোর্ট জমা দিন।','সময়সীমার মধ্যে কাজ শেষ বোঝাতে までに হয়।',['までに','まで','から','ごろ']],
+    [18,'わたしは にほんごを はなすことが できます。','わたしは にほんごを はなすことが ___ 。','できます','আমি জাপানি বলতে পারি।','dictionary form + ことができます সক্ষমতা বোঝায়।',['できます','あります','います','します']],
+    [18,'しゅみは えを かくことです。','しゅみは えを かくこと ___ 。','です','আমার শখ ছবি আঁকা।','শখ বলতে V dictionary + ことです ব্যবহৃত হয়।',['です','ます','でした','ません']],
+    [18,'ねるまえに、はを みがきます。','ねる ___、はを みがきます。','まえに','ঘুমানোর আগে দাঁত ব্রাশ করি।','V dictionary form-এর পরে まえに বসে।',['まえに','あとで','ながら','ときに']],
+    [19,'にほんへ いったことが あります。','にほんへ いったことが ___ 。','あります','জাপানে যাওয়ার অভিজ্ঞতা আছে।','Vたことがあります অভিজ্ঞতা বোঝায়।',['あります','います','なります','できます']],
+    [19,'にちようびは ほんを よんだり、おんがくを きいたり します。','ほんを よん___、おんがくを きいたり します。','だり','বই পড়ি, গান শুনি ইত্যাদি করি।','কাজের উদাহরণ দিতে Vた-form + り ব্যবহার হয়।',['だり','たり','て','た']],
+    [19,'だんだん あたたかく なります。','だんだん あたたかく ___ 。','なります','ধীরে ধীরে উষ্ণ হচ্ছে।','い-adjective-এর পরিবর্তন বোঝাতে くなります হয়।',['なります','します','あります','います']],
+    [20,'きのうは べんきょうしなかった。','きのうは べんきょうし ___ 。','なかった','গতকাল পড়াশোনা করিনি।','plain past negative verb-এর শেষে なかった থাকে।',['なかった','ませんでした','ない','なります']],
+    [20,'きょうは ひまじゃない。','きょうは ひま ___ 。','じゃない','আজ অবসর নেই।','な-adjective/noun-এর plain present negative-এ じゃない হয়।',['じゃない','じゃありません','くない','ではでした']],
+    [20,'あした いく？','あした ___？','いく','আগামীকাল যাবে?','informal প্রশ্নে plain form-এর পরে か ছাড়াও প্রশ্ন করা যায়।',['いく','いきます','いきました','いって']],
+    [21,'あしたは あめが ふると おもいます。','あしたは あめが ふる ___ おもいます。','と','আমার মনে হয় আগামীকাল বৃষ্টি হবে।','মতামতের বাক্যের আগে と particle বসে।',['と','が','を','に']],
+    [21,'せんせいは あした やすむと いいました。','せんせいは あした やすむ ___ いいました。','と','শিক্ষক বলেছেন যে আগামীকাল ছুটি।','কারও বলা কথা উদ্ধৃত করতে といいます ব্যবহার হয়।',['と','が','を','で']],
+    [21,'あしたは はれるでしょう。','あしたは はれる ___ 。','でしょう','আগামীকাল সম্ভবত আকাশ পরিষ্কার হবে।','সম্ভাবনা/অনুমানে でしょう ব্যবহার হয়।',['でしょう','でした','じゃない','ません']],
+    [22,'これは わたしが かった ほんです。','これは わたしが ___ ほんです。','かった','এটি সেই বই, যেটি আমি কিনেছি।','noun modifier clause-এ noun-এর আগে plain form বসে।',['かった','かいました','かって','かうです']],
+    [22,'あそこに すんでいる ひとは たなかさんです。','あそこに すんでいる ___ は たなかさんです。','ひと','ওখানে যিনি থাকেন, তিনি তানাকা-সান।','modifier clause-এর পরে যে noun-কে বর্ণনা করছে সেটি বসে।',['ひと','ひとに','ひとを','ひとで']],
+    [22,'わたしが すんでいる まちは しずかです。','わたし ___ すんでいる まちは しずかです。','が','আমি যে শহরে থাকি, সেটি শান্ত।','noun-কে বর্ণনা করা clause-এর subject চিহ্নিত করতে が ব্যবহৃত হয়।',['が','は','を','へ']],
+    [23,'ねるとき、まどを しめます。','ねる ___、まどを しめます。','とき','ঘুমানোর সময় জানালা বন্ধ করি।','V dictionary form + とき সময় নির্দেশ করে।',['とき','から','まで','ので']],
+    [23,'このボタンを おすと、ドアが あきます。','このボタンを おす ___、ドアが あきます。','と','এই বোতাম চাপলে দরজা খুলে যায়।','স্বাভাবিক ফল বোঝাতে V dictionary + と হয়।',['と','たら','ても','から']],
+    [23,'とうきょうへ いったとき、すしを たべました。','とうきょうへ いっ ___、すしを たべました。','たとき','টোকিও গিয়ে সুশি খেয়েছিলাম।','সম্পন্ন কাজের সময় বোঝাতে Vた + とき হয়।',['たとき','ると','ても','から']],
+    [24,'ともだちは わたしに ほんを くれました。','ともだちは わたしに ほんを ___ 。','くれました','বন্ধু আমাকে একটি বই দিয়েছে।','অন্য কেউ বক্তাকে কিছু দিলে くれます ব্যবহার হয়।',['くれました','あげました','もらいました','しました']],
+    [24,'わたしは ともだちに にほんごを おしえてあげました。','にほんごを おしえて ___ 。','あげました','আমি বন্ধুকে জাপানি শিখতে সাহায্য করেছি।','অন্যের জন্য কাজ করলে てあげます ব্যবহার হয়।',['あげました','もらいました','くれました','あります']],
+    [24,'わたしは せんせいに かんじを おしえてもらいました。','かんじを おしえて ___ 。','もらいました','শিক্ষকের কাছ থেকে কাঞ্জি শিখেছি।','কারও কাছ থেকে কাজের সাহায্য পেলে てもらいます হয়।',['もらいました','あげました','くれました','います']],
+    [25,'あめが ふったら、うちに います。','あめが ふっ ___、うちに います。','たら','বৃষ্টি হলে বাড়িতে থাকব।','Vた-form + ら conditional বোঝায়।',['たら','ても','とき','と']],
+    [25,'あめが ふっても、しゅっぱつします。','あめが ふっ ___、しゅっぱつします。','ても','বৃষ্টি হলেও রওনা হব।','Vて-form + も “হলেও” অর্থ দেয়।',['ても','たら','ので','と']],
+    [25,'やすかったら、その かばんを かいます。','やすかっ ___、その かばんを かいます。','たら','দাম কম হলে ওই ব্যাগটি কিনব।','い-adjective-এর conditional form: かったら।',['たら','ても','と','から']]
+  ];
+
+  for(const item of extraGrammarBank){
+    const [l,full,blank,answer,bn,exp,opts]=item;
+    if(lessons.includes(l)) bank.push(q(l,full,blank,answer,bn,exp,opts));
+  }
+  // Each new run adds fresh question lines for every selected lesson.
+  const freshPick=a=>a[Math.floor(Math.random()*a.length)];
+  const freshPerson=freshPick(['ミラーさん','サントスさん','グプタさん','たなかさん']);
+  const freshObj=freshPick([{jp:'ほん',bn:'বই'},{jp:'ノート',bn:'নোটবুক'},{jp:'じしょ',bn:'অভিধান'},{jp:'かさ',bn:'ছাতা'}]);
+  const freshPlace=freshPick([{jp:'としょかん',bn:'লাইব্রেরি'},{jp:'きょうしつ',bn:'শ্রেণিকক্ষ'},{jp:'こうえん',bn:'পার্ক'}]);
+  const freshRows=[
+   [1,`${freshPerson}は がくせいです。`,`${freshPerson} ___ がくせいです。`,'も',`${freshPerson}-ও ছাত্র/ছাত্রী।`,'একই তথ্য অন্য ব্যক্তির ক্ষেত্রেও হলে も ব্যবহার হয়।',['も','は','を','へ']],
+   [2,`これは わたしの ${freshObj.jp}です。`,`これは わたし ___ ${freshObj.jp}です。`,'の',`এটি আমার ${freshObj.bn}।`,'দুটি noun-এর সম্পর্ক/মালিকানা বোঝাতে の লাগে।',['の','は','も','へ']],
+   [3,`${freshPlace.jp}は どこですか。`,`${freshPlace.jp}は ___ ですか。`,'どこ',`${freshPlace.bn} কোথায়?`,'স্থান জানতে どこ ব্যবহার হয়।',['どこ','だれ','いつ','いくら']],
+   [4,`まいあさ ７じ ___ おきます。`,`まいあさ ７じ ___ おきます。`,'に','প্রতিদিন সকাল সাতটায় উঠি।','নির্দিষ্ট সময়ের পরে に বসে।',['に','で','へ','を']],
+   [5,`バス ___ とうきょうへ いきます。`,`バス ___ とうきょうへ いきます。`,'で','বাসে টোকিও যাই।','যাতায়াতের মাধ্যম বোঝাতে で বসে।',['で','に','を','と']],
+   [6,`いっしょに コーヒーを のみませんか。`,`いっしょに コーヒーを ___ か。`,'のみません',`একসঙ্গে কফি পান করবেন?`,'Vませんか ভদ্র আমন্ত্রণ।',['のみません','のみました','のみましょう','のんで']],
+   [7,`はし ___ ごはんを たべます。`,`はし ___ ごはんを たべます。`,'で','চপস্টিক দিয়ে ভাত খাই।','উপকরণ/যন্ত্র বোঝাতে で ব্যবহার হয়।',['で','を','に','へ']],
+   [8,`この へやは しずか ___ きれいです。`,`この へやは しずか ___ きれいです。`,'で','এই ঘর শান্ত ও সুন্দর।','な-adjective বাক্য যুক্ত করতে で হয়।',['で','な','く','に']],
+   [9,`わたしは にほんご ___ わかります。`,`わたしは にほんご ___ わかります。`,'が','আমি জাপানি বুঝি।','わかります-এর বিষয়/বস্তু সাধারণত が নেয়।',['が','を','で','へ']],
+   [10,`へやに ねこ ___ います。`,`へやに ねこ ___ います。`,'が','ঘরে বিড়াল আছে।','অস্তিত্বের subject বোঝাতে が ব্যবহার হয়।',['が','を','で','へ']],
+   [11,`りんごを ___ かいました。`,`りんごを ___ かいました。`,'みっつ','তিনটি আপেল কিনেছি।','ছোট/সাধারণ বস্তু গোনার counter ひとつ・ふたつ・みっつ।',['みっつ','さんにん','さんまい','さんだい']],
+   [12,`きょうは きのう ___ あついです。`,`きょうは きのう ___ あついです。`,'より','আজ গতকালের চেয়ে গরম।','তুলনার base noun-এর পরে より বসে।',['より','ほど','しか','まで']],
+   [13,`あたらしい パソコンが ___ です。`,`あたらしい パソコンが ___ です。`,'ほしい','নতুন কম্পিউটার চাই।','বস্তু চাওয়ার জন্য noun + がほしいです।',['ほしい','ほしがる','ほしく','ほしいに']],
+   [14,`ここに なまえを かいて ___。`,`ここに なまえを かいて ___。`,'ください','এখানে নাম লিখুন।','て-form + ください দিয়ে অনুরোধ করা হয়।',['ください','います','あります','でした']],
+   [15,`ここで しゃしんを とって ___ ですか。`,`ここで しゃしんを とって ___ ですか。`,'もいい','এখানে ছবি তুলতে পারি?','Vて + もいいですか অনুমতি চাওয়া।',['もいい','はいけない','ください','います']],
+   [16,`あさごはんを たべ ___、がっこうへ いきます。`,`あさごはんを たべ ___、がっこうへ いきます。`,'て','নাশতা খেয়ে স্কুলে যাই।','て-form দিয়ে ধারাবাহিক কাজ যুক্ত হয়।',['て','ます','た','ない']],
+   [17,`ここで しゃしんを ___ ください。`,`ここで しゃしんを ___ ください。`,'とらないで','এখানে ছবি তুলবেন না।','ない-form + でください দিয়ে নিষেধ/অনুরোধ করা হয়।',['とらないで','とって','とる','とります']],
+   [18,`にほんごを はなすことが ___。`,`にほんごを はなすことが ___。`,'できます','জাপানি বলতে পারি।','Dictionary form + ことができます সক্ষমতা বোঝায়।',['できます','あります','います','します']],
+   [19,`すしを たべたことが ___。`,`すしを たべたことが ___。`,'あります','সুশি খাওয়ার অভিজ্ঞতা আছে।','Vた + ことがあります অতীত অভিজ্ঞতা বোঝায়।',['あります','います','します','なります']],
+   [20,`あした ともだちに ___。`,`あした ともだちに ___。`,'あう','আগামীকাল বন্ধুর সঙ্গে দেখা করব।','Plain form-এ verb dictionary form হতে পারে।',['あう','あいます','あって','あわないです']],
+   [21,`あしたは あめが ふる ___ おもいます。`,`あしたは あめが ふる ___ おもいます。`,'と','মনে হয় আগামীকাল বৃষ্টি হবে।','মতামতের বক্তব্যকে quote করতে とおもいます হয়।',['と','に','を','で']],
+   [22,`これは わたしが きのう ___ ほんです。`,`これは わたしが きのう ___ ほんです。`,'かった','এটি আমার গতকাল কেনা বই।','Verb plain clause noun-এর আগে এসে noun modify করে।',['かった','かって','かいます','かうと']],
+   [23,`ねる ___、はを みがきます。`,`ねる ___、はを みがきます。`,'まえに','ঘুমানোর আগে দাঁত মাজি।','V dictionary + まえに মানে কাজের আগে।',['まえに','あとで','ながら','まで']],
+   [24,`ともだちは わたしに はなを ___。`,`ともだちは わたしに はなを ___。`,'くれました','বন্ধু আমাকে ফুল দিয়েছে।','অন্য কেউ বক্তাকে কিছু দিলে くれます হয়।',['くれました','あげました','もらいました','しました']],
+   [25,`じかんが あっ ___、ほんを よみます。`,`じかんが あっ ___、ほんを よみます。`,'たら','সময় পেলে বই পড়ব।','Vた-form + ら দিয়ে শর্ত বোঝানো হয়।',['たら','ても','とき','ので']]
+  ];
+  for(const row of freshRows){const [l,full,blank,answer,bn,exp,opts]=row;if(lessons.includes(l))bank.push(q(l,full,blank,answer,bn,exp,opts));}
+  const chosenFresh=shuffleLocal(freshRows.filter(row=>lessons.includes(row[0])));
+  // Add another fresh sample for around one-third of lessons to make repeat tests vary more.
+  chosenFresh.slice(0,Math.max(1,Math.ceil(chosenFresh.length/3))).forEach(row=>bank.push(q(...row)));
+
+  const chosen=shuffleLocal(bank);
+  return chosen.map(item=>({...item,options:shuffleLocal(item.options)}));
+}
+
+function prepareGrammarQuestions(selectedLesson='all', direction='q1'){
+  const shuffleLocal=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const lessons=selectedLessonNumbers(selectedLesson);
+  const base=generateGrammarQuestions(selectedLesson).filter(q=>q.type!=='kana');
+  const q1=base.map(q=>({...q,question:q.blank||q.j,correctAnswer:q.correctAnswer||q.b,displayOptions:shuffleLocal([...new Set([q.correctAnswer||q.b,...(q.options||[]).filter(x=>x!==(q.correctAnswer||q.b))])].slice(0,4)),testKind:'q1',examLabel:'問題1 · 文の文法1',answerDisplay:q.correctAnswer||q.b}));
+
+  // Original sentence-composition items modeled on the JLPT N5 format.
+  const compositionBank=[
+    {l:1,p:'',s:'。',chunks:['ミラーさん','も','がくせい','です'],star:2,answer:'がくせい',exp:'ミラーさんも がくせいです。も মানে “এছাড়াও/ও”; です বাক্যের শেষে থাকে।'},
+    {l:1,p:'',s:'。',chunks:['わたし','は','IMCの','しゃいんです'],star:2,answer:'IMCの',exp:'わたしは IMCの しゃいんです。は topic চিহ্নিত করে এবং の প্রতিষ্ঠানের সঙ্গে সম্পর্ক বোঝায়।'},
+    {l:2,p:'',s:'。',chunks:['これは','わたしの','ほん','です'],star:2,answer:'ほん',exp:'これは わたしの ほんです。わたしの = আমার; ほん = বই।'},
+    {l:2,p:'',s:'か。',chunks:['それは','だれの','かばん','です'],star:2,answer:'かばん',exp:'それは だれの かばんですか。だれの = কার; ですか দিয়ে প্রশ্ন হয়।'},
+    {l:3,p:'',s:'。',chunks:['トイレは','あそこ','です','ね'],star:1,answer:'あそこ',exp:'トイレは あそこです。あそこ দিয়ে বক্তা ও শ্রোতা থেকে দূরের স্থান বোঝায়।'},
+    {l:3,p:'',s:'。',chunks:['うけつけは','どこ','です','か'],star:1,answer:'どこ',exp:'うけつけは どこですか。どこ দিয়ে “কোথায়?” জিজ্ঞেস করা হয়。'},
+    {l:4,p:'',s:'。',chunks:['わたしは','まいにち','７じに','おきます'],star:2,answer:'７じに',exp:'わたしは まいにち ７じに おきます。নির্দিষ্ট সময়ের পরে に বসে।'},
+    {l:4,p:'',s:'。',chunks:['きのう','べんきょうし','ません','でした'],star:3,answer:'でした',exp:'きのう べんきょうしませんでした。অতীতের negative form হলো ませんでした।'},
+    {l:5,p:'',s:'。',chunks:['あした','バスで','きょうとへ','いきます'],star:2,answer:'きょうとへ',exp:'あした バスで きょうとへ いきます。মাধ্যমের পরে で এবং গন্তব্যের পরে へ বসে।'},
+    {l:5,p:'',s:'。',chunks:['わたしは','ともだちと','とうきょうへ','いきます'],star:1,answer:'ともだちと',exp:'わたしは ともだちと とうきょうへ いきます।সঙ্গী বোঝাতে ব্যক্তি + と ব্যবহার হয়।'},
+    {l:6,p:'',s:'。',chunks:['わたしは','あさ','ジュースを','のみます'],star:2,answer:'ジュースを',exp:'わたしは あさ ジュースを のみます。direct object-এর পরে を বসে।'},
+    {l:6,p:'',s:'か。',chunks:['いっしょに','コーヒーを','のみ','ません'],star:1,answer:'コーヒーを',exp:'いっしょに コーヒーを のみませんか。verb-এর ます stem + ませんか ভদ্র আমন্ত্রণ বোঝায়।'},
+    {l:7,p:'',s:'。',chunks:['わたしは','はしで','ごはんを','たべます'],star:1,answer:'はしで',exp:'わたしは はしで ごはんを たべます。は topic, で মাধ্যম, を object চিহ্নিত করে。'},
+    {l:7,p:'',s:'か。',chunks:['もう','にもつを','おくりました','か'],star:2,answer:'おくりました',exp:'もう にもつを おくりましたか。もう + ました ইতিমধ্যে কাজ শেষ হয়েছে কি না জানতে ব্যবহৃত হয়。'},
+    {l:8,p:'',s:'。',chunks:['このまちは','しずかな','まち','です'],star:1,answer:'しずかな',exp:'このまちは しずかな まちです。noun-এর আগে な-adjective-এর সঙ্গে な থাকে。'},
+    {l:8,p:'',s:'。',chunks:['このほんは','おもしろく','ない','です'],star:1,answer:'おもしろく',exp:'このほんは おもしろくないです。い-adjective negative-এ い বাদ দিয়ে くない হয়。'},
+    {l:9,p:'',s:'。',chunks:['わたしは','にほんごが','よく','わかります'],star:1,answer:'にほんごが',exp:'わたしは にほんごが よくわかります。わかります-এর সঙ্গে が ব্যবহৃত হয়。'},
+    {l:9,p:'',s:'。',chunks:['じかんが','ありません','から','いきません'],star:2,answer:'から',exp:'じかんが ありませんから、いきません。から কারণ প্রকাশ করে。'},
+    {l:10,p:'',s:'。',chunks:['わたしの','へやに','つくえが','あります'],star:1,answer:'へやに',exp:'わたしの へやに つくえが あります。Place に N が あります দিয়ে অবস্থানে বস্তু থাকা বোঝায়。'},
+    {l:10,p:'',s:'。',chunks:['つくえの','うえに','しゃしんが','あります'],star:1,answer:'うえに',exp:'つくえの うえに しゃしんが あります。N1 の位置 に অবস্থান বোঝায়。'},
+    {l:11,p:'',s:'。',chunks:['わたしは','りんごを','みっつ','かいました'],star:2,answer:'みっつ',exp:'わたしは りんごを みっつ かいました。বস্তু গণনায় সঠিক counter বসে।'},
+    {l:12,p:'',s:'。',chunks:['おおさかは','とうきょうより','ちいさい','です'],star:1,answer:'とうきょうより',exp:'おおさかは とうきょうより ちいさいです。তুলনার মানদণ্ডের পরে より বসে।'},
+    {l:13,p:'',s:'。',chunks:['デパートへ','くつを','かいに','いきます'],star:2,answer:'かいに',exp:'デパートへ くつを かいに いきます।Vます-stem + に行きます উদ্দেশ্য বোঝায়।'},
+    {l:14,p:'',s:'。',chunks:['ここで','ちょっと','まって','ください'],star:2,answer:'まって',exp:'ここで ちょっと まってください।Vてください দিয়ে ভদ্র অনুরোধ করা হয়।'},
+    {l:15,p:'',s:'か。',chunks:['ここで','しゃしんを','とっても','いいです'],star:2,answer:'とっても',exp:'ここで しゃしんを とっても いいですか。অনুমতি চাইতে Vてもいいですか হয়।'},
+    {l:16,p:'',s:'。',chunks:['あさ','おきて','かおを','あらいます'],star:1,answer:'おきて',exp:'あさ おきて かおを あらいます।কাজের ক্রমে প্রথম verb て-form হয়।'},
+    {l:17,p:'',s:'。',chunks:['きょうは','がっこうへ','いかなくても','いいです'],star:2,answer:'いかなくても',exp:'きょうは がっこうへ いかなくても いいです।না করলেও চলে বোঝাতে なくてもいいです হয়।'},
+    {l:18,p:'',s:'。',chunks:['わたしは','にほんごを','はなすことが','できます'],star:2,answer:'はなすことが',exp:'わたしは にほんごを はなすことが できます。Dictionary form + ことができます সক্ষমতা বোঝায়।'},
+    {l:19,p:'',s:'。',chunks:['にちようびは','ほんを','よんだり','おんがくを きいたりします'],star:2,answer:'よんだり',exp:'にちようびは ほんを よんだり おんがくを きいたりします।Vた-form + り দিয়ে কাজের উদাহরণ দেওয়া হয়।'},
+    {l:20,p:'',s:'。',chunks:['きのうは','べんきょうを','しなかった','ね'],star:2,answer:'しなかった',exp:'きのうは べんきょうしなかったね।plain past negative form হলো なかった।'},
+    {l:21,p:'',s:'。',chunks:['あしたは','あめが','ふると','おもいます'],star:2,answer:'ふると',exp:'あしたは あめが ふると おもいます。মতামত জানাতে plain sentence + とおもいます হয়।'},
+    {l:22,p:'',s:'。',chunks:['これは','わたしが','かった','ほんです'],star:2,answer:'かった',exp:'これは わたしが かった ほんです।noun modifier clause-এর verb plain form হয়।'},
+    {l:23,p:'',s:'。',chunks:['このボタンを','おすと','ドアが','あきます'],star:1,answer:'おすと',exp:'このボタンを おすと ドアが あきます।স্বাভাবিক ফল বোঝাতে Vると ব্যবহার হয়।'},
+    {l:24,p:'',s:'。',chunks:['ともだちは','わたしに','ほんを','くれました'],star:3,answer:'くれました',exp:'ともだちは わたしに ほんを くれました।কেউ বক্তাকে কিছু দিলে くれます হয়।'},
+    {l:25,p:'',s:'。',chunks:['あめが','ふったら','うちに','います'],star:1,answer:'ふったら',exp:'あめが ふったら うちに います।Vた-form + ら শর্ত বোঝায়。'}
+  ];
+  const q2=[];
+  for(const t of compositionBank.filter(x=>lessons.includes(x.l))){
+    const shuffled=shuffleLocal(t.chunks.map((text,i)=>({text,originalIndex:i})));
+    const correctChunkIndex=t.chunks.indexOf(t.answer);
+    const correctLabel=String(shuffled.findIndex(x=>x.text===t.answer)+1);
+    const slotCount=t.chunks.length;
+    const starSlot=Math.min(t.star,slotCount-1);
+    const sentenceSlots=Array.from({length:slotCount},(_,i)=>i===starSlot?'★':'＿＿').join(' ');
+    const partsText=shuffled.map((x,i)=>`${i+1}. ${x.text}`).join('　　');
+    q2.push({l:t.l,type:'composition',testKind:'q2',examLabel:'問題2 · 文の文法2',question:`${t.p} ${sentenceSlots} ${t.s}`,j:`${t.p} ${sentenceSlots} ${t.s}`,correctAnswer:correctLabel,answerDisplay:`${correctLabel}（${t.answer}）`,displayOptions:['1','2','3','4'],partsText,b:t.answer,u:`চারটি অংশ সঠিক ক্রমে সাজিয়ে ★-এর জায়গায় কোন নম্বরের অংশ বসবে তা বেছে নাও। ${partsText}`,explanation:`${t.exp} ★-এর সঠিক অংশ: ${t.answer} (নম্বর ${correctLabel})।`,options:['1','2','3','4'],chunks:t.chunks});
+  }
+
+  // Short original passages with a contextual grammar blank, like JLPT N5 文章の文法.
+  const passageBank=[
+    {l:1,text:'わたしは がくせいです。ミラーさん ___ かいしゃいんです。',answer:'は',options:['は','を','へ','で'],bn:'আমি ছাত্র/ছাত্রী। মি. মিলার কোম্পানির কর্মচারী।',exp:'নতুন ব্যক্তিকে বাক্যের topic হিসেবে তুললে は ব্যবহার হয়。'},
+    {l:1,text:'ミラーさんは アメリカじんです。サントスさん ___ ブラジルじんです。',answer:'も',options:['も','の','を','へ'],bn:'মি. মিলার আমেরিকান। মি. সান্তোসও ব্রাজিলিয়ান।',exp:'একই ধরনের তথ্য অন্য ব্যক্তির ক্ষেত্রেও বোঝাতে も ব্যবহার হয়。'},
+    {l:2,text:'これは わたし ___ ほんです。あの ほんは ミラーさんのです。',answer:'の',options:['の','へ','を','か'],bn:'এটি আমার বই। ওই বইটি মি. মিলারের।',exp:'わたしの ほん = আমার বই; の মালিকানা/সম্পর্ক বোঝায়。'},
+    {l:2,text:'これは じしょですか。いいえ、そう ___ 。',answer:'じゃありません',options:['じゃありません','です','ます','でした'],bn:'এটি কি অভিধান? না, তা নয়।',exp:'Noun-এর negative response: いいえ、そうじゃありません。'},
+    {l:3,text:'ここは がっこうです。うけつけは あそこです。トイレは ___ ですか。',answer:'どこ',options:['どこ','だれ','いつ','なん'],bn:'এটি স্কুল। রিসেপশন ওখানে। টয়লেট কোথায়?',exp:'কোনো স্থানের অবস্থান জানতে どこ ব্যবহার হয়。'},
+    {l:3,text:'ここは にほんごの きょうしつです。じむしょは ___ です。',answer:'あそこ',options:['あそこ','だれ','なんじ','いくら'],bn:'এটি জাপানি ভাষার শ্রেণিকক্ষ। অফিস ওখানে।',exp:'বক্তা ও শ্রোতা থেকে দূরের স্থান বোঝাতে あそこ ব্যবহার হয়。'},
+    {l:4,text:'まいにち ７じ ___ おきます。８じから ４じまで はたらきます。',answer:'に',options:['に','で','を','へ'],bn:'প্রতিদিন সাতটায় উঠি। আটটা থেকে চারটা পর্যন্ত কাজ করি।',exp:'নির্দিষ্ট সময়ের পরে に বসে: ７じに おきます。'},
+    {l:4,text:'きのうは にちようびでした。がっこうへ ___ 。うちで やすみました。',answer:'いきませんでした',options:['いきませんでした','いきます','いきましょう','いきませんか'],bn:'গতকাল রবিবার ছিল। স্কুলে যাইনি। বাড়িতে বিশ্রাম নিয়েছি।',exp:'অতীতের negative verb form: ませんでした।'},
+    {l:5,text:'あした きょうとへ いきます。バス ___ いきます。ともだちと いきます。',answer:'で',options:['で','に','を','の'],bn:'আগামীকাল কিয়োতো যাব। বাসে যাব। বন্ধুর সঙ্গে যাব।',exp:'যাতায়াতের মাধ্যম বোঝাতে で ব্যবহার হয়。'},
+    {l:5,text:'せんしゅう おおさかへ いきました。らいしゅうは とうきょうへ ___ 。',answer:'いきます',options:['いきます','きます','かえります','のみます'],bn:'গত সপ্তাহে ওসাকা গিয়েছিলাম। আগামী সপ্তাহে টোকিও যাব।',exp:'গন্তব্যের দিকে যাওয়া বোঝাতে いきます ব্যবহার হয়。'},
+    {l:6,text:'ひるごはんを たべます。それから コーヒー ___ のみます。',answer:'を',options:['を','で','へ','に'],bn:'দুপুরের খাবার খাই। তারপর কফি পান করি।',exp:'のみます-এর সরাসরি object コーヒー; তাই コーヒーを のみます。'},
+    {l:6,text:'きょうは ともだちと こうえんへ いきます。そこで サッカー ___ します。',answer:'を',options:['を','に','へ','の'],bn:'আজ বন্ধুর সঙ্গে পার্কে যাব। সেখানে ফুটবল খেলব।',exp:'サッカーをします = ফুটবল খেলি/খেলব; কাজের object-এর পরে を বসে。'},
+    {l:7,text:'これは にほんごの ほんです。えいご ___ なんですか。',answer:'で',options:['で','に','を','から'],bn:'এটি জাপানি ভাষার বই। ইংরেজিতে কী?',exp:'অন্য ভাষায় কী বলা হয় জানতে ～ごで なんですか ব্যবহার হয়。'},
+    {l:7,text:'やまださん ___ じしょを もらいました。もう にもつも おくりました。',answer:'から',options:['から','を','で','へ'],bn:'ইয়ামাদা-সানের কাছ থেকে অভিধান পেয়েছি। পার্সেলও ইতিমধ্যে পাঠিয়েছি।',exp:'もらいます-এর উৎসে から ব্যবহার হয়; もう + ました সম্পন্ন কাজ বোঝায়。'},
+    {l:8,text:'ならは どんな まちですか。ふるい ___ です。',answer:'まち',options:['まち','まちな','まちく','まちい'],bn:'নারা কেমন শহর? পুরোনো শহর।',exp:'どんな N প্রশ্নে noun-এর ধরন জানতে চাওয়া হয়; ふるい まち = পুরোনো শহর。'},
+    {l:8,text:'にほんの たべものは おいしいです ___、たかいです。',answer:'が',options:['が','から','と','に'],bn:'জাপানি খাবার সুস্বাদু, কিন্তু দামি।',exp:'が এখানে “কিন্তু” অর্থে দুটি বাক্য যুক্ত করে。'},
+    {l:9,text:'サッカーが すきです。でも、やきゅうは あまり ___ 。',answer:'すきじゃありません',options:['すきじゃありません','すきです','すきでした','すきます'],bn:'ফুটবল পছন্দ করি। তবে বেসবল খুব একটা পছন্দ নয়।',exp:'あまり সাধারণত negative বাক্যের সঙ্গে “খুব একটা নয়” অর্থে ব্যবহৃত হয়。'},
+    {l:9,text:'どうして きょうは はやく かえりますか。ようじが あります ___ 。',answer:'から',options:['から','が','を','へ'],bn:'আজ তাড়াতাড়ি ফিরছ কেন? কাজ আছে বলে।',exp:'কারণ জানাতে বাক্যের শেষে から যোগ করা হয়。'},
+    {l:10,text:'へやに つくえ ___ いすなどが あります。',answer:'や',options:['や','と','を','で'],bn:'ঘরে ডেস্ক, চেয়ার ইত্যাদি আছে।',exp:'や ... など আংশিক তালিকা বোঝায়。'},
+    {l:10,text:'ねこは どこですか。つくえの した ___ います。',answer:'に',options:['に','で','を','へ'],bn:'বিড়াল কোথায়? ডেস্কের নিচে আছে।',exp:'অবস্থান N1 の した に; প্রাণীর অস্তিত্বে います ব্যবহার হয়。'},
+    {l:11,text:'りんごを ふたつ かいました。みかんは ひとつ ___ かいませんでした。',answer:'しか',options:['しか','だけ','より','まで'],bn:'দুটি আপেল কিনেছি। ম্যান্ডারিন কমলা মাত্র একটি কিনেছি।',exp:'しか-এর সঙ্গে negative verb থাকে; এখানে “মাত্র একটি” বোঝায়।'},
+    {l:12,text:'きのうは とても あつ ___ 。でも、きょうは すずしいです。',answer:'かったです',options:['かったです','くないです','でした','じゃないです'],bn:'গতকাল খুব গরম ছিল। কিন্তু আজ ঠান্ডা/মনোরম।',exp:'い-adjective past affirmative-এ かったです হয়।'},
+    {l:13,text:'わたしは あたらしい じしょ ___ ほしいです。',answer:'が',options:['が','を','で','へ'],bn:'আমি নতুন অভিধান চাই।',exp:'ほしいです-এর চাওয়া বস্তু সাধারণত が দিয়ে চিহ্নিত হয়।'},
+    {l:14,text:'ここで ちょっと まっ ___ ください。',answer:'て',options:['て','た','ない','る'],bn:'এখানে একটু অপেক্ষা করুন।',exp:'অনুরোধে Vて-form + ください বসে।'},
+    {l:15,text:'ここで しゃしんを とっても ___ です。',answer:'いい',options:['いい','いけません','ください','なりません'],bn:'এখানে ছবি তুলতে পারেন।',exp:'অনুমতি বোঝাতে Vてもいいです ব্যবহার হয়।'},
+    {l:16,text:'あさ ごはんを たべて ___、でかけます。',answer:'から',options:['から','まで','より','しか'],bn:'সকালের খাবার খাওয়ার পর বাইরে যাব।',exp:'প্রথম কাজ শেষ হওয়ার পর দ্বিতীয় কাজ বোঝাতে てから হয়।'},
+    {l:17,text:'がっこうでは にほんごいがいの ことばを はなさ ___ でください。',answer:'ない',options:['ない','なく','なければ','ないで'],bn:'স্কুলে জাপানি ছাড়া অন্য ভাষায় কথা বলবেন না।',exp:'Vないでください অনুরোধমূলক নিষেধ।'},
+    {l:18,text:'わたしの しゅみは しゃしんを とること ___ 。',answer:'です',options:['です','ます','でした','ません'],bn:'আমার শখ ছবি তোলা।',exp:'শখ বলতে V dictionary + ことです হয়।'},
+    {l:19,text:'きょねん にほんへ いったことが ___ 。',answer:'あります',options:['あります','います','なります','できます'],bn:'গত বছর/আগে জাপানে যাওয়ার অভিজ্ঞতা হয়েছে।',exp:'অভিজ্ঞতা বোঝাতে Vたことがあります হয়।'},
+    {l:20,text:'きょうは ひま ___ 。',answer:'だ',options:['だ','です','な','く'],bn:'আজ অবসর আছে।',exp:'な-adjective-এর plain affirmative present রূপে だ হয়।'},
+    {l:21,text:'たなかさんは あした くる ___ いいました。',answer:'と',options:['と','が','を','に'],bn:'তানাকা-সান বলেছেন যে আগামীকাল আসবেন।',exp:'উদ্ধৃত বক্তব্যের পরে といいました বসে।'},
+    {l:22,text:'これは わたしが ___ ほんです。',answer:'かった',options:['かった','かいました','かって','かうです'],bn:'এটি সেই বই, যেটি আমি কিনেছি।',exp:'noun modifier clause-এ verb-এর plain form ব্যবহার হয়।'},
+    {l:23,text:'この みちを まっすぐ いく ___、えきが あります。',answer:'と',options:['と','たら','ても','から'],bn:'এই রাস্তা সোজা গেলে স্টেশন আছে।',exp:'স্বাভাবিক ফল/নির্দেশক ফল বোঝাতে Vると ব্যবহার হয়।'},
+    {l:24,text:'せんせいは わたしに にほんごを おしえて ___ 。',answer:'くれました',options:['くれました','あげました','もらいました','しました'],bn:'শিক্ষক আমাকে জাপানি শিখিয়েছেন।',exp:'অন্য কেউ বক্তার জন্য কাজ করলে てくれます হয়।'},
+    {l:25,text:'あめが ふっ ___、しあいを します。',answer:'ても',options:['ても','たら','とき','ので'],bn:'বৃষ্টি হলেও খেলা হবে।',exp:'Vて-form + も “হলেও” বোঝায়।'}
+  ];
+  const q3=passageBank.filter(x=>lessons.includes(x.l)).map(t=>({l:t.l,type:'passage',testKind:'q3',examLabel:'問題3 · 文章の文法',question:t.text,j:t.text,correctAnswer:t.answer,answerDisplay:t.answer,displayOptions:shuffleLocal([...t.options]),b:t.bn,u:'অনুচ্ছেদটি পড়ে প্রসঙ্গ অনুযায়ী ফাঁকা জায়গার সঠিক উত্তর বেছে নাও।',explanation:t.exp,options:t.options}));
+
+  let chosen;
+  if(direction==='q1') chosen=q1;
+  else if(direction==='q2') chosen=q2;
+  else if(direction==='q3') chosen=q3;
+  else chosen=[...q1,...q2,...q3].map(x=>({...x,testKind:x.testKind||'q1'}));
+  return shuffleLocal(chosen);
+}
+
+
+const $ = id => document.getElementById(id);
+const state = {
+  mode:'jp-bn', grammarDirection:'q1', selectedLesson:'all', list:[], index:0, score:0, wrong:[],
+  isAnswered:false, timer:null, timeLeft:10, startedAt:0, answeredThisRun:0,
+  runCorrect:0, isRetest:false, kanaType:'hiragana', kanaRun:false, questionDirection:'jp-bn'
+};
+const defaultPrefs = {sound:true,vibrate:true,autoSpeech:true,timer:10,reducedMotion:false,parallax:true,wallpaperSpeed:'faster',screenOffReading:true,accent:0};
+const storageKeys = {stats:'n5master_stats_v2',prefs:'n5master_prefs_v2',session:'n5master_session_v2',learned:'n5master_learned_v2'};
+function readStore(key,fallback){try{const v=localStorage.getItem(key);return v?JSON.parse(v):fallback}catch(_){return fallback}}
+function writeStore(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(_){showToast('Browser storage unavailable; progress may not persist.')}}
+const toCount = value => { const n=Number(value); return Number.isFinite(n) ? Math.max(0,Math.floor(n)) : 0; };
+const toPlainObject = value => value && typeof value==='object' && !Array.isArray(value) ? value : {};
+const rawStats=toPlainObject(readStore(storageKeys.stats,{}));
+let stats={...rawStats};
+stats.answered=toCount(stats.answered);stats.correct=toCount(stats.correct);stats.best=Math.min(100,toCount(stats.best));stats.completed=toCount(stats.completed);
+stats.grammarAnswered=toCount(stats.grammarAnswered);stats.grammarCorrect=toCount(stats.grammarCorrect);
+stats.lessons=Object.fromEntries(Object.entries(toPlainObject(stats.lessons)).map(([k,v])=>[k,toCount(v)]));
+stats.learned=Array.isArray(stats.learned)?stats.learned.filter(v=>typeof v==='string'&&v.trim()):[];
+// Keep a per-lesson unique-word ledger. The baseline preserves progress saved by older versions.
+stats.lessonLearned=Object.fromEntries(Object.entries(toPlainObject(stats.lessonLearned)).map(([k,v])=>[k,Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&x.trim()))]:[]]));
+stats.lessonBaseline=Object.fromEntries(Object.entries(toPlainObject(stats.lessonBaseline)).map(([k,v])=>[k,toCount(v)]));
+for(const [lesson,value] of Object.entries(stats.lessons)){if(!(lesson in stats.lessonBaseline))stats.lessonBaseline[lesson]=value;}
+const rawPrefs=toPlainObject(readStore(storageKeys.prefs,{}));
+let prefs={...defaultPrefs,...rawPrefs};
+for(const key of ['sound','vibrate','autoSpeech','reducedMotion','parallax','screenOffReading'])prefs[key]=typeof rawPrefs[key]==='boolean'?rawPrefs[key]:defaultPrefs[key];
+prefs.timer=[0,10,15].includes(Number(prefs.timer))?Number(prefs.timer):defaultPrefs.timer;
+prefs.wallpaperSpeed=['fast','faster','ultra'].includes(prefs.wallpaperSpeed)?prefs.wallpaperSpeed:defaultPrefs.wallpaperSpeed;
+prefs.accent=Number.isInteger(Number(prefs.accent))&&Number(prefs.accent)>=0&&Number(prefs.accent)<3?Number(prefs.accent):defaultPrefs.accent;
+const storedLearned=readStore(storageKeys.learned,[]);
+let learned = new Set([...stats.learned,...(Array.isArray(storedLearned)?storedLearned.filter(v=>typeof v==='string'&&v.trim()):[])]);
+const accents = [{a:'#55e0c0',b:'#75caff'},{a:'#a89bff',b:'#f09bda'},{a:'#ffbf69',b:'#ff8b9d'}];
+const accountKey='n5master_local_profile_v1';const authKey='n5master_auth_v1';let account=readStore(accountKey,null),editingProfile=false,previewData='';
+function updateLoginView(){const quick=$('quick-login');if(quick){quick.hidden=!!editingProfile||!account;if(account&&!editingProfile){$('quick-login-avatar').src=account.picture||'';$('quick-login-name').textContent=account.name;}}
+  const editing=editingProfile&&!!account;
+  $('login-heading').textContent=editing?'Edit your profile':account?'Log in':'Create your profile';
+  $('login-sub').textContent=editing?'Username ও Profile Picture পরিবর্তন করে Save করো।':account?'Username লিখে login করো। Profile Picture আবার দিতে হবে না।':'Username লিখো এবং Profile Picture যোগ করো।';
+  $('login-submit').textContent=editing?'Save changes ✓':account?'Log in ↗':'Create Profile ↗';  
+  $('profile-name').value=editing?account.name:'';
+  $('profile-picture').required=!account;
+  $('profile-picture').disabled=false;
+  $('avatar-upload').classList.toggle('editing-avatar',editing);
+  previewData=editing?(account.picture||''):'';
+  $('profile-preview').src=previewData;$('profile-preview').hidden=!previewData;
+  $('avatar-upload-title').textContent=previewData?'Your current avatar':'Choose your avatar';
+  $('avatar-upload-hint').textContent=editing?'Optional · Upload a new image to replace it':'Click to browse · JPG, PNG, WEBP';
+  $('profile-image-status').textContent=previewData?'Current picture saved · choose another to replace it':'';
+  $('login-error').textContent='';}
+function openLogin(edit=false){editingProfile=!!edit;showScreen('login-screen');updateLoginView();}
+function renderProfile(){if(!account)return;$('profile-summary').textContent=account.name;$('home-profile-name').textContent=account.name;$('home-profile-picture').src=account.picture||'';$('home-profile-picture').alt=`${account.name}'s profile picture`;$('home-profile-meta').textContent=account.createdAt?`Profile created · ${new Date(account.createdAt).toLocaleDateString()}`:'Profile saved on this device';const quick=$('quick-login');if(quick){quick.hidden=false;$('quick-login-avatar').src=account.picture||'';$('quick-login-avatar').alt=`${account.name}'s avatar`;$('quick-login-name').textContent=account.name;}}
+let welcomeTtsAttempted=false;
+function choosePreferredFemaleVoice(lang){
+  if(!('speechSynthesis'in window))return null;
+  const voices=speechSynthesis.getVoices()||[],prefix=String(lang||'').toLowerCase().split('-')[0];
+  const pool=voices.filter(v=>String(v.lang||'').toLowerCase().startsWith(prefix));
+  if(!pool.length)return null;
+  const femaleHints=/(female|woman|kyoko|haruka|nanami|ayumi|sayaka|mizuki|sakura|o-ren|eren|zira|aria|jenny|samantha|victoria|karen|susan|ava|allison|joanna|google.*(日本語|japanese)|microsoft.*(nanami|haruka|sayaka))/i;
+  const likelyFemale=pool.find(v=>femaleHints.test(`${v.name||''} ${v.voiceURI||''}`));
+  if(likelyFemale)return likelyFemale;
+  // Prefer an online/natural voice as a best-effort fallback; browser APIs do not expose voice gender.
+  return pool.find(v=>/natural|online|premium|enhanced/i.test(`${v.name||''} ${v.voiceURI||''}`))||pool[0];
+}
+if('speechSynthesis'in window)speechSynthesis.addEventListener?.('voiceschanged',()=>{});
+function speakEnglishLine(line){
+ if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;
+ try{
+  speechSynthesis.cancel();
+  const speak=()=>{try{const u=new SpeechSynthesisUtterance(line);u.lang='en-US';u.rate=.94;u.pitch=1.08;const voice=choosePreferredFemaleVoice('en-US');if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(_){}};
+  // Some browsers populate their voice list asynchronously; wait briefly before choosing the best female-sounding English voice.
+  const voices=speechSynthesis.getVoices()||[];
+  if(voices.some(v=>String(v.lang||'').toLowerCase().startsWith('en'))){speak();return}
+  let done=false;const finish=()=>{if(done)return;done=true;speechSynthesis.removeEventListener?.('voiceschanged',finish);clearTimeout(wait);speak()};
+  speechSynthesis.addEventListener?.('voiceschanged',finish,{once:true});const wait=setTimeout(finish,650);
+ }catch(_){}
+}
+function speakWelcome(){welcomeTtsAttempted=true;/* Home opens silently; TTS remains available inside practice. */}
+function enterApp(){writeStore(authKey,true);showScreen('home-screen');renderStats();renderProfile();renderProgressGain();speakWelcome();}
+let avatarProcessing=false,avatarReadToken=0;
+async function makeCompactAvatar(file){
+  const objectUrl=URL.createObjectURL(file);
+  try{
+    const image=new Image();
+    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Image decode failed'));image.src=objectUrl;});
+    const maxSide=512,scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    const context=canvas.getContext('2d');if(!context)throw new Error('Canvas unavailable');
+    context.drawImage(image,0,0,canvas.width,canvas.height);
+    let data=canvas.toDataURL('image/webp',.82);
+    if(!data.startsWith('data:image/webp'))data=canvas.toDataURL('image/jpeg',.8);
+    if(data.length>520000){const smaller=document.createElement('canvas');smaller.width=Math.max(1,Math.round(canvas.width*.78));smaller.height=Math.max(1,Math.round(canvas.height*.78));const c=smaller.getContext('2d');if(!c)throw new Error('Canvas unavailable');c.drawImage(canvas,0,0,smaller.width,smaller.height);data=smaller.toDataURL('image/jpeg',.72);}
+    return data;
+  }finally{URL.revokeObjectURL(objectUrl)}
+}
+$('profile-picture').addEventListener('change',async()=>{
+  const file=$('profile-picture').files?.[0];if(!file)return;
+  const token=++avatarReadToken;
+  if(!['image/jpeg','image/png','image/webp','image/gif','image/avif'].includes(file.type)||file.size>12*1024*1024){avatarProcessing=false;$('login-submit').disabled=false;$('login-error').textContent='JPG, PNG, WEBP, GIF বা AVIF image (সর্বোচ্চ 12 MB) নির্বাচন করো।';$('profile-picture').value='';return;}
+  avatarProcessing=true;$('login-submit').disabled=true;$('profile-image-status').textContent='ছবিটি ছোট ও optimized করা হচ্ছে…';$('login-error').textContent='';
+  try{
+    const compact=await makeCompactAvatar(file);if(token!==avatarReadToken)return;
+    previewData=compact;$('profile-preview').src=previewData;$('profile-preview').hidden=false;$('avatar-upload-title').textContent=file.name||'New avatar selected';$('avatar-upload-hint').textContent='Optimized preview · Click to replace';$('profile-image-status').textContent='Optimized picture ready · Save to apply ✦';
+  }catch(_){if(token===avatarReadToken){$('login-error').textContent='ছবিটি পড়া বা optimize করা যায়নি। অন্য ছবি দিয়ে চেষ্টা করো।';$('profile-picture').value='';}}
+  finally{if(token===avatarReadToken){avatarProcessing=false;$('login-submit').disabled=false;}}
+});
+$('quick-login').addEventListener('click',()=>{if(!account)return;writeStore(authKey,true);editingProfile=false;enterApp();vibrate('navigate');showToast('Welcome back ✦')});
+$('login-form').addEventListener('submit',e=>{
+  e.preventDefault();if(avatarProcessing){$('login-error').textContent='ছবি optimize হওয়া পর্যন্ত অপেক্ষা করো।';return;}const name=$('profile-name').value.trim();const file=$('profile-picture').files?.[0];if(!name){$('login-error').textContent='Username লিখো।';return;}
+  if(editingProfile&&account){if(file&&!previewData){$('login-error').textContent='ছবিটি আবার নির্বাচন করো।';return;}account={...account,name,picture:previewData||account.picture,updatedAt:new Date().toISOString()};writeStore(accountKey,account);editingProfile=false;enterApp();showToast('Profile updated ✦');return;}
+  if(account){if(name.toLowerCase()!==String(account.name||'').trim().toLowerCase()){$('login-error').textContent='Username মেলেনি। আবার লিখো।';return;}writeStore(authKey,true);enterApp();vibrate('navigate');return;}
+  if(!file||!previewData){$('login-error').textContent='Profile Picture যোগ করো।';return;}
+  account={name,picture:previewData,createdAt:new Date().toISOString()};writeStore(accountKey,account);editingProfile=false;enterApp();vibrate('navigate');
+});
+function applyPrefs(){
+  const a=accents[prefs.accent%accents.length];document.documentElement.style.setProperty('--accent',a.a);document.documentElement.style.setProperty('--accent2',a.b);
+  document.body.classList.toggle('reduce-motion',!!prefs.reducedMotion);
+  $('sound-toggle').checked=!!prefs.sound;$('vibrate-toggle').checked=!!prefs.vibrate;$('auto-speech-toggle').checked=!!prefs.autoSpeech;$('timer-setting').value=String(prefs.timer);$('motion-toggle').checked=!!prefs.reducedMotion;if($('parallax-toggle'))$('parallax-toggle').checked=prefs.parallax!==false;if($('wallpaper-speed'))$('wallpaper-speed').value=prefs.wallpaperSpeed||'faster';if($('screen-off-reading-toggle'))$('screen-off-reading-toggle').checked=prefs.screenOffReading!==false;const wall=$('jp-parallax-wall');if(wall){wall.classList.toggle('parallax-off',prefs.parallax===false);wall.style.display=prefs.parallax===false?'none':'';applyWallpaperSpeed();}
+}
+function savePrefs(){writeStore(storageKeys.prefs,prefs);applyPrefs()}
+function showToast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>el.classList.remove('show'),2300)}
+function showScreen(id){const alreadyActive=$(id);const same=!!(alreadyActive&&alreadyActive.classList.contains('active'));document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));if(alreadyActive)alreadyActive.classList.add('active');document.body.classList.toggle('login-mode',id==='login-screen');if(!same)window.scrollTo({top:0,behavior:prefs.reducedMotion?'auto':'smooth'})}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function playSound(type){
+  if(!prefs.sound)return;
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    if(!playSound.ctx)playSound.ctx=new Ctx();const ctx=playSound.ctx;
+    if(ctx.state==='suspended')ctx.resume();
+    const notes=type==='result-win'?[523,659,784,1047,1319]:type==='result-try'?[392,494,587]:type==='correct'?[523,659,784]:type==='wrong'?[190,140]:type==='timeout'?[240,160]:type==='tick'?[440]:[620];
+    notes.forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain(),isResult=type==='result-win'||type==='result-try',start=ctx.currentTime+i*(type==='result-win'?.105:type==='result-try'?.12:type==='correct'?.085:.11),dur=type==='tick'?.045:type==='correct'?.12:isResult?.19:.13;osc.type=type==='wrong'||type==='timeout'?'triangle':type==='result-win'?'sine':type==='result-try'?'triangle':'sine';osc.frequency.setValueAtTime(freq,start);if(type==='result-win')osc.frequency.exponentialRampToValueAtTime(freq*1.012,start+dur*.65);gain.gain.setValueAtTime(type==='tick'?.018:isResult?.0001:.055,start);if(isResult)gain.gain.linearRampToValueAtTime(type==='result-win'?.07:.035,start+.025);gain.gain.exponentialRampToValueAtTime(.001,start+dur);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+dur+.015)})
+  }catch(_){}
+}
+// Soft pencil-on-paper scratch for the animated kana strokes (respects the Sound setting).
+function playPencilScratch(durationMs=900){
+  if(!prefs.sound)return;
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    if(!playPencilScratch.ctx)playPencilScratch.ctx=new Ctx();const ctx=playPencilScratch.ctx;
+    if(ctx.state==='suspended')ctx.resume();
+    const duration=Math.max(.12,durationMs/1000),frames=Math.ceil(ctx.sampleRate*duration);
+    const buffer=ctx.createBuffer(1,frames,ctx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<frames;i++)data[i]=((Math.random()*2-1)*0.72+Math.sin(i*0.19)*0.28)*(0.18+0.24*Math.sin(Math.PI*i/frames));
+    const source=ctx.createBufferSource();source.buffer=buffer;
+    const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=1850;filter.Q.value=1.35;
+    const gain=ctx.createGain(),now=ctx.currentTime;
+    gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(.016,now+.035);gain.gain.setValueAtTime(.010,now+Math.max(.05,duration-.09));gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+    source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);source.start(now);source.stop(now+duration+.01);
+  }catch(_){}
+}
+function vibrate(type='tap'){
+  if(!prefs.vibrate||!('vibrate' in navigator))return;
+  const pattern=type==='correct'?[18,22,18]:type==='wrong'?[45,24,55,24,45]:type==='timeout'?[70,35,70]:type==='navigate'?[10]:[14];
+  try{navigator.vibrate(pattern)}catch(_){}
+}
+let errorShakeTimer=0;
+function signalMistake({haptic=true}={}){
+  const app=document.querySelector('.app');
+  if(app){app.classList.remove('error-shake');void app.offsetWidth;app.classList.add('error-shake');clearTimeout(errorShakeTimer);errorShakeTimer=setTimeout(()=>app.classList.remove('error-shake'),430);}
+  if(haptic)vibrate('wrong');
+}
+let ttsHighlightTarget=null,ttsFallbackTimer=null,ttsActiveUtterance=null;
+function clearTtsWordHighlight(restore=true){
+  if(ttsFallbackTimer){clearInterval(ttsFallbackTimer);ttsFallbackTimer=null}
+  if(ttsHighlightTarget){
+    const el=ttsHighlightTarget;
+    // Restore only if the target still contains this TTS run's generated word spans.
+    // If loadQuestion() has already rendered a new prompt into the same element, never overwrite it.
+    const stillOwnsHighlight=el.querySelector('.tts-word')&&el.dataset.ttsOriginalHtml!=null;
+    if(restore&&el.isConnected&&stillOwnsHighlight){el.innerHTML=el.dataset.ttsOriginalHtml;delete el.dataset.ttsOriginalHtml}
+    else if(el.dataset.ttsOriginalHtml!=null)delete el.dataset.ttsOriginalHtml;
+    el.classList.remove('tts-word-active');ttsHighlightTarget=null;
+  }
+  ttsActiveUtterance=null;
+}
+function speakJapaneseWord(text,onDone=null){
+  text=String(text??'');
+  let finished=false;const finish=()=>{if(finished)return;finished=true;clearTtsWordHighlight(true);if(typeof onDone==='function')onDone()};
+  if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance){showToast('Japanese TTS is not available in this browser.');if(onDone)setTimeout(finish,250);return}
+  try{
+    speechSynthesis.cancel();clearTtsWordHighlight(true);
+    const u=new SpeechSynthesisUtterance(text);ttsActiveUtterance=u;u.lang='ja-JP';u.rate=.86;
+    const norm=v=>String(v||'').normalize('NFKC').replace(/[\s　]+/g,'').replace(/[。！？!?、，,.・「」『』]/g,'');
+    const wanted=norm(text);
+    // Find a leaf containing exactly the utterance. Never replace a whole card/guide row,
+    // because doing so destroys its layout, labels, or speaker button.
+    const leaves=[];
+    const addLeaf=el=>{if(el&&el.nodeType===1&&!el.children.length&&norm(el.textContent)===wanted&&String(el.textContent||'').trim())leaves.push(el)};
+    for(const btn of document.querySelectorAll('[data-speak-guide]')){
+      if(norm(btn.dataset.speakGuide)!==wanted)continue;
+      const example=btn.closest('.guide-example');
+      const generated=btn.closest('.generated-japanese-line');
+      addLeaf(example?.querySelector('.guide-jp'));
+      addLeaf(generated?.querySelector('.generated-japanese'));
+    }
+    addLeaf(document.getElementById('question-text'));
+    document.querySelectorAll('.generated-japanese,.guide-jp,.option > span:last-child').forEach(addLeaf);
+    // Prefer visible answer options in Bangla -> Japanese mode, then the first exact text leaf.
+    let target=leaves.find(el=>el.closest('.option')&&el.getClientRects().length)||leaves.find(el=>el.id==='question-text')||leaves.find(el=>el.classList.contains('generated-japanese')||el.classList.contains('guide-jp'))||leaves[0]||null;
+    let segments=[];
+    if(target){
+      const originalHtml=target.innerHTML,displayText=target.textContent;
+      let parts=[];
+      try{if(typeof Intl!=='undefined'&&Intl.Segmenter){const seg=new Intl.Segmenter('ja',{granularity:'word'});parts=[...seg.segment(displayText)].map(x=>({text:x.segment,start:x.index,end:x.index+x.segment.length,isWord:!!x.isWordLike}));}}catch(_){}
+      if(!parts.length){let pos=0;for(const ch of displayText){parts.push({text:ch,start:pos,end:pos+ch.length,isWord:/[ぁ-んァ-ヶ一-龯A-Za-z0-9]/.test(ch)});pos+=ch.length}}
+      target.dataset.ttsOriginalHtml=originalHtml;target.classList.add('tts-word-active');target.replaceChildren();
+      segments=parts.filter(x=>x.text.length).map((part,i)=>{const span=document.createElement('span');span.className='tts-word';span.textContent=part.text;span.dataset.ttsIndex=String(i);target.appendChild(span);return {...part,el:span,index:i,wordLike:part.isWord||/[ぁ-んァ-ヶ一-龯A-Za-z0-9]/.test(part.text)}});
+      ttsHighlightTarget=target;
+    }
+    const wordSegments=segments.filter(x=>x.wordLike);
+    const activateAt=charIndex=>{
+      if(!wordSegments.length)return null;
+      let chosen=wordSegments.find(x=>charIndex>=x.start&&charIndex<x.end);
+      if(!chosen)chosen=wordSegments.find(x=>x.start>=charIndex);
+      if(!chosen)chosen=wordSegments[wordSegments.length-1];
+      segments.forEach(x=>x.el.classList.toggle('speaking',x===chosen));return chosen;
+    };
+    let gotBoundary=false,fallbackIndex=0,lastBoundaryAt=0;
+    if(wordSegments.length){const avg=Math.max(180,Math.min(420,(text.length*125)/Math.max(1,wordSegments.length)));ttsFallbackTimer=setInterval(()=>{if(gotBoundary&&Date.now()-lastBoundaryAt<650)return;if(fallbackIndex<wordSegments.length){activateAt(wordSegments[fallbackIndex].start);fallbackIndex++}else{clearInterval(ttsFallbackTimer);ttsFallbackTimer=null}},avg)}
+    u.onboundary=e=>{if(Number.isFinite(e.charIndex)){gotBoundary=true;lastBoundaryAt=Date.now();const active=activateAt(e.charIndex);if(active){const idx=wordSegments.indexOf(active);fallbackIndex=Math.max(fallbackIndex,idx+1)}}};
+    u.onend=finish;u.onerror=finish;
+    const ja=choosePreferredFemaleVoice('ja-JP');if(ja)u.voice=ja;speechSynthesis.speak(u)
+  }catch(_){showToast('Could not play Japanese audio.');finish()}
+}
+function grammarFullAnswer(item){
+  if(!item)return '';
+  let sentence='';
+  if(item.type==='composition'&&Array.isArray(item.chunks)){
+    sentence=item.chunks.join(' ');
+    if(!/[。！？]$/.test(sentence)) sentence += /か[。！?]?$/.test(String(item.question||'')) ? '。' : '。';
+  }else{
+    sentence=String(item.j||item.question||'');
+    const answer=String(item.correctAnswer||item.b||'');
+    // Restore the blank in the original full sentence; q3 passages use the same rule.
+    sentence=sentence.replace(/(?:_{2,}|＿{2,}|\s___\s|___)/g,match=>match.startsWith(' ')?` ${answer} `:answer);
+    sentence=sentence.replace(/\s{2,}/g,' ').trim();
+  }
+  return sentence.replace(/\s+([。！？、])/g,'$1');
+}
+function grammarParticleInfo(item){
+  const answer=String(item?.type==='composition'?(item.b||item.correctAnswer||''):(item.correctAnswer||item.b||'')).trim();
+  const particles=['から','まで','じゃありません','ませんでした','ません','ましょう','は','が','を','に','へ','で','と','の','も','や','か'];
+  const particle=particles.find(p=>answer===p||answer.endsWith(p)||answer.split(/\s+/).some(part=>part===p||part.endsWith(p)));
+  return particle && !['じゃありません','ませんでした','ません','ましょう'].includes(particle) ? particle : '';
+}
+function speakGrammarQuestion(item){
+  if(!item)return;
+  // Once an incorrect answer is revealed, the speaker plays the completed answer sentence only.
+  if(state.grammarAnswerRevealed){speakJapaneseWord(grammarFullAnswer(item));return;}
+  const question=String(item.question||item.j||'').replace(/\([^)]*\)/g,'');
+  speakJapaneseWord(question);
+}
+const progressAnimationState={lessons:{},grammarPct:0,grammarAnswered:0,grammarCorrect:0};
+let progressBeforeRun=null;
+const pendingProgressKey='n5master_pending_progress_gain_v1';
+function progressSnapshot(){return {answered:Number(stats.answered)||0,correct:Number(stats.correct)||0,grammarAnswered:Number(stats.grammarAnswered)||0,grammarCorrect:Number(stats.grammarCorrect)||0,lessons:{...(stats.lessons||{})}}}
+function renderProgressGain(){const panel=$('progress-gain-panel'),grid=$('progress-gain-grid');if(!panel||!grid)return;const gain=readStore(pendingProgressKey,null);if(!gain){panel.classList.remove('show');grid.innerHTML='';return}const items=[{label:gain.kind==='grammar'?'Grammar answered':'Questions answered',value:gain.answered||0},{label:gain.kind==='grammar'?'Correct answers':'Correct answers',value:gain.correct||0},{label:'Lesson progress',value:gain.lessonPoints||0}].filter(x=>x.value>0);if(!items.length){panel.classList.remove('show');return}grid.innerHTML='';items.forEach((item,i)=>{const card=document.createElement('div');card.className='progress-gain-item';card.style.animationDelay=(i*.08)+'s';const num=document.createElement('div');num.className='progress-gain-number';num.textContent='+0';const label=document.createElement('div');label.className='progress-gain-label';label.textContent=item.label;card.append(num,label);grid.appendChild(card);requestAnimationFrame(()=>animateProgressNumber(num,0,item.value,'',850))});panel.classList.remove('show');void panel.offsetWidth;panel.classList.add('show')}
+function captureProgressGain(){if(!progressBeforeRun)return;const after=progressSnapshot(),isGrammar=state.mode==='grammar';const answered=Math.max(0,(isGrammar?after.grammarAnswered:after.answered)-(isGrammar?progressBeforeRun.grammarAnswered:progressBeforeRun.answered));const correct=Math.max(0,(isGrammar?after.grammarCorrect:after.correct)-(isGrammar?progressBeforeRun.grammarCorrect:progressBeforeRun.correct));let lessonPoints=0;if(!isGrammar){for(const key of Object.keys(after.lessons))lessonPoints+=Math.max(0,(Number(after.lessons[key])||0)-(Number(progressBeforeRun.lessons[key])||0))}if(answered||correct||lessonPoints)writeStore(pendingProgressKey,{kind:isGrammar?'grammar':'vocabulary',answered,correct,lessonPoints,createdAt:Date.now()});progressBeforeRun=null}
+
+function animateProgressNumber(el,from,to,suffix='',duration=700){
+  if(!el)return;const start=performance.now(),delta=to-from;
+  if(!delta){el.textContent=`${to}${suffix}`;return}
+  const tick=now=>{const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,3);el.textContent=`${Math.round(from+delta*ease)}${suffix}`;if(t<1)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+}
+function renderStats(){
+  // Keep the last dashboard-visible lesson values as the animation baseline.
+  // Stats can update while the quiz/results screen is open; do not consume the
+  // old values until the dashboard is shown, so each lesson ring animates old -> new.
+  const commitLessonProgressBaseline=$('home-screen')?.classList.contains('active')===true;
+  const n=vocabData.length; $('stat-words').textContent=n;
+  $('stat-accuracy').textContent=(stats.answered?Math.round(stats.correct/stats.answered*100):0)+'%';
+  $('stat-answered').textContent=stats.answered||0;$('stat-best').textContent=(stats.best||0)+'%';
+  let complete=0;
+  $('lesson-progress').innerHTML='';
+  for(let l=1;l<=25;l++){
+    const total=vocabData.filter(v=>v.l===l).length, mastered=(stats.lessons&&stats.lessons[l])||0;
+    const pct=total?Math.min(100,Math.round(mastered/total*100)):0;if(pct>=100&&total)complete++;
+    const row=document.createElement('div');row.className='lesson-progress-circle-card';row.dataset.lesson=String(l);
+    const priorPct=Number(progressAnimationState.lessons[l]||0),currentMastered=Math.min(mastered,total);
+    row.innerHTML=`<div class="lesson-progress-ring" style="--progress:${priorPct}%" role="img" aria-label="Lesson ${l}: ${pct}%"><span class="lesson-progress-ring-value">${priorPct}%</span></div><div class="lesson-progress-title">Lesson ${l}</div><div class="lesson-progress-count">${Math.min(Number(progressAnimationState['lessonCount'+l]||0),total)} / ${total}</div>`;
+    const ringEl=row.querySelector('.lesson-progress-ring'),valueEl=row.querySelector('.lesson-progress-ring-value'),countEl=row.querySelector('.lesson-progress-count');
+    requestAnimationFrame(()=>{ringEl.style.setProperty('--progress',`${pct}%`);ringEl.setAttribute('aria-label',`Lesson ${l}: ${pct}%`);animateProgressNumber(valueEl,priorPct,pct,'%');animateProgressNumber(countEl,Number(progressAnimationState['lessonCount'+l]||0),currentMastered?currentMastered:0,' / '+total)});
+    if(pct>priorPct||currentMastered>Number(progressAnimationState['lessonCount'+l]||0)){row.classList.add('progress-updated');setTimeout(()=>row.classList.remove('progress-updated'),700)}
+    if(commitLessonProgressBaseline){progressAnimationState.lessons[l]=pct;progressAnimationState['lessonCount'+l]=currentMastered}
+    $('lesson-progress').appendChild(row);
+  }
+  $('lesson-completion').textContent=`${complete} / 25`;
+  const grammarTotal=Math.max(1,generateGrammarQuestions('all').filter(q=>q.type!=='kana').length),grammarAnswered=Number(stats.grammarAnswered)||0;
+  const grammarPct=Math.min(100,Math.round(grammarAnswered/grammarTotal*100));
+  const ring=$('grammar-progress-ring');if(ring){const oldPct=Number(ring.dataset.previousPct||0);ring.style.setProperty('--progress',`${grammarPct}%`);ring.setAttribute('aria-label',`Grammar progress ${grammarPct} percent`);if(grammarPct>oldPct){ring.classList.add('progress-updated');setTimeout(()=>ring.classList.remove('progress-updated'),650)}ring.dataset.previousPct=String(grammarPct)}
+  if($('grammar-progress-percent'))animateProgressNumber($('grammar-progress-percent'),progressAnimationState.grammarPct,grammarPct,'%');
+  if($('grammar-progress-meta')){const correctNow=Number(stats.grammarCorrect||0);$('grammar-progress-meta').innerHTML=`<span id="grammar-answered-count">${progressAnimationState.grammarAnswered} questions answered</span> · <span id="grammar-correct-count">${progressAnimationState.grammarCorrect} correct</span> · target ${grammarTotal}`;animateProgressNumber($('grammar-answered-count'),progressAnimationState.grammarAnswered,grammarAnswered,' questions answered');animateProgressNumber($('grammar-correct-count'),progressAnimationState.grammarCorrect,correctNow,' correct');if(grammarAnswered>progressAnimationState.grammarAnswered||correctNow>progressAnimationState.grammarCorrect){$('grammar-progress-meta').classList.remove('score-pop');void $('grammar-progress-meta').offsetWidth;$('grammar-progress-meta').classList.add('score-pop')}}
+  progressAnimationState.grammarPct=grammarPct;progressAnimationState.grammarAnswered=grammarAnswered;progressAnimationState.grammarCorrect=Number(stats.grammarCorrect||0);
+}
+function saveStats(){stats.learned=[...learned];writeStore(storageKeys.stats,stats);writeStore(storageKeys.learned,[...learned]);renderStats()}
+function activePool(){
+  const selected=selectedLessonNumbers(state.selectedLesson);
+  let pool=selected.length===25?[...vocabData]:vocabData.filter(v=>selected.includes(v.l));
+  if(state.mode==='kana')return pool;
+  return pool;
+}
+function saveSession(){
+  if(!state.list.length||state.index>=state.list.length){try{localStorage.removeItem(storageKeys.session)}catch(_){}return}
+  writeStore(storageKeys.session,{mode:state.mode,grammarDirection:state.grammarDirection,selectedLesson:state.selectedLesson,list:state.list,index:state.index,score:state.score,wrong:state.wrong,answeredThisRun:state.answeredThisRun,runCorrect:state.runCorrect,isRetest:state.isRetest})
+}
+function startQuiz({retest=false,restore=null,kana=false}={}){
+  clearInterval(state.timer);if('speechSynthesis'in window)speechSynthesis.cancel();
+  state.mode=kana?'kana':state.mode;state.selectedLesson=[...$('lesson-select').selectedOptions].map(o=>o.value);if(!state.selectedLesson.length)state.selectedLesson=['all'];state.isRetest=retest;state.kanaRun=kana;
+  if(restore){Object.assign(state,restore);state.isRetest=!!restore.isRetest}
+  else{
+    let pool=state.mode==='grammar'?prepareGrammarQuestions(state.selectedLesson,state.grammarDirection):activePool();
+    if(retest)pool=[...state.wrong];
+    else if(kana)pool=[];
+    const limit=$('question-limit').value;
+    if(!retest&&!kana&&limit!=='all')pool=shuffle(pool).slice(0,Math.min(Number(limit),pool.length));
+    else pool=shuffle(pool);
+    if(kana)pool=shuffle(kanaData[state.kanaType]).map(k=>({l:0,j:k.char,b:k.romaji,u:k.romaji,k:''}));
+    state.list=pool;state.index=0;state.score=0;state.wrong=[];state.answeredThisRun=0;state.runCorrect=0;
+  }
+  if(!state.list.length){showToast('এই lesson-এ কোনো প্রশ্ন নেই।');return}
+  if(!state.isRetest&&!state.kanaRun)progressBeforeRun=progressSnapshot();
+  state.startedAt=Date.now();showScreen('quiz-screen');loadQuestion();vibrate('navigate');saveSession();
+}
+function currentItem(){return state.list[state.index]}
+function loadQuestion(){
+  clearInterval(state.timer);if('speechSynthesis'in window){try{speechSynthesis.cancel()}catch(_){}}clearTtsWordHighlight(true);state.grammarAnswerRevealed=false;state.isAnswered=false;state.advanceTriggered=false;state.timeLeft=state.mode==='grammar'?40:(Number(prefs.timer)||0);
+  const item=currentItem();if(!item){showResults();return}
+  const isKana=state.mode==='kana'||state.kanaRun,isGrammar=state.mode==='grammar';
+  state.questionDirection=state.mode==='hardest'?(Math.random()<.5?'jp-bn':'bn-jp'):state.mode;const direction=state.questionDirection;
+  $('lesson-badge').textContent=isKana?'Kana practice':isGrammar?`Grammar · Lesson ${item.l}`:`Lesson ${item.l}`;
+  $('question-count').textContent=`${state.index+1} / ${state.list.length}`;$('score-live').textContent=`Score ${state.score}`;const quizPct=Math.round(state.index/state.list.length*100),quizRing=$('quiz-progress-ring');quizRing.style.setProperty('--progress',`${quizPct}%`);quizRing.setAttribute('aria-label',`Quiz progress ${quizPct} percent`);$('quiz-progress-label').textContent=`${quizPct}%`;quizRing.classList.remove('progress-updated');void quizRing.offsetWidth;quizRing.classList.add('progress-updated');setTimeout(()=>quizRing.classList.remove('progress-updated'),450);
+  $('question-kicker').textContent=isKana?'CHOOSE THE CORRECT ROMAJI':isGrammar?(item.examLabel||'JLPT N5 · GRAMMAR'):direction==='jp-bn'?'CHOOSE THE CORRECT MEANING':state.mode==='hardest'?'HARD MODE · CHOOSE THE JAPANESE WORD':'CHOOSE THE JAPANESE WORD';
+  $('options-container').style.display='grid';$('question-text').closest('.question-card').classList.remove('answer-revealed','wrong-answer-revealed');
+  $('question-text').textContent=isGrammar?(item.question||item.j):direction==='bn-jp'?item.b:item.j;
+  $('question-text').classList.toggle('long-question',isGrammar&&(item.type==='passage'||item.type==='composition'));
+  $('sub-text').textContent=isKana?'Kana character recognition':isGrammar?(item.type==='composition'?`চারটি অংশ সঠিক ক্রমে সাজাও। অংশগুলো: ${item.partsText}`:item.type==='passage'?'অনুচ্ছেদটি পড়ে ফাঁকা জায়গার জন্য সঠিক Grammar বেছে নাও。':''):(state.mode==='jp-bn'?(item.k?`Kanji: ${item.k} · ${item.u}`:item.u):'সঠিক Japanese শব্দটি বেছে নাও');
+  $('speech-btn').classList.toggle('hidden',false);$('speech-btn').textContent=isGrammar?'▶ 文を聞く · প্রশ্ন শুনুন':isKana?'▶ Hear sound':'▶ Listen';$('feedback').textContent='';$('feedback').className='feedback';
+  const key=direction==='bn-jp'?'j':'b',correct=isKana?item.b:isGrammar?(item.correctAnswer||item.b):item[key];let distractors;
+  if(isKana)distractors=shuffle(kanaData[state.kanaType].map(k=>k.romaji).filter(x=>x!==correct)).slice(0,3);
+  else if(isGrammar)distractors=shuffle((item.displayOptions||item.options||[]).filter(x=>x!==correct)).slice(0,3);
+  else{const pool=state.mode==='hardest'?vocabData.filter(v=>v.l===item.l&&v.j!==item.j):vocabData.filter(v=>v.j!==item.j);distractors=shuffle([...new Set(pool.map(v=>v[key]).filter(x=>x!==correct))]).slice(0,3)}
+  const optionPool=isGrammar?(item.displayOptions||item.options||[]):distractors;
+  let opts=[...new Set([String(correct??''),...optionPool.map(x=>String(x??'')).filter(x=>x.trim())])].filter(x=>x.trim());
+  if(opts.length<4){const fallback=isGrammar?generateGrammarQuestions(String(item.l)).flatMap(q=>q.options||[]):vocabData.filter(v=>v.l===item.l).flatMap(v=>[v.j,v.b]);for(const candidate of shuffle([...new Set(fallback.map(x=>String(x??'')).filter(Boolean))])){if(!opts.includes(candidate))opts.push(candidate);if(opts.length>=4)break}}
+  opts=shuffle(opts).slice(0,4);if(!opts.includes(String(correct)))opts[0]=String(correct);$('options-container').innerHTML='';
+  opts.forEach((opt,i)=>{const b=document.createElement('button');b.className='option';b.type='button';b.innerHTML=`<span class="option-letter">${String.fromCharCode(65+i)}</span><span></span>`;b.lastElementChild.textContent=opt;let holdTimer=null,holdStart=0,holdFrame=0,finishedHold=false;const HOLD_MS=190;const clearHold=()=>{if(holdTimer)clearTimeout(holdTimer);if(holdFrame)cancelAnimationFrame(holdFrame);holdTimer=null;holdFrame=0;b.classList.remove('hold-arming');b.style.setProperty('--hold-progress','0');};const animateHold=()=>{if(!holdStart||state.isAnswered)return;const elapsed=Date.now()-holdStart;b.style.setProperty('--hold-progress',String(Math.min(1,elapsed/HOLD_MS)));if(elapsed<HOLD_MS)holdFrame=requestAnimationFrame(animateHold)};const beginHold=e=>{if(state.isAnswered||b.disabled||e.button!==undefined&&e.button!==0)return;finishedHold=false;holdStart=Date.now();b.classList.add('hold-arming');b.style.setProperty('--hold-progress','0');holdTimer=setTimeout(()=>{finishedHold=true;clearHold();b.style.setProperty('--hold-progress','1');b.classList.add('hold-confirmed');checkAnswer(b,opt,correct);setTimeout(()=>b.classList.remove('hold-confirmed'),500)},HOLD_MS);holdFrame=requestAnimationFrame(animateHold)};const endHold=()=>{if(holdTimer&&!finishedHold)clearHold();holdStart=0;};b.addEventListener('pointerdown',beginHold);b.addEventListener('pointerup',endHold);b.addEventListener('pointerleave',endHold);b.addEventListener('pointercancel',endHold);b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();beginHold({button:0})}});b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')endHold()});$('options-container').appendChild(b)});
+  $('answered-live').textContent=`${state.answeredThisRun} answered`;$('timer-badge').classList.toggle('hidden',!(isGrammar||prefs.timer));$('timer-badge').classList.remove('danger');$('timer-text').textContent=(isGrammar||prefs.timer)?`${state.timeLeft}s`:'Off';
+  if(isGrammar||prefs.timer)state.timer=setInterval(()=>{state.timeLeft--;$('timer-text').textContent=`${state.timeLeft}s`;if(state.timeLeft<=3&&state.timeLeft>0){$('timer-badge').classList.add('danger');playSound('tick')}if(state.timeLeft<=0){clearInterval(state.timer);handleTimeout()}},1000);
+  if(prefs.autoSpeech&&!isKana&&!isGrammar&&direction!=='bn-jp')setTimeout(()=>{if(!state.isAnswered&&document.getElementById('quiz-screen').classList.contains('active'))speakJapaneseWord(item.j)},350);
+}
+function markAnswered(correct,timeout=false){
+  const item=currentItem();state.isAnswered=true;clearInterval(state.timer);state.answeredThisRun++;
+  if(!state.isRetest&&!state.kanaRun&&state.mode!=='grammar'){
+    stats.answered=(stats.answered||0)+1;
+    if(correct){
+      stats.correct=(stats.correct||0)+1;learned.add(item.j);
+      const lesson=String(item.l),known=stats.lessonLearned[lesson]||(stats.lessonLearned[lesson]=[]);
+      if(!known.includes(item.j)){
+        known.push(item.j);
+        let baseline=stats.lessonBaseline[lesson];
+        if(!Number.isFinite(Number(baseline))){baseline=toCount(stats.lessons[lesson]??0);stats.lessonBaseline[lesson]=baseline;}
+        baseline=toCount(baseline);
+        const lessonTotal=vocabData.filter(v=>String(v.l)===lesson).length;
+        stats.lessons[lesson]=Math.min(lessonTotal,baseline+known.length);
+      }
+    }
+  }
+  if(state.mode==='grammar'){stats.grammarAnswered=(Number(stats.grammarAnswered)||0)+1;if(correct)stats.grammarCorrect=(Number(stats.grammarCorrect)||0)+1}
+  let grammarTtsAdvance=false;
+  if(correct){state.score++;state.runCorrect++;playSound('correct');vibrate('correct');$('feedback').textContent=state.mode==='grammar'?'সঠিক উত্তর! よくできました':'ঠিক হয়েছে! よくできました';$('feedback').className='feedback good';
+    if(state.mode==='grammar'){
+      const fullAnswer=grammarFullAnswer(item),particle=grammarParticleInfo(item),explanation=String(item.explanation||item.u||'');
+      state.grammarAnswerRevealed=true;
+      $('question-kicker').textContent='সঠিক উত্তর · সম্পূর্ণ বাক্য';
+      $('question-text').textContent=fullAnswer||String(item.correctAnswer||item.b||'');
+      $('question-text').classList.toggle('long-question',String(fullAnswer).length>32||item.type==='passage'||item.type==='composition');
+      $('question-text').closest('.question-card').classList.add('answer-revealed');
+      $('sub-text').innerHTML='';
+      const meta=document.createElement('div');meta.className='grammar-correction-meta';
+      const chip=document.createElement('span');chip.className='grammar-particle-chip';chip.append(document.createTextNode(particle?'সঠিক Particle: ':'সঠিক Grammar / শব্দাংশ: '));
+      const strong=document.createElement('strong');strong.textContent=particle||String(item.correctAnswer||item.b||'');chip.appendChild(strong);meta.appendChild(chip);$('sub-text').appendChild(meta);
+      if(explanation){const exp=document.createElement('div');exp.className='grammar-answer-translation';exp.textContent=explanation;$('sub-text').appendChild(exp)}
+      $('speech-btn').textContent='▶ সম্পূর্ণ উত্তর শুনুন';$('options-container').style.display='none';
+      grammarTtsAdvance=true;
+    }
+  }
+  else{
+    if(!state.wrong.some(w=>w.j===item.j&&w.testKind===item.testKind))state.wrong.push(item);
+    playSound(timeout?'timeout':'wrong');signalMistake();if(timeout)vibrate('timeout');
+    const right=state.mode==='grammar'?(item.answerDisplay||item.correctAnswer||item.b):(state.questionDirection==='bn-jp'?item.j:item.b);
+    if(state.mode==='grammar'){
+      // Reveal the completed Japanese sentence, never just the missing fragment.
+      const fullAnswer=grammarFullAnswer(item);
+      const particle=grammarParticleInfo(item);
+      state.grammarAnswerRevealed=true;
+      $('question-kicker').textContent=timeout?'সময় শেষ · সম্পূর্ণ সঠিক উত্তর':'ভুল হয়েছে · সম্পূর্ণ সঠিক উত্তর';
+      $('question-text').textContent=fullAnswer||String(right);
+      $('question-text').classList.toggle('long-question',String(fullAnswer||right).length>32||item.type==='passage'||item.type==='composition');
+      const explanation=String(item.explanation||item.u||'');
+      $('sub-text').innerHTML='';
+      if(particle){
+        const meta=document.createElement('div');meta.className='grammar-correction-meta';
+        const chip=document.createElement('span');chip.className='grammar-particle-chip';chip.append(document.createTextNode('সঠিক Particle: '));
+        const strong=document.createElement('strong');strong.textContent=particle;chip.appendChild(strong);meta.appendChild(chip);$('sub-text').appendChild(meta);
+      }else{
+        const meta=document.createElement('div');meta.className='grammar-correction-meta';
+        const chip=document.createElement('span');chip.className='grammar-particle-chip';chip.textContent='সঠিক Grammar / শব্দাংশ';meta.appendChild(chip);$('sub-text').appendChild(meta);
+      }
+      if(explanation){const exp=document.createElement('div');exp.className='grammar-answer-translation';exp.textContent=explanation;$('sub-text').appendChild(exp)}
+      $('question-text').closest('.question-card').classList.add('answer-revealed','wrong-answer-revealed');
+      $('speech-btn').textContent='▶ সম্পূর্ণ উত্তর শুনুন';
+      // The shared answer-TTS handler below reads the corrected sentence once.
+      $('options-container').style.display='none';
+      $('feedback').textContent=timeout?'সময় শেষ! সম্পূর্ণ উত্তর ও particle দেখো।':'ভুল হয়েছে—সম্পূর্ণ উত্তর ও particle দেখো।';
+    }else $('feedback').textContent=timeout?'সময় শেষ! সঠিক উত্তরটি দেখো।':'ভুল হয়েছে—সঠিক উত্তরটি দেখো।';
+    $('feedback').className='feedback bad'
+  }
+  [...$('options-container').querySelectorAll('button')].forEach(btn=>{btn.disabled=true;const label=btn.lastElementChild.textContent;if(label=== (state.mode==='grammar'?(item.correctAnswer||item.b):(state.questionDirection==='bn-jp'?item.j:item.b)))btn.classList.add('correct')});
+  $('score-live').textContent=`Score ${state.score}`;$('answered-live').textContent=`${state.answeredThisRun} answered`;
+  if(!state.isRetest&&!state.kanaRun&&state.mode!=='grammar')saveStats();else if(state.mode==='grammar')saveStats();
+  saveSession();
+  // Advance exactly once, after answer TTS ends. A bounded fallback handles unavailable/stuck TTS.
+  const answeredIndex=state.index;
+  let advanced=false;
+  const advance=()=>{
+    if(advanced||!state.isAnswered||state.index!==answeredIndex)return;
+    advanced=true;clearTimeout(advanceFallback);state.advanceTriggered=true;nextQuestion();
+  };
+  const advanceFallback=setTimeout(advance, 30000);
+  const answerSpeech=state.mode==='grammar'
+    ? (grammarFullAnswer(item)||String(item.correctAnswer||item.b||''))
+    : (state.questionDirection==='bn-jp'?String(item.j||''):String(item.j||''));
+  if(answerSpeech.trim())speakJapaneseWord(answerSpeech,advance);
+  else setTimeout(advance,500);
+}
+function checkAnswer(btn,selected,correct){if(state.isAnswered)return;const ok=selected===correct;btn.classList.add(ok?'correct':'wrong');markAnswered(ok,false)}
+function handleTimeout(){if(state.isAnswered)return;const item=currentItem();const correct=state.mode==='grammar'?(item.correctAnswer||item.b):(state.questionDirection==='bn-jp'?item.j:item.b);[...$('options-container').querySelectorAll('button')].forEach(btn=>{btn.disabled=true;if(btn.lastElementChild.textContent===correct)btn.classList.add('correct')});markAnswered(false,true)}
+function nextQuestion(){if(state.index+1<state.list.length){state.index++;loadQuestion();saveSession()}else showResults()}
+function animateFinalScore(score,total){
+  const el=$('final-score');el.classList.remove('score-running');
+  if(prefs.reducedMotion||window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=`${score}/${total}`;return}
+  const start=performance.now(),duration=850;el.textContent=`0/${total}`;el.classList.add('score-running');
+  const frame=now=>{const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,3);el.textContent=`${Math.round(score*ease)}/${total}`;if(t<1)requestAnimationFrame(frame);else el.classList.remove('score-running')};requestAnimationFrame(frame);
+}
+function animateResultConfetti(acc){
+  const panel=$('result-screen').querySelector('.result');if(!panel)return;
+  panel.querySelector('.result-confetti')?.remove();$('result-screen').classList.remove('result-celebrate');
+  if(prefs.reducedMotion||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const layer=document.createElement('div');layer.className='result-confetti';layer.setAttribute('aria-hidden','true');
+  const palette=acc>=70?['#55e0c0','#75caff','#a6a0ff','#ffd166','#ff8fab']:['#75caff','#8d83ff','#55e0c0'];
+  const count=acc>=70?54:24;
+  for(let i=0;i<count;i++){const bit=document.createElement('i');bit.style.left=(Math.random()*100)+'%';bit.style.setProperty('--confetti',palette[i%palette.length]);bit.style.setProperty('--delay',(Math.random()*.6)+'s');bit.style.setProperty('--fall',(2.0+Math.random()*1.8)+'s');bit.style.setProperty('--drift',((Math.random()-.5)*190)+'px');bit.style.setProperty('--spin',((Math.random()>.5?1:-1)*(240+Math.random()*720))+'deg');layer.appendChild(bit)}
+  panel.prepend(layer);if(acc>=70)$('result-screen').classList.add('result-celebrate');setTimeout(()=>{layer.remove();$('result-screen').classList.remove('result-celebrate')},4600);
+}
+function showResults(){
+  clearInterval(state.timer);try{localStorage.removeItem(storageKeys.session)}catch(_){}
+  if('speechSynthesis'in window)speechSynthesis.cancel();
+  // Kana mode: repeat only missed characters automatically until every kana is correct.
+  if(state.kanaRun && state.wrong.length){
+    const missed=shuffle([...state.wrong]);
+    state.list=missed;state.index=0;state.score=0;state.wrong=[];
+    state.answeredThisRun=0;state.runCorrect=0;state.isRetest=true;
+    showToast(`ভুল হওয়া ${missed.length}টি kana আবার পরীক্ষা হবে।`);
+    showScreen('quiz-screen');loadQuestion();saveSession();return;
+  }
+  const total=state.list.length,wrongCount=state.wrong.length,acc=total?Math.round(state.score/total*100):0;
+  const elapsedSeconds=Math.max(0,Math.round((Date.now()-(state.startedAt||Date.now()))/1000));
+  const elapsedLabel=elapsedSeconds>=3600?`${Math.floor(elapsedSeconds/3600)}ঘ ${Math.floor((elapsedSeconds%3600)/60)}মি ${elapsedSeconds%60}সে`:elapsedSeconds>=60?`${Math.floor(elapsedSeconds/60)}মি ${elapsedSeconds%60}সে`:`${elapsedSeconds} সেকেন্ড`;
+  const avgSeconds=total?elapsedSeconds/total:elapsedSeconds;
+  const speedLabel=avgSeconds<=4?'Very fast ⚡':avgSeconds<=7?'Fast 🚀':avgSeconds<=13?'Good pace 👍':avgSeconds<=22?'Slow pace 🐢':'Very slow 🌱';
+  animateFinalScore(state.score,total);$('correct-count').textContent=state.score;$('wrong-count').textContent=wrongCount;$('result-accuracy').textContent=acc+'%';
+  $('result-title').textContent=acc>=90?'Excellent work!':acc>=70?'Nice progress!':acc>=40?'Keep going!':'Every try counts.';
+  $('result-description').textContent=`${total}টি প্রশ্ন সম্পন্ন · সময়: ${elapsedLabel} · গতি: ${speedLabel} (গড়ে ${avgSeconds.toFixed(1)} সেকেন্ড/প্রশ্ন)। নিয়মিত practice করলে আরও উন্নতি হবে।`;
+  $('result-mark').textContent=acc>=80?'✦':'✓';
+  if(!state.isRetest&&!state.kanaRun){stats.completed=(stats.completed||0)+1;stats.best=Math.max(stats.best||0,acc);saveStats()}
+  if(!state.isRetest&&!state.kanaRun)captureProgressGain();
+  $('retest-btn').hidden=wrongCount===0;$('wrong-retest-num').textContent=wrongCount?`(${wrongCount})`:'';
+  $('review-section').hidden=wrongCount===0;$('review-list').innerHTML='';
+  state.wrong.forEach(w=>{const row=document.createElement('div');row.className='review-item';const jp=document.createElement('span');jp.className='jp';jp.textContent=state.mode==='grammar'?(w.question||w.j):w.j;const bn=document.createElement('span');bn.className='meaning';bn.textContent=state.mode==='grammar'?(w.correctAnswer||w.b):w.b;row.append(jp,bn);if(state.mode==='grammar'){const exp=document.createElement('span');exp.className='explanation';exp.textContent=w.explanation||w.u||'';row.appendChild(exp)}$('review-list').appendChild(row)});
+  showScreen('result-screen');animateResultConfetti(acc);playSound(acc>=70?'result-win':'result-try');vibrate(acc>=70?'correct':'navigate');renderStats();
+}
+function goHome(){clearInterval(state.timer);if('speechSynthesis'in window)speechSynthesis.cancel();showScreen('home-screen');renderStats();renderProgressGain();vibrate('navigate')}
+function startRetest(){if(!state.wrong.length)return;const missed=[...state.wrong];state.mode=state.mode==='kana'?'kana':state.mode;state.list=missed;state.index=0;state.score=0;state.wrong=[];state.answeredThisRun=0;state.runCorrect=0;state.isRetest=true;state.kanaRun=false;showScreen('quiz-screen');loadQuestion();saveSession()}
+
+// Handwriting practice: pointer events support mouse, touch, and stylus.
+let writeIndex=0,writeDrawing=false,writeLast=null,writeInk=false,writeResizeObserver=null,kanaTutorialTimer=null,kanaTutorialDone=false,kanaStrokeTimers=[],currentKanaStrokeData=null,checkingKana=false,kanaStrokeMask=null,kanaStrokeMaskKey='';
+let activeUserStroke=[],userStrokeHistory=[],snappedKanaStrokeIds=new Set();
+let queuedPointerPoints=[],drawFrame=0,lastDrawnPoint=null;
+function writeList(){return kanaData[state.kanaType]||kanaData.hiragana}
+function resizeWriteCanvas(){const canvas=$('write-canvas'),stage=$('write-stage');if(!canvas||!stage)return;kanaStrokeMask=null;kanaStrokeMaskKey='';const rect=stage.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);let saved=null;if(canvas.width&&canvas.height&&writeInk){try{saved=document.createElement('canvas');saved.width=canvas.width;saved.height=canvas.height;saved.getContext('2d').drawImage(canvas,0,0);}catch(_){saved=null;}}canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Math.max(4,rect.width*.015);ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#55e0c0';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=2;if(saved&&writeInk){ctx.drawImage(saved,0,0,saved.width,saved.height,0,0,rect.width,rect.height);}}
+function clearStrokeTutorial(){kanaStrokeTimers.forEach(clearTimeout);kanaStrokeTimers=[];$('write-stage').querySelector('.stroke-tutorial-svg')?.remove();$('write-stage').querySelector('.stroke-step-label')?.remove();}
+function clearWrite(quiet=false){if(drawFrame){cancelAnimationFrame(drawFrame);drawFrame=0;}queuedPointerPoints=[];lastDrawnPoint=null;const c=$('write-canvas');if(!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);writeInk=false;activeUserStroke=[];userStrokeHistory=[];snappedKanaStrokeIds=new Set();$('write-stage').classList.remove('has-ink','drawing','reveal-answer');$('write-stage').removeAttribute('data-answer');$('write-feedback').textContent=quiet?'':'Start with the first stroke.';}
+// Kana stroke-order data: load the original SVG path/median data for the selected kana.
+// Source data is the open-source kana-svg-data package (AnimCJK kana data, LGPL).
+const kanaStrokeCache=new Map();
+async function loadKanaStrokeData(char){
+ if(kanaStrokeCache.has(char))return kanaStrokeCache.get(char);
+ const script=state.kanaType==='katakana'?'katakana':'hiragana';
+ const url='https://cdn.jsdelivr.net/npm/kana-svg-data/dist/'+script+'/'+encodeURIComponent(char)+'.json';
+ const promise=fetch(url).then(r=>{if(!r.ok)throw new Error('Kana data unavailable');return r.json();});
+ kanaStrokeCache.set(char,promise);
+ try{return await promise;}catch(err){kanaStrokeCache.delete(char);throw err;}
+}
+// Smooth the source median into rounded quadratic curves so stroke playback does not look jagged.
+function smoothKanaPathData(d){
+ try{
+  const ns='http://www.w3.org/2000/svg',tmp=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
+  tmp.setAttribute('viewBox','0 0 1024 1024');tmp.style.cssText='position:absolute;width:1px;height:1px;visibility:hidden;overflow:hidden';p.setAttribute('d',d);tmp.appendChild(p);document.body.appendChild(tmp);
+  const len=p.getTotalLength();if(!Number.isFinite(len)||len<2){tmp.remove();return d;}
+  const count=Math.max(8,Math.min(90,Math.ceil(len/9))),pts=[];for(let i=0;i<=count;i++){const q=p.getPointAtLength(len*i/count);pts.push([q.x,q.y]);}tmp.remove();
+  let out=`M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+  for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;out+=` Q ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)} ${mx.toFixed(2)} ${my.toFixed(2)}`;}
+  const last=pts[pts.length-1];out+=` L ${last[0].toFixed(2)} ${last[1].toFixed(2)}`;return out;
+ }catch(_){return d;}
+}
+function replayKanaTutorial(showFilledResult=false){
+ clearTimeout(kanaTutorialTimer);clearStrokeTutorial();kanaTutorialDone=false;
+ const stage=$('write-stage'),guide=$('write-guide'),item=writeList()[writeIndex];
+ stage.classList.remove('tutorial-ready');stage.classList.add('tutorial-running');guide.classList.remove('guide-trace');guide.style.opacity=stage.classList.contains('guide-hidden')?'0':'0.18';void guide.offsetWidth;
+ $('write-feedback').textContent='Loading original kana stroke order…';$('write-clear').disabled=true;$('write-replay').disabled=true;
+ loadKanaStrokeData(item.char).then(data=>{
+  if(writeList()[writeIndex]?.char!==item.char)return;
+  clearStrokeTutorial();currentKanaStrokeData=data;snappedKanaStrokeIds=new Set();kanaStrokeMask=null;kanaStrokeMaskKey='';guide.style.opacity='0';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1024 1024');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.classList.add('stroke-tutorial-svg');stage.appendChild(svg);
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');svg.appendChild(defs);
+  const strokeById=new Map((data.strokes||[]).map(st=>[String(st.id),st]));
+  // Draw the character's stroke silhouettes as a soft guide underneath.
+  const silhouettes=[];
+  (data.strokes||[]).forEach((st,i)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',st.value||'');p.setAttribute('fill',showFilledResult?'#55e0c0':'#ffffff');p.setAttribute('opacity',showFilledResult?'0':'.075');p.classList.add('kana-silhouette');p.setAttribute('data-stroke-id',String(st.id));p.__kanaStrokeId=String(st.id);svg.appendChild(p);silhouettes.push({id:String(st.id),path:p});});
+  const animated=[];
+  (data.clipPaths||[]).forEach((med,i)=>{
+    const sid=String(med.id),stroke=strokeById.get(sid);
+    if(!stroke||!stroke.value||!med.value)return;
+    const clip=document.createElementNS('http://www.w3.org/2000/svg','clipPath');clip.setAttribute('id','kanaClip'+i);
+    const outline=document.createElementNS('http://www.w3.org/2000/svg','path');outline.setAttribute('d',stroke.value);clip.appendChild(outline);defs.appendChild(clip);
+    const line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('d',med.value);line.setAttribute('clip-path','url(#kanaClip'+i+')');line.setAttribute('pathLength','1000');line.setAttribute('fill','none');line.setAttribute('stroke','#55e0c0');line.setAttribute('stroke-width','68');line.setAttribute('stroke-linecap','round');line.setAttribute('stroke-linejoin','round');line.setAttribute('stroke-dasharray','1000');line.setAttribute('stroke-dashoffset','1000');line.style.filter='drop-shadow(0 0 3px #55e0c044)';svg.appendChild(line);
+    // Split labels like 3a/3b are pieces of the same numbered stroke.
+    const order=(sid.match(/^\d+/)||['0'])[0];animated.push({order:Number(order),line});
+  });
+  animated.sort((a,b)=>a.order-b.order);
+  const groups=[];animated.forEach(x=>{let g=groups.find(y=>y.order===x.order);if(!g){g={order:x.order,lines:[]};groups.push(g);}g.lines.push(x.line);});
+  groups.sort((a,b)=>a.order-b.order);
+  if(!groups.length)throw new Error('No stroke paths in kana data');
+  const label=document.createElement('div');label.className='stroke-step-label';label.textContent=`Stroke 1 / ${groups.length}`;stage.appendChild(label);
+  const oneStrokeMs=950,gapMs=300;
+  groups.forEach((group,i)=>{kanaStrokeTimers.push(setTimeout(()=>{
+    label.textContent=`Stroke ${i+1} / ${groups.length}`;
+    group.lines.forEach(line=>{line.style.transition=`stroke-dashoffset ${oneStrokeMs}ms linear`;line.style.strokeDashoffset='0';});
+  },i*(oneStrokeMs+gapMs)));});
+  const duration=groups.length*(oneStrokeMs+gapMs)+350;
+  kanaTutorialTimer=setTimeout(()=>{
+    stage.classList.remove('tutorial-running');stage.classList.add('tutorial-ready');kanaTutorialDone=true;
+    // Tutorial strokes disappear when finished; only the original kana remains at 50% opacity.
+    kanaStrokeTimers.forEach(clearTimeout);kanaStrokeTimers=[];
+    stage.querySelector('.stroke-step-label')?.remove();
+    if(showFilledResult){
+      // The replay SVG is the single canonical Kana. Never overlay a second font glyph on it.
+      stage.querySelectorAll('.stroke-tutorial-svg > path:not(.kana-silhouette)').forEach(p=>p.remove());
+      guide.style.opacity='0';guide.style.visibility='hidden';guide.style.clipPath='inset(0 0 0 0)';
+      silhouettes.forEach((entry,i)=>{kanaStrokeTimers.push(setTimeout(()=>{entry.path.style.transition='opacity 220ms ease';entry.path.style.opacity='1';},i*190));});
+      $('write-feedback').textContent='Nice match! The same Kana from Replay is filling stroke by stroke.';
+      kanaStrokeTimers.push(setTimeout(()=>{silhouettes.forEach(entry=>{entry.path.style.transition='opacity 260ms ease';entry.path.style.opacity='.425';});guide.style.opacity='0';},silhouettes.length*190+300));
+    }else{
+      // Keep the exact same SVG stroke silhouettes used by Replay as the practice guide.
+      // Remove only the animated drawing lines, so the font glyph cannot mismatch the tutorial.
+      stage.querySelectorAll('.stroke-tutorial-svg > path:not(.kana-silhouette)').forEach(p=>p.remove());
+      silhouettes.forEach(entry=>{entry.path.style.transition='opacity 260ms ease';entry.path.style.opacity='.425';});
+      guide.style.opacity='0';guide.style.visibility='hidden';guide.style.clipPath='inset(0 0 0 0)';
+      $('write-feedback').textContent='Your turn! Trace the same Kana shape shown in Replay.';
+    }
+    $('write-clear').disabled=false;$('write-replay').disabled=false;
+  },duration);
+ }).catch(()=>{
+  if(writeList()[writeIndex]?.char!==item.char)return;
+  stage.classList.remove('tutorial-running');stage.classList.add('tutorial-ready');kanaTutorialDone=true;guide.style.clipPath='inset(0 0 0 0)';guide.style.visibility='visible';guide.style.opacity='0.425';
+  $('write-feedback').textContent='Could not load stroke guide. Connect to the internet and press Replay Guide.';
+  $('write-clear').disabled=false;$('write-replay').disabled=false;
+ });
+}
+function renderWriteTarget(){const list=writeList();writeIndex=((writeIndex%list.length)+list.length)%list.length;const item=list[writeIndex];clearStrokeTutorial();$('write-guide').textContent=item.char;$('write-romaji').textContent=item.romaji;$('write-counter').textContent=`${writeIndex+1} / ${list.length}`;$('write-progress-label').textContent='Ready when you are';$('write-ink-status').textContent='0 strokes';$('write-guide-toggle').textContent='Hide guide';$('write-guide-toggle').setAttribute('aria-pressed','true');$('write-stage').classList.remove('guide-hidden');clearWrite(true);resizeWriteCanvas();kanaTutorialDone=true;$('write-clear').disabled=false;$('write-replay').disabled=false;replayKanaTutorial();}
+function writePoint(e){const r=$('write-canvas').getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function getKanaStrokeMask(){
+ const canvas=$('write-canvas'),stage=$('write-stage'),data=currentKanaStrokeData;if(!canvas||!stage||!data||!Array.isArray(data.clipPaths)||!data.clipPaths.length)return null;
+ const key=[canvas.width,canvas.height,writeIndex,data.char||''].join(':');if(kanaStrokeMask&&kanaStrokeMaskKey===key)return kanaStrokeMask;
+ const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;const m=mask.getContext('2d'),rect=stage.getBoundingClientRect(),dpr=canvas.width/Math.max(1,rect.width),scale=Math.min(rect.width/1024,rect.height/1024),ox=(rect.width-1024*scale)/2,oy=(rect.height-1024*scale)/2;
+ m.setTransform(dpr,0,0,dpr,0,0);m.translate(ox,oy);m.scale(scale,scale);m.lineCap='round';m.lineJoin='round';m.strokeStyle='#fff';m.lineWidth=64;
+ (data.clipPaths||[]).forEach(st=>{if(st.value){try{m.stroke(new Path2D(st.value));}catch(_){}}});kanaStrokeMask=mask;kanaStrokeMaskKey=key;return mask;
+}
+function constrainCanvasInk(bounds){const mask=getKanaStrokeMask();if(!mask)return;const ctx=writeCanvas.getContext('2d'),dpr=writeCanvas.width/Math.max(1,writeCanvas.getBoundingClientRect().width);ctx.save();ctx.setTransform(1,0,0,1,0,0);if(bounds){ctx.beginPath();ctx.rect(Math.max(0,bounds.x*dpr),Math.max(0,bounds.y*dpr),Math.max(1,bounds.w*dpr),Math.max(1,bounds.h*dpr));ctx.clip();}ctx.globalCompositeOperation='destination-in';ctx.drawImage(mask,0,0);ctx.restore();}
+const writeCanvas=$('write-canvas');
+function drawQueuedPointerPoints(){if(drawFrame){cancelAnimationFrame(drawFrame);drawFrame=0;}if(!queuedPointerPoints.length||!writeDrawing)return;const pts=queuedPointerPoints.splice(0),ctx=writeCanvas.getContext('2d'),r=$('write-stage').getBoundingClientRect();let prev=lastDrawnPoint||writeLast||pts[0],minX=prev.x,maxX=prev.x,minY=prev.y,maxY=prev.y;ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#55e0c0';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=2;for(const p of pts){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);if(Math.hypot(p.x-prev.x,p.y-prev.y)>.25){ctx.lineWidth=Math.max(3,r.width*.015*Math.max(.7,Math.min(1.35,(p.pressure||.5)*1.25)));ctx.beginPath();ctx.moveTo(prev.x,prev.y);ctx.quadraticCurveTo((prev.x+p.x)/2,(prev.y+p.y)/2,p.x,p.y);ctx.stroke();}prev=p;activeUserStroke.push({x:p.x,y:p.y,pressure:p.pressure||.5});}lastDrawnPoint=prev;ctx.restore();const pad=Math.max(12,r.width*.025);constrainCanvasInk({x:minX-pad,y:minY-pad,w:maxX-minX+2*pad,h:maxY-minY+2*pad});writeLast=prev;writeInk=true;$('write-stage').classList.add('has-ink');$('write-feedback').textContent='Smooth ink · strokes stay inside the Kana guide.';$('write-progress-label').textContent='Writing…';$('write-ink-status').textContent='Writing';}
+function schedulePointerDraw(){if(!drawFrame)drawFrame=requestAnimationFrame(()=>{drawFrame=0;drawQueuedPointerPoints();});}
+writeCanvas.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();writeDrawing=true;writeLast=writePoint(e);lastDrawnPoint=writeLast;activeUserStroke=[{x:writeLast.x,y:writeLast.y,pressure:e.pressure||.5}];queuedPointerPoints=[];writeCanvas.setPointerCapture?.(e.pointerId);playPencilScratch(1100);$('write-stage').classList.add('drawing');});
+writeCanvas.addEventListener('pointermove',e=>{if(!writeDrawing)return;e.preventDefault();const events=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of events){const p=writePoint(ev),prev=queuedPointerPoints[queuedPointerPoints.length-1]||lastDrawnPoint||writeLast;if(!prev||Math.hypot(p.x-prev.x,p.y-prev.y)>.6)queuedPointerPoints.push({...p,pressure:ev.pressure||.5});}schedulePointerDraw();});
+function snapKanaIfPlausible(){
+  const canvas=$('write-canvas'),stage=$('write-stage'),data=currentKanaStrokeData;
+  if(!canvas||!stage||!data||!writeInk||checkingKana)return;
+  checkingKana=true;
+  try{
+    const W=canvas.width,H=canvas.height,ctx=canvas.getContext('2d'),ink=ctx.getImageData(0,0,W,H).data;
+    let inkCount=0,minX=W,minY=H,maxX=-1,maxY=-1;
+    for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){if(ink[(y*W+x)*4+3]>35){inkCount++;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}}
+    if(maxX<0||inkCount<30){checkingKana=false;$('write-feedback').textContent='Write the character more clearly, then try again.';return;}
+    const stageRect=stage.getBoundingClientRect(),dpr=W/Math.max(1,stageRect.width);
+    // Build a pixel-accurate reference from the SAME original median paths used by Replay.
+    const ref=document.createElement('canvas');ref.width=W;ref.height=H;const rctx=ref.getContext('2d');
+    const scale=Math.min(W/1024,H/1024),ox=(W-1024*scale)/2,oy=(H-1024*scale)/2;
+    rctx.setTransform(scale,0,0,scale,ox,oy);rctx.lineCap='round';rctx.lineJoin='round';rctx.strokeStyle='#fff';rctx.lineWidth=64;
+    (data.clipPaths||[]).forEach(st=>{if(st.value){try{rctx.stroke(new Path2D(st.value));}catch(_){}}});
+    rctx.setTransform(1,0,0,1,0,0);const refPixels=rctx.getImageData(0,0,W,H).data;
+    // Compare both ways: how much of the user's writing follows the real stroke paths,
+    // and how much of the real path is covered by the user's attempt (with a forgiving margin).
+    const radius=Math.max(8,Math.round(19*dpr)),step=2;
+    const isInk=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&ink[(y*W+x)*4+3]>35;
+    const isRef=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&refPixels[(y*W+x)*4+3]>20;
+    function nearMask(x,y,mask){for(let yy=-radius;yy<=radius;yy+=Math.max(2,Math.floor(radius/4)))for(let xx=-radius;xx<=radius;xx+=Math.max(2,Math.floor(radius/4))){if(xx*xx+yy*yy<=radius*radius&&mask(x+xx,y+yy))return true;}return false;}
+    let userNear=0,userTotal=0,refNear=0,refTotal=0;
+    for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){
+      if(isInk(x,y)){userTotal++;if(nearMask(x,y,isRef))userNear++;}
+      if(isRef(x,y)){refTotal++;if(nearMask(x,y,isInk))refNear++;}
+    }
+    const precision=userNear/Math.max(1,userTotal),recall=refNear/Math.max(1,refTotal);
+    const boxW=(maxX-minX)/W,boxH=(maxY-minY)/H;
+    const sizeOk=boxW>.07&&boxH>.07&&boxW<.9&&boxH<.9;
+    // A genuine trace should overlap the canonical strokes, not merely have a similar bounding box.
+    const similar=sizeOk&&precision>=.48&&recall>=.23;
+    if(similar){
+      $('write-feedback').textContent='Good tracing! Filling the original Kana, stroke by stroke…';
+      clearWrite(true);checkingKana=false;replayKanaTutorial(true);
+    }else{
+      $('write-feedback').textContent='Not close enough to the original strokes yet. Try again; replaying the guide…';
+      clearWrite(true);checkingKana=false;
+      setTimeout(()=>{if(!writeInk)replayKanaTutorial();},650);
+    }
+  }catch(_){checkingKana=false;$('write-feedback').textContent='Could not compare this attempt. Try tracing the faint Kana again.';}
+}
+function redrawUserStrokes(){const c=$('write-canvas'),ctx=c.getContext('2d'),r=$('write-stage').getBoundingClientRect(),dpr=c.width/Math.max(1,r.width);ctx.clearRect(0,0,c.width,c.height);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Math.max(4,r.width*.015);ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#55e0c0';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=2;userStrokeHistory.forEach(points=>{if(points.length<2)return;ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];ctx.quadraticCurveTo(a.x+(b.x-a.x)*.45,a.y+(b.y-a.y)*.45,b.x,b.y);}ctx.stroke();});writeInk=userStrokeHistory.length>0; c.style.opacity='1';}
+function trySnapSingleStroke(points){
+ const data=currentKanaStrokeData,stage=$('write-stage');if(!data||!Array.isArray(points)||points.length<5||!kanaTutorialDone||stage.classList.contains('guide-hidden'))return false;
+ const stageRect=stage.getBoundingClientRect(),scale=Math.min(stageRect.width/1024,stageRect.height/1024),ox=(stageRect.width-1024*scale)/2,oy=(stageRect.height-1024*scale)/2;
+ const ns='http://www.w3.org/2000/svg',tmp=document.createElementNS(ns,'svg');tmp.setAttribute('viewBox','0 0 1024 1024');tmp.style.cssText='position:absolute;width:1px;height:1px;visibility:hidden;pointer-events:none';document.body.appendChild(tmp);
+ const user=points.filter((_,i)=>i%Math.max(1,Math.floor(points.length/45))===0).map(q=>({x:q.x,y:q.y}));
+ const distanceToUser=(q)=>{let best=1e9;for(let i=1;i<user.length;i++){const a=user[i-1],b=user[i],dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy,t=den?Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.y-a.y)*dy)/den)):0;best=Math.min(best,Math.hypot(q.x-(a.x+t*dx),q.y-(a.y+t*dy)));}return best;};
+ let best=null,bestScore=0;
+ try{(data.clipPaths||[]).forEach(med=>{const id=String(med.id);if(snappedKanaStrokeIds.has(id)||!med.value)return;const path=document.createElementNS(ns,'path');path.setAttribute('d',med.value);tmp.appendChild(path);const len=path.getTotalLength();if(!len){path.remove();return;}const samples=[];const n=Math.max(12,Math.min(70,Math.ceil(len/12)));for(let i=0;i<=n;i++){const q=path.getPointAtLength(len*i/n);samples.push({x:ox+q.x*scale,y:oy+q.y*scale});}const radius=Math.max(13,stageRect.width*.045);const userHit=user.filter(q=>samples.some(r=>Math.hypot(q.x-r.x,q.y-r.y)<radius)).length/Math.max(1,user.length);const refHit=samples.filter(q=>distanceToUser(q)<radius).length/Math.max(1,samples.length);const score=(userHit+refHit)/2;if(userHit>.62&&refHit>.48&&score>bestScore){best={id};bestScore=score;}path.remove();});}catch(_){}tmp.remove();
+ if(!best)return false;
+ snappedKanaStrokeIds.add(best.id);
+ const svg=stage.querySelector('.stroke-tutorial-svg');const silhouette=svg&&Array.from(svg.querySelectorAll('.kana-silhouette')).find(p=>p.__kanaStrokeId===best.id || p.getAttribute('data-stroke-id')===best.id);
+ if(silhouette){silhouette.style.transition='opacity 260ms ease, filter 260ms ease';silhouette.style.opacity='.95';silhouette.style.filter='drop-shadow(0 0 5px #55e0c066)';}
+ $('write-feedback').textContent=`Stroke ${snappedKanaStrokeIds.size} matched — snapped into place! Keep writing the next stroke.`;
+ $('write-progress-label').textContent=`${snappedKanaStrokeIds.size} stroke${snappedKanaStrokeIds.size===1?'':'s'} matched`;
+ return true;
+}
+function endWrite(e){if(!writeDrawing)return;if(drawFrame){cancelAnimationFrame(drawFrame);drawFrame=0;}drawQueuedPointerPoints();writeDrawing=false;writeLast=null;lastDrawnPoint=null;queuedPointerPoints=[];$('write-stage').classList.remove('drawing');try{if(e.pointerId!==undefined)writeCanvas.releasePointerCapture?.(e.pointerId)}catch(_){}if(activeUserStroke.length>1){const matched=trySnapSingleStroke(activeUserStroke);if(!matched){userStrokeHistory.push(activeUserStroke.slice());playSound('wrong');signalMistake();$('write-feedback').textContent='Stroke মেলেনি — guide-এর কাছাকাছি ধীরে আবার লেখো।';}else redrawUserStrokes();}activeUserStroke=[];writeInk=userStrokeHistory.length>0||writeInk;$('write-stage').classList.toggle('has-ink',writeInk);if(writeInk||snappedKanaStrokeIds.size){$('write-feedback').textContent=snappedKanaStrokeIds.size?`Matched ${snappedKanaStrokeIds.size} stroke(s). Continue one stroke at a time.`:'Nice practice! Keep following the guide, one stroke at a time.';$('write-progress-label').textContent='Practice in progress';$('write-ink-status').textContent=snappedKanaStrokeIds.size?`${snappedKanaStrokeIds.size} matched`:'Writing';$('write-clear').disabled=false;}}
+writeCanvas.addEventListener('pointerup',endWrite);writeCanvas.addEventListener('pointercancel',endWrite);writeCanvas.addEventListener('lostpointercapture',endWrite);
+$('write-undo').addEventListener('click',()=>{if(userStrokeHistory.length){userStrokeHistory.pop();redrawUserStrokes();$('write-stage').classList.toggle('has-ink',writeInk);$('write-feedback').textContent='Last stroke undone.';$('write-ink-status').textContent=userStrokeHistory.length+' stroke(s)';}else if(snappedKanaStrokeIds.size){const last=[...snappedKanaStrokeIds].pop();snappedKanaStrokeIds.delete(last);const svg=$('write-stage').querySelector('.stroke-tutorial-svg');const path=svg&&Array.from(svg.querySelectorAll('.kana-silhouette')).find(x=>x.__kanaStrokeId===last||x.getAttribute('data-stroke-id')===last);if(path){path.style.opacity='.425';path.style.filter='none';}$('write-feedback').textContent='Last snapped stroke undone.';$('write-ink-status').textContent=snappedKanaStrokeIds.size+' matched';}else{$('write-feedback').textContent='Nothing to undo yet.';}vibrate('tap')});$('write-clear').addEventListener('click',()=>{clearWrite();$('write-progress-label').textContent='Canvas cleared';$('write-ink-status').textContent='0 strokes';vibrate('tap')});$('write-replay').addEventListener('click',()=>{replayKanaTutorial();vibrate('tap')});$('write-guide-toggle').addEventListener('click',()=>{const stage=$('write-stage'),hidden=stage.classList.toggle('guide-hidden');$('write-guide-toggle').textContent=hidden?'Show guide':'Hide guide';$('write-guide-toggle').setAttribute('aria-pressed',String(!hidden));stage.querySelectorAll('.kana-silhouette').forEach(p=>{p.style.opacity=hidden?'0':'.425'});const guide=$('write-guide');if(!stage.querySelector('.kana-silhouette')){guide.style.visibility=hidden?'hidden':'visible';guide.style.opacity=hidden?'0':'.425'}$('write-feedback').textContent=hidden?'Guide hidden — try writing the character from memory.':'Faint guide shown — trace the shape at your own pace.';vibrate('tap')});$('write-next').addEventListener('click',()=>{writeIndex++;renderWriteTarget();vibrate('navigate')});$('write-prev').addEventListener('click',()=>{writeIndex--;renderWriteTarget();vibrate('navigate')});
+if('ResizeObserver'in window){writeResizeObserver=new ResizeObserver(()=>resizeWriteCanvas());writeResizeObserver.observe($('write-stage'))}else window.addEventListener('resize',resizeWriteCanvas);
+let kanaHoldModalReady=false;
+function closeKanaWriteModal(){const modal=$('kana-write-modal');if(modal){modal.classList.remove('open');modal.style.setProperty('display','none','important');modal.setAttribute('aria-hidden','true');}const section=document.querySelector('#kana-write-modal .write-practice')||document.querySelector('#kana-screen .write-practice');if(section){section.style.removeProperty('position');section.style.removeProperty('inset');section.style.removeProperty('z-index');section.style.removeProperty('overflow');section.style.removeProperty('display');}document.body.style.overflow='';}
+function setupKanaWriteModal(){
+ const existing=$('kana-write-modal');if(existing){kanaHoldModalReady=true;return existing;}
+ const section=document.querySelector('#kana-screen .write-practice');
+ // Do not mark setup complete until the original handwriting section actually exists.
+ if(!section)return null;
+ const modal=document.createElement('div');modal.id='kana-write-modal';modal.setAttribute('aria-hidden','true');modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Kana handwriting practice');
+ modal.addEventListener('pointerdown',e=>{if(e.target===modal)closeKanaWriteModal()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeKanaWriteModal()});
+ const bar=document.createElement('div');bar.className='kana-write-modal-head';const label=document.createElement('span');label.textContent='KANA HANDWRITING STUDIO';const close=document.createElement('button');close.type='button';close.className='small-btn';close.textContent='✕ Close';close.addEventListener('click',closeKanaWriteModal);bar.append(label,close);
+ document.body.appendChild(modal);modal.appendChild(bar);modal.appendChild(section);kanaHoldModalReady=true;return modal;
+}
+function openKanaWriteModal(index){
+ let modal=setupKanaWriteModal();
+ const list=writeList();if(!list||!list.length)return;
+ writeIndex=((index%list.length)+list.length)%list.length;
+ // If modal creation ever fails, reveal the original practice section as a fixed overlay rather than silently doing nothing.
+ if(!modal){const section=document.querySelector('#kana-screen .write-practice');if(section){section.style.setProperty('display','block','important');section.style.setProperty('position','fixed','important');section.style.setProperty('inset','8px','important');section.style.setProperty('z-index','100000','important');section.style.setProperty('overflow','auto','important');section.style.setProperty('background','#0b1322','important');section.style.setProperty('pointer-events','auto','important');}try{renderWriteTarget();}catch(e){console.error(e)}return;}
+ modal.classList.add('open');modal.style.setProperty('display','grid','important');modal.style.setProperty('visibility','visible','important');modal.style.setProperty('opacity','1','important');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ const section=modal.querySelector('.write-practice');if(section){section.style.setProperty('display','block','important');section.style.setProperty('visibility','visible','important');section.style.setProperty('opacity','1','important');section.style.setProperty('pointer-events','auto','important');}
+ try{renderWriteTarget();}catch(err){console.error('Kana handwriting initialization failed:',err);const guide=$('write-guide');if(guide)guide.textContent=list[writeIndex]?.char||'あ';}
+ requestAnimationFrame(()=>{try{resizeWriteCanvas();}catch(err){console.error(err)}});setTimeout(()=>{try{resizeWriteCanvas();}catch(err){console.error(err)}},120);
+}
+function renderKana(){const list=kanaData[state.kanaType];setupKanaWriteModal();$('kana-grid').innerHTML='';list.forEach((k,index)=>{const b=document.createElement('button');b.className='kana-cell';b.type='button';b.innerHTML=`<div class="kana-char"></div><div class="kana-romaji"></div>`;b.querySelector('.kana-char').textContent=k.char;b.querySelector('.kana-romaji').textContent=k.romaji;let holdTimer=0,held=false,suppressClick=false;const clearHold=()=>{if(holdTimer)clearTimeout(holdTimer);holdTimer=0;b.classList.remove('hold-arming')};b.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;held=false;b.classList.add('hold-arming');holdTimer=setTimeout(()=>{holdTimer=0;held=true;suppressClick=true;b.classList.remove('hold-arming');openKanaWriteModal(index);setTimeout(()=>{suppressClick=false},650)},300)});['pointerup','pointercancel','pointerleave'].forEach(type=>b.addEventListener(type,clearHold));b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',()=>{if(held||suppressClick){held=false;return}playSound('tap');speakJapaneseWord(k.char);vibrate('tap')});$('kana-grid').appendChild(b)});}
+
+
+// Reading-only vocabulary library: all words in each selected Lesson, numbered, two-column reading layout.
+function renderVocabularyReading(){
+ const lesson=$('vocab-reading-lesson')?.value||'all';
+ const query=String($('vocab-reading-search')?.value||'').trim().toLocaleLowerCase();
+ const all=vocabData.filter(w=>(lesson==='all'||String(w.l)===lesson)&&(!query||[w.j,w.u,w.b,w.k].some(v=>String(v||'').toLocaleLowerCase().includes(query))));
+ $('vocab-reader-count').textContent=all.length;
+ const root=$('vocabulary-reading-content');
+ if(!all.length){root.innerHTML='<div class="vocab-reader-empty">এই Lesson বা সার্চে কোনো শব্দ পাওয়া যায়নি।<br>অন্য Lesson বেছে নাও অথবা সার্চের শব্দ বদলাও।</div>';return;}
+ const groups=lesson==='all'?[...new Set(all.map(w=>w.l))].sort((a,b)=>a-b).map(l=>({lesson:l,words:all.filter(w=>w.l===l)})):[{lesson:Number(lesson),words:all}];
+ root.innerHTML=groups.map(g=>{
+  const rows=Math.ceil(g.words.length/2);
+  const cards=g.words.map((w,i)=>`<article class="vocab-read-word"><div class="vocab-read-word-top"><div class="vocab-read-index">#${i+1} / ${g.words.length}</div><button class="vocab-tts-btn" type="button" data-vocab-speak="${guideEscape(w.j||'')}" aria-label="Japanese উচ্চারণ শুনুন: ${guideEscape(w.j||'')}" title="Japanese উচ্চারণ শুনুন">▶ শুনুন</button></div><div class="vocab-read-jp" lang="ja">${guideEscape(w.j||'—')}</div>${w.k?`<div class="vocab-read-kanji" lang="ja">${guideEscape(w.k)}</div>`:''}<div class="vocab-read-romaji">উচ্চারণ: ${guideEscape(w.u||'')}</div><div class="vocab-read-bn">${guideEscape(w.b||'')}</div></article>`).join('');
+  return `<section class="vocab-read-lesson"><header class="vocab-read-lesson-head"><div class="vocab-read-lesson-number">L${g.lesson}</div><div><div class="vocab-read-lesson-title">Lesson ${g.lesson}</div><div class="vocab-read-lesson-sub">${g.words.length}টি vocabulary · দুই কলামে সম্পূর্ণ Lesson · Reading only</div></div></header><div class="vocab-read-words vocab-read-words-two-col" style="--vocab-rows:${rows}">${cards}</div></section>`;
+ }).join('');
+}
+$('vocabulary-reading-content').addEventListener('click',e=>{
+ const speak=e.target.closest('[data-vocab-speak]');
+ if(speak){speakJapaneseWord(speak.dataset.vocabSpeak);vibrate('tap');return;}
+});
+$('vocab-show-romaji').addEventListener('change',e=>document.getElementById('vocabulary-reading-content').classList.toggle('hide-vocab-romaji',!e.target.checked));
+$('vocab-show-kanji').addEventListener('change',e=>document.getElementById('vocabulary-reading-content').classList.toggle('hide-vocab-kanji',!e.target.checked));
+$('vocab-reading-clear').addEventListener('click',()=>{$('vocab-reading-search').value='';$('vocab-reading-lesson').value='all';$('vocab-show-romaji').checked=true;$('vocab-show-kanji').checked=true;$('vocabulary-reading-content').classList.remove('hide-vocab-romaji','hide-vocab-kanji');renderVocabularyReading();vibrate('tap')});
+function openVocabularyReading(){showScreen('vocabulary-reading-screen');renderVocabularyReading();vibrate('navigate')}
+
+// Study-only grammar guide for Minna no Nihongo Lessons 1–10.
+
+function guideEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function renderGrammarGuide(){
+ const filter=$('grammar-guide-filter').value;
+ const query=String($('grammar-guide-search')?.value||'').trim().toLocaleLowerCase();
+ const chosen=(filter==='all'?grammarGuideData:grammarGuideData.filter(x=>String(x.lesson)===filter)).map(lesson=>{
+  const lessonMatch=!query||[lesson.title,lesson.intro,String(lesson.lesson)].some(v=>String(v||'').toLocaleLowerCase().includes(query));
+  const rules=lessonMatch?lesson.rules:lesson.rules.filter(r=>r.some(v=>String(v||'').toLocaleLowerCase().includes(query)));
+  return {...lesson,rules};
+ }).filter(lesson=>lesson.rules.length);
+ const ruleCount=chosen.reduce((n,x)=>n+x.rules.length,0);
+ $('grammar-guide-count').textContent=`${chosen.length} Lessons · ${ruleCount} rules`;
+ $('grammar-guide-content').innerHTML=chosen.length?chosen.map(lesson=>`<section class="panel guide-lesson" id="guide-lesson-${lesson.lesson}"><div class="guide-lesson-head"><div class="guide-lesson-num">L${lesson.lesson}</div><div class="guide-lesson-head-copy"><div class="guide-lesson-title">Lesson ${lesson.lesson} · ${guideEscape(lesson.title)}</div><div class="guide-lesson-intro">${guideEscape(lesson.intro)}</div><div class="guide-lesson-meta">${lesson.rules.length}টি rule · Pattern → Explanation → Example</div></div><button class="small-btn guide-lesson-toggle" type="button" data-lesson-toggle="guide-rules-${lesson.lesson}" aria-expanded="true">Hide Rules</button></div><div class="guide-rules-wrap" id="guide-rules-${lesson.lesson}">${lesson.rules.map((r,i)=>`<article class="guide-rule" data-guide-rule-card="${lesson.lesson}-${i}"><div class="guide-rule-title"><span class="guide-rule-badge">✦ RULE ${i+1}</span><span>${guideEscape(r[0])}</span></div><div class="guide-pattern">${guideEscape(r[1])}</div><div class="guide-explain">${guideEscape(r[2])}</div><div class="guide-example"><div class="guide-example-head"><div class="guide-jp">${guideEscape(r[3])}</div><button type="button" class="sentence-tts" data-speak-guide="${guideEscape(r[3])}" aria-label="Play example pronunciation" title="Japanese pronunciation">🔊 শুনুন</button></div><div class="guide-romaji">${guideEscape(r[4])}</div><div class="guide-bn">${guideEscape(r[5])}</div></div>${lesson.lesson<=10?`<div class="rule-example-practice"><div class="rule-practice-title">✦ এই Rule অনুযায়ী ১০টি নতুন Sentence</div><div class="rule-practice-hint">প্রতিটি বাক্য এই Rule-এর structure মেনে তৈরি। Japanese, Romaji ও বাংলা অর্থ একসঙ্গে দেখো।</div><div class="rule-practice-actions"><button type="button" class="primary" data-generate-sentences="${lesson.lesson}-${i}">↻ নতুন ১০টি Sentence তৈরি করো</button></div><ol class="generated-sentences" data-generated-sentences="${lesson.lesson}-${i}"><li class="generated-placeholder">Button চাপলে এখানে ১০টি sentence দেখা যাবে।</li></ol></div>`:''}</article>`).join('')}</div></section>`).join(''):'<div class="guide-empty">এই search-এ কোনো Grammar Rule পাওয়া যায়নি। অন্য শব্দ বা Lesson দিয়ে খুঁজে দেখো।</div>';
+ enhanceGrammarGuideCards();
+}
+function grammarTokenKind(token,nextToken='',previousToken=''){
+ const t=String(token||'').trim();
+ if(!t)return 'word';
+ if(['は','も','の','が','を','に','で','へ','と','や','から','まで','より'].includes(t))return 'particle';
+ if(['か','ね','よ'].includes(t))return 'question';
+ if(['です','でした','じゃありません','ではありません','ます','ません','ました','ませんでした','ください','たい','ています','ている','なければなりません','なくてもいいです','ないでください','てはいけません','てもいいです','ことができます','ことです','まえに','たことがあります','たりします','でしょう','とき','たら','ても'].includes(t))return 'ending';
+ if(['ます','ません','ました','ませんでした'].includes(nextToken))return 'verb';
+ if(['これ','それ','あれ','この','その','あの','ここ','そこ','あそこ','どこ','こちら','そちら','あちら','どちら','だれ','どなた','なに','なん','いつ','どうして'].includes(t))return 'pronoun';
+ if(['とても','あまり','ぜんぜん','よく','だいたい','たくさん','すこし','まいにち','まいあさ','きょう','あした','きのう','もう'].includes(t))return 'adverb';
+ if(/(おもしろい|たかい|ひろい|ひろくない|おいしい|しずか|にぎやか|しんせつ|すき|きらい|じょうず|へた|げんき|ゆうめい|べんり|きれい|あつい|さむい|あたらしい|ふるい|おおきい|ちいさい|やさしい|むずかしい|いそがしい|たのしい|いい|よくない)$/.test(t))return 'adjective';
+ if(nextToken&&(['は','も','の','が','を','に','で','へ','と','や','から','まで','です','でした','じゃありません','ではありません'].includes(nextToken)))return 'noun';
+ if(['noun','word'].includes(t))return 'word';
+ return 'word';
+}
+function grammarTokenLabel(kind,token,nextToken=''){
+ if(kind==='particle')return 'Particle / কণা';
+ if(kind==='question')return 'প্রশ্ন কণা';
+ if(kind==='ending')return 'Grammar ending';
+ if(kind==='verb')return 'Verb stem / ক্রিয়ামূল';
+ if(kind==='noun')return 'Noun / বিশেষ্য';
+ if(kind==='pronoun')return 'Pronoun / নির্দেশক শব্দ';
+ if(kind==='adjective')return 'Adjective / বিশেষণ';
+ if(kind==='adverb')return 'Adverb / ক্রিয়া-বিশেষণ';
+ return 'শব্দ / Noun・অন্যান্য';
+}
+function splitGrammarSentence(sentence){
+ const particles=new Set(['は','も','の','が','を','に','で','へ','と','や','から','まで','より','か','ね','よ']);
+ const endings=['じゃありません','ではありません','ませんでした','ません','ました','でした','ください','なければなりません','なくてもいいです','ないでください','てはいけません','てもいいです','ことができます','たことがあります','たりします','でしょう','です','ます'];
+ // Beginner vocabulary guard: protect common complete words/names before looking for attached particles.
+ // This prevents false splits such as たのしい -> た + の + しい and たなかさん -> たな + か.
+ const lexicalWords=['こんにちは','こんばんは','ありがとうございます','たなかさん','やまださん','きむらさん','ミラーさん','シルジョ','はたらきます','はたらく','はこ','たのしい','たのしくない','おもしろい','おいしい','ひろくない','ひろい','たかい','やさしい','むずかしい','いそがしい','あたらしい','ふるい','おおきい','ちいさい','しずか','にぎやか','しんせつ','ゆうめい','べんり','きれい','げんき','じょうず','へた','すき','きらい','にほんご','えいご','かんこくご','ちゅうごくご','ひるごはん','あさごはん','ばんごはん','おんがく','じかん','てがみ','しゃしん','れいぞうこ','としょかん','きょうしつ','じむしょ','せいかつ','びょうき','おさけ','テレビ','ポスト','アジアストア','やすみましょう','きります','きませんでした','おきます','なんさい','おいくつ','どなた','こちら','そちら','あちら','なんようび','かいしゃ','きのう','たべました','のみません','あります','ありません','います','いません','わたし','あなた','あのひと','この','その','あの','これ','それ','あれ','ここ','そこ','あそこ','どこ','どちら','だれ','どなた','なに','なん','ともだち','がくせい','せんせい','かいしゃいん','いしゃ','ぎんこういん','ほん','じしょ','ざっし','しんぶん','ノート','かばん','かさ','とけい','ねこ','いぬ','つくえ','いす','がっこう','にほん','えいが','スポーツ','サッカー','コーヒー','みず','おちゃ','パン','レストラン','りょうり','えき','ぎんこう','びょういん','へや','まち','せんせい','にほんのせいかつ'];
+ const lexicalSorted=[...new Set(lexicalWords)].sort((a,b)=>b.length-a.length);
+ const result=[];
+ const chunks=String(sentence||'').split(/(\s+|[。、！？])/).filter(Boolean);
+ for(const chunk of chunks){
+  if(/^\s+$/.test(chunk)||/^[。、！？]$/.test(chunk)){if(chunk.trim())result.push({text:chunk,kind:'word'});continue;}
+  let i=0,buf='';
+  while(i<chunk.length){
+   let matchedEnding=endings.find(e=>chunk.startsWith(e,i));
+   if(matchedEnding){if(buf){result.push({text:buf,kind:'word'});buf='';}result.push({text:matchedEnding,kind:'ending'});i+=matchedEnding.length;continue;}
+   const lexical=lexicalSorted.find(w=>chunk.startsWith(w,i));
+   if(lexical){if(buf){result.push({text:buf,kind:'word'});buf='';}const next=chunk.slice(i+lexical.length);result.push({text:lexical,kind:grammarTokenKind(lexical,next[0]||'', '')});i+=lexical.length;continue;}
+   const rest=chunk.slice(i);const particle=[...particles].sort((a,b)=>b.length-a.length).find(x=>rest.startsWith(x));
+   // Question/final particles are only marked when they occur at the end of this chunk.
+   // This prevents false labels inside names such as たなかさん (Tanaka-san).
+   const finalParticle=['か','ね','よ'].includes(particle||'') && i+particle.length===chunk.length;
+   // は at the start of words such as はこ / はたらく is lexical, not a topic particle.
+   if(particle && ((i>0 && !['か','ね','よ'].includes(particle)) || finalParticle)){
+    if(buf){result.push({text:buf,kind:'word'});buf='';}
+    result.push({text:particle,kind:['か','ね','よ'].includes(particle)?'question':'particle'});i+=particle.length;continue;
+   }
+   buf+=chunk[i];i++;
+  }
+  if(buf)result.push({text:buf,kind:'word'});
+ }
+ // Verb stem just before a polite verb ending gets a dedicated label.
+ result.forEach((t,i)=>{if(t.kind==='word')t.kind=grammarTokenKind(t.text,result[i+1]?.text||'',result[i-1]?.text||'')});
+ return result;
+}
+function enhanceGrammarGuideCards(){
+ document.querySelectorAll('#grammar-guide-content .guide-rule').forEach(card=>{
+  if(card.querySelector('.grammar-breakdown'))return;
+  const jp=card.querySelector('.guide-jp');if(!jp)return;
+  const sentence=jp.textContent.trim(),tokens=splitGrammarSentence(sentence);
+  const breakdown=document.createElement('section');breakdown.className='grammar-breakdown';
+  const head=document.createElement('div');head.className='grammar-breakdown-head';
+  const copy=document.createElement('div');copy.innerHTML='<div class="grammar-breakdown-title">🧩 বাক্যটি অংশে ভাগ করে শেখো</div><div class="grammar-breakdown-subtitle">প্রতিটি রঙের অংশে ট্যাপ না করেও শব্দের ধরন দেখা যাবে। ▶ চাপলে বাক্যটি ধাপে ধাপে তৈরি হবে।</div>';
+  const play=document.createElement('button');play.type='button';play.className='grammar-breakdown-play';play.textContent='▶ ধাপে ধাপে শেখো';play.setAttribute('data-animate-breakdown','');play.setAttribute('aria-label','বাক্যের অংশ একে একে দেখাও');head.append(copy,play);
+  const row=document.createElement('div');row.className='grammar-token-row';row.setAttribute('aria-label','Sentence parts');
+  tokens.forEach((t,i)=>{
+   if(/^\s+$/.test(t.text))return;
+   const chip=document.createElement('div');chip.className='grammar-token kind-'+t.kind;chip.style.setProperty('--token-i',String(i));
+   const word=document.createElement('span');word.className='token-jp';word.textContent=t.text;
+   const label=document.createElement('span');label.className='token-kind';label.textContent=grammarTokenLabel(t.kind,t.text,tokens[i+1]?.text||'');chip.append(word,label);row.appendChild(chip);
+   if(i<tokens.length-1){const arrow=document.createElement('span');arrow.className='grammar-token-arrow';arrow.textContent='→';row.appendChild(arrow)}
+  });
+  const translation=document.createElement('div');translation.className='grammar-breakdown-translation';
+  const explain=card.querySelector('.guide-explain')?.textContent||'';
+  translation.innerHTML='<b>কীভাবে বুঝবে?</b> '+guideEscape(explain)+'<div class="grammar-breakdown-legend"><span class="grammar-legend-chip">সবুজ = Particle</span><span class="grammar-legend-chip">নীল = Verb stem</span><span class="grammar-legend-chip">বেগুনি = Grammar ending</span><span class="grammar-legend-chip">সোনালি = Question marker</span><span class="grammar-legend-chip">ধূসর-নীল = Noun</span><span class="grammar-legend-chip">বেগুনি-গোলাপি = Adjective</span><span class="grammar-legend-chip">বাদামি = Adverb</span><span class="grammar-legend-chip">নীল-ধূসর = Pronoun</span></div>';
+  breakdown.append(head,row,translation);
+  const example=card.querySelector('.guide-example');if(example)example.insertAdjacentElement('afterend',breakdown);else card.appendChild(breakdown);
+ });
+}
+
+function animateGrammarBreakdown(box,button){
+ if(!box)return;
+ const tokens=[...box.querySelectorAll('.grammar-token')];
+ if(!tokens.length)return;
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ box.classList.remove('is-animating');
+ // Reset with inline styles so the sequence also works on mobile browsers where CSS animation
+ // can be suppressed by battery/accessibility settings. WAAPI is supported by modern mobile browsers.
+ tokens.forEach((token)=>{token.style.opacity='0';token.style.transform='translateY(9px) scale(.97)';token.style.filter='none';});
+ if(button){button.disabled=true;button.textContent='⏳ বাক্য তৈরি হচ্ছে…';}
+ const duration=reduced?80:320, gap=reduced?130:220;
+ tokens.forEach((token,index)=>{
+  const delay=index*gap;
+  if(typeof token.animate==='function'){
+   token.animate([{opacity:0,transform:'translateY(9px) scale(.97)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration,delay,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+  }else{
+   setTimeout(()=>{token.style.opacity='1';token.style.transform='translateY(0) scale(1)';},delay);
+  }
+ });
+ const total=(tokens.length-1)*gap+duration+80;
+ setTimeout(()=>{
+  tokens.forEach(token=>{token.style.opacity='1';token.style.transform='none';token.style.filter='none';});
+  if(button){button.disabled=false;button.textContent='↻ আবার দেখো';}
+ },total);
+}
+
+
+function makeGuideSentence(base,seed){
+ let out=base;
+ // Replace longest matching words first; particles and rule endings are not altered.
+ const entries=Object.entries(guideSentenceChoices).sort((a,b)=>b[0].length-a[0].length);
+ for(const [token,choices] of entries){
+   if(out.includes(token)){
+     const options=choices.filter(x=>x!==token);
+     if(options.length){const pick=options[(seed+Math.floor(Math.random()*options.length))%options.length];out=out.split(token).join(pick);}
+   }
+ }
+ // Vary common demonstratives/adverbs when a sentence has too few replaceable words.
+ if(seed%2===1) out=out.replace(/これは/g,'それは');
+ if(seed%3===2) out=out.replace(/この/g,'その');
+ if(seed%4===3) out=out.replace(/あした/g,'きょう');
+ return out;
+}
+function guideFallbackSentence(rule,idx){
+ const people=['たなかさん','やまださん','ミラーさん','キムラさん','サトウさん','ワンさん','マリアさん','スミスさん','きむらさん','せんせい'];
+ const nouns=['ほん','じしょ','かばん','かさ','ノート','とけい','ざっし','しんぶん','えんぴつ','カメラ'];
+ const places=['がっこう','としょかん','えき','かいしゃ','ぎんこう','びょういん','きょうしつ','じむしょ','スーパー','うち'];
+ const roles=['がくせい','せんせい','かいしゃいん','いしゃ','ぎんこういん','エンジニア','りゅうがくせい','こうこうせい','てんいん','けんきゅうしゃ'];
+ const days=['げつようび','かようび','すいようび','もくようび','きんようび','どようび','にちようび','きょう','あした','きのう'];
+ const verbs=['たべ','のみ','かい','よみ','かき','み','きき','べんきょうし','はたらき','やすみ'];
+ const pattern=rule[1]||'';const person=people[idx%people.length],noun=nouns[idx%nouns.length],place=places[idx%places.length],role=roles[idx%roles.length];
+ if(pattern.includes('N1 は N2 です')&&!pattern.includes('じゃありません'))return `${person}は ${role}です。`;
+ if(pattern.includes('N1 は N2 じゃありません'))return `${person}は ${role}じゃありません。`;
+ if(pattern.includes('N1 は N2 ですか'))return `${person}は ${role}ですか。`;
+ if(pattern.includes('なんさい')||pattern.includes('おいくつ'))return `${person}は ${[18,19,20,21,22,23,24,25,26,27][idx]}さいですか。`;
+ if(pattern.includes('N は いくらですか'))return `この${noun}は いくらですか。`;
+ if(pattern.includes('Vませんか'))return `いっしょに ${['えいが','おんがく','サッカー','テニス','やきゅう','ゲーム','さんぽ','りょうり','べんきょう','しょくじ'][idx]}を ${['み','きき','し','し','し','し','し','し','し','し'][idx]}ませんか。`;
+ if(pattern.includes('Vましょう'))return `${['ちょっと','いっしょに','ここで','きょうは','あした','ゆっくり','もうすこし','いま','あとで','まず'][idx]} ${['やすみ','べんきょうし','かえり','たべ','のみ','はじめ','おわり','いき','はなし','れんしゅうし'][idx]}ましょう。`;
+ if(pattern.includes('Vませんでした'))return `${days[idx]}は ${verbs[idx]}ませんでした。`;
+ if(pattern.includes('Vません'))return `${days[idx]}は ${verbs[idx]}ません。`;
+ if(pattern.includes('Vました'))return `${days[idx]} ${verbs[idx]}ました。`;
+ if(pattern.includes('N を Vます')||pattern.includes('Thing を'))return `${noun}を ${['かいます','よみます','かきます','みます','つかいます','もちます','あけます','つくります','たべます','のみます'][idx]}。`;
+ if(pattern.includes('Place へ'))return `${place}へ ${['いきます','きます','かえります','いきます','きます','かえります','いきます','きます','かえります','いきます'][idx]}。`;
+ if(pattern.includes('Transport で'))return `${['バス','でんしゃ','タクシー','じてんしゃ','ひこうき','ふね','ちかてつ','バス','でんしゃ','タクシー'][idx]}で いきます。`;
+ if(pattern.includes('Person と'))return `${person}と ${places[(idx+2)%places.length]}へ いきます。`;
+ if(pattern.includes('なんですか')||pattern.includes('なん／なに'))return `${['この','その','あの'][Math.floor(idx/4)]}${nouns[idx]}は なんですか。`;
+ if(pattern.includes('どの N')||pattern.includes('どれ'))return `${['たなかさん','やまださん','ミラーさん','キムラさん','サトウさん','スミスさん','ワンさん','マリアさん','せんせい','ともだち'][idx]}の ${['かばん','ほん','かさ','じしょ','ノート','とけい','ざっし','しんぶん','えんぴつ','カメラ'][idx]}は どれですか。`;
+ if(pattern.includes('Adverb + verb/adjective'))return `${['にほんご','えいご','かんこくご','ちゅうごくご','フランスご','スペインご','ドイツご','イタリアご','タイご','インドネシアご'][idx]}が ${['よく','すこし','だいたい','よく','すこし','だいたい','よく','すこし','だいたい','よく'][idx]}わかります。`;
+ if(pattern.includes('どこですか'))return `${['トイレ','うけつけ','じむしょ','きょうしつ','としょかん','えき','ぎんこう','びょういん','スーパー','ポスト'][idx]}は どこですか。`;
+ if(pattern.includes('N が あります'))return `${noun}が あります。`;
+ if(pattern.includes('N が すき'))return `${['おんがく','えいが','スポーツ','サッカー','りょうり','ゲーム','ほん','アニメ','テニス','ダンス'][idx]}が すきです。`;
+ if(pattern.includes('Place に N が'))return `${place}に ${noun}が あります。`;
+ if(pattern.includes('どなた')||pattern.includes('だれですか'))return `${['あのひと','このひと','そのひと','あのかた','このかた','そのかた','あちらのかた','こちらのかた','そちらのかた','となりのかた'][idx]}は どなたですか。`;
+ if(pattern.includes('N は どこに'))return `${noun}は どこに ありますか。`;
+ if(pattern.includes('N は place です'))return `${['トイレ','うけつけ','じむしょ','きょうしつ','としょかん','えき','ぎんこう','びょういん','スーパー','ポスト'][idx]}は ${['ここ','そこ','あそこ','こちら','そちら','あちら','あそこ','こちら','そこ','ここ'][idx]}です。`;
+ if(pattern.includes('Time に Vます'))return `${['6じ','7じ','8じ','9じ','10じ','11じ','12じ','1じ','2じ','3じ'][idx]}に ${['おきます','ねます','はたらきます','べんきょうします','かえります','いきます','きます','やすみます','たべます','のみます'][idx]}。`;
+ if(pattern.includes('いつ Vますか'))return `いつ ${['いきます','きます','かえります','はたらきます','べんきょうします','やすみます','たべます','のみます','かいます','みます'][idx]}か。`;
+ if(pattern.includes('なにを Vますか'))return `${['きょう','あした','きのう','まいあさ','まいばん','どようび','にちようび','らいしゅう','こんや','あさ'][idx]} なにを しますか。`;
+ if(pattern.includes('なにで')||pattern.includes('だれと'))return idx%2===0?`なにで ${['きります','かきます','つくります','あけます','たべます'][idx%5]}か。`:`${people[idx%people.length]}と ${['いきます','きます','かえります','べんきょうします','はなします'][idx%5]}か。`;
+ if(pattern.includes('N で V'))return `${['はし','スプーン','フォーク','ナイフ','えんぴつ','ペン','パソコン','スマホ','カメラ','じしょ'][idx]}で ${['ごはんを たべます','スープを のみます','もじを かきます','えを かきます','しゃしんを とります','にほんごを べんきょうします','てがみを かきます','ドアを あけます','パンを きります','ほんを よみます'][idx]}。`;
+ if(pattern.includes('くないです'))return `${['このへや','このほん','このまち','このかばん','このえいが','このくるま','このみせ','このレストラン','このテスト','このホテル'][idx]}は ${['ひろ','おもしろ','にぎやか','たか','あたらしく','やす','むずかしく','おいしく','おおきく','ちいさく'][idx]}くないです。`;
+ if(pattern.includes('な-adj + じゃありません')||pattern.includes('な-adj + じゃありません'))return `${['このまち','このへや','このみせ','このホテル','このレストラン','このがっこう','このえき','このこうえん','このとしょかん','このびょういん'][idx]}は ${['しずか','にぎやか','べんり','ゆうめい','しんせつ','げんき','ひま','きれい','しんぱい','かんたん'][idx]}じゃありません。`;
+ if(pattern.includes('な-adj な N')||pattern.includes('い-adj N'))return `${['しずかな','にぎやかな','べんりな','ゆうめいな','しんせつな','たかい','あたらしい','おもしろい','やすい','おいしい'][idx]} ${['まち','へや','せんせい','ほん','レストラン','みせ','くるま','えいが','かばん','ホテル'][idx]}です。`;
+ if(pattern.includes('N が わかります'))return `${['にほんご','えいご','かんこくご','ちゅうごくご','フランスご','スペインご','ドイツご','イタリアご','タイご','インドネシアご'][idx]}が ${['すこし','よく','だいたい','すこし','よく','だいたい','すこし','よく','だいたい','すこし'][idx]}わかります。`;
+ if(pattern.includes('じょうず')||pattern.includes('へた'))return `${people[idx%people.length]}は ${['りょうり','サッカー','テニス','えいご','にほんご','ピアノ','うた','ダンス','すいえい','ゲーム'][idx]}が ${['じょうず','へた'][idx%2]}です。`;
+ if(pattern.includes('あまり')&&pattern.includes('negative'))return `${['コーヒー','おちゃ','みず','ジュース','ぎゅうにゅう','ごはん','パン','やさい','くだもの','おさけ'][idx]}は あまり ${['のみません','たべません','かいません','みません','よみません'][idx%5]}。`;
+ if(pattern.includes('Reason から'))return `${['じかんが ありません','おかねが ありません','あめです','いそがしいです','びょうきです','つかれました','しごとです','やすみです','べんきょうします','ようじがあります'][idx]}から、${['テレビを みません','いきません','かいません','やすみません','のみません','たべません','おそくなります','うちに います','べんきょうします','はやく かえります'][idx]}。`;
+ if(pattern.includes('どうして'))return `どうして ${['きませんでした','いきませんでした','たべませんでした','のみませんでした','はたらきませんでした','べんきょうしませんでした','かいませんでした','みませんでした','はなしませんでした','ねませんでした'][idx]}か。${['びょうきでした','いそがしかったです','あめでした','じかんが ありませんでした','ようじが ありました','つかれました','しごとでした','やすみでした','おかねが ありませんでした','べんきょうしました'][idx]}から。`;
+ if(pattern.includes('N1 は N2'))return `${person}は ${role}です。`;
+ if(pattern.includes('ですか'))return `${['これ','それ','あれ'][idx%3]}は ${noun}ですか。`;
+ return makeGuideSentence(rule[3]||'',idx+7);
+}
+// Carefully constrained lexical variants: each entry keeps Japanese, romaji and Bengali aligned.
+
+
+guideSafeVariantGroups.push(...guideExtraVariantGroups);
+
+
+
+Object.assign(guideCuratedVariantSets, {
+ '1-6': [
+ ['たなかさんは おいくつですか。','Tanaka-san wa oikutsu desu ka.','তানাকা-সানের বয়স কত?'],['やまださんは おいくつですか。','Yamada-san wa oikutsu desu ka.','ইয়ামাদা-সানের বয়স কত?'],['ミラーさんは おいくつですか。','Miraa-san wa oikutsu desu ka.','মিলার-সানের বয়স কত?'],['キムラさんは おいくつですか。','Kimura-san wa oikutsu desu ka.','কিমুরা-সানের বয়স কত?'],['サトウさんは おいくつですか。','Satou-san wa oikutsu desu ka.','সাতো-সানের বয়স কত?'],['マリアさんは おいくつですか。','Maria-san wa oikutsu desu ka.','মারিয়া-সানের বয়স কত?'],['スミスさんは おいくつですか。','Sumisu-san wa oikutsu desu ka.','স্মিথ-সানের বয়স কত?'],['ワンさんは おいくつですか。','Wan-san wa oikutsu desu ka.','ওয়ান-সানের বয়স কত?'],['いとうさんは おいくつですか。','Itou-san wa oikutsu desu ka.','ইতো-সানের বয়স কত?'],['すずきさんは おいくつですか。','Suzuki-san wa oikutsu desu ka.','সুজুকি-সানের বয়স কত?']],
+ '3-3': [
+ ['IMCは どこの かいしゃですか。','IMC wa doko no kaisha desu ka.','IMC কোন দেশের কোম্পানি?'],['トヨタは どこの かいしゃですか。','Toyota wa doko no kaisha desu ka.','টয়োটা কোন দেশের কোম্পানি?'],['パナソニックは どこの かいしゃですか。','Panasonikku wa doko no kaisha desu ka.','প্যানাসনিক কোন দেশের কোম্পানি?'],['ソニーは どこの かいしゃですか。','Sonii wa doko no kaisha desu ka.','সনি কোন দেশের কোম্পানি?'],['ホンダは どこの かいしゃですか。','Honda wa doko no kaisha desu ka.','হোন্ডা কোন দেশের কোম্পানি?'],['サムスンは どこの かいしゃですか。','Samusun wa doko no kaisha desu ka.','স্যামসাং কোন দেশের কোম্পানি?'],['アップルは どこの かいしゃですか。','Appuru wa doko no kaisha desu ka.','অ্যাপল কোন দেশের কোম্পানি?'],['グーグルは どこの かいしゃですか。','Guuguru wa doko no kaisha desu ka.','গুগল কোন দেশের কোম্পানি?'],['ニコンは どこの かいしゃですか。','Nikon wa doko no kaisha desu ka.','নিকন কোন দেশের কোম্পানি?'],['レノボは どこの かいしゃですか。','Renobo wa doko no kaisha desu ka.','লেনোভো কোন দেশের কোম্পানি?']],
+ '4-4': [
+ ['9じから 5じまで はたらきます。','Ku-ji kara go-ji made hatarakimasu.','নয়টা থেকে পাঁচটা পর্যন্ত কাজ করি।'],['8じから 4じまで はたらきます。','Hachi-ji kara yo-ji made hatarakimasu.','আটটা থেকে চারটা পর্যন্ত কাজ করি।'],['10じから 6じまで はたらきます。','Juu-ji kara roku-ji made hatarakimasu.','দশটা থেকে ছয়টা পর্যন্ত কাজ করি।'],['7じから 3じまで はたらきます。','Shichi-ji kara san-ji made hatarakimasu.','সাতটা থেকে তিনটা পর্যন্ত কাজ করি।'],['9じから 6じまで はたらきます。','Ku-ji kara roku-ji made hatarakimasu.','নয়টা থেকে ছয়টা পর্যন্ত কাজ করি।'],['8じから 5じまで はたらきます。','Hachi-ji kara go-ji made hatarakimasu.','আটটা থেকে পাঁচটা পর্যন্ত কাজ করি।'],['10じから 7じまで はたらきます。','Juu-ji kara shichi-ji made hatarakimasu.','দশটা থেকে সাতটা পর্যন্ত কাজ করি।'],['6じから 2じまで はたらきます。','Roku-ji kara ni-ji made hatarakimasu.','ছয়টা থেকে দুইটা পর্যন্ত কাজ করি।'],['9じから 4じまで はたらきます。','Ku-ji kara yo-ji made hatarakimasu.','নয়টা থেকে চারটা পর্যন্ত কাজ করি।'],['8じから 3じまで はたらきます。','Hachi-ji kara san-ji made hatarakimasu.','আটটা থেকে তিনটা পর্যন্ত কাজ করি。']],
+ '5-5': [
+ ['このバスは とうきょうへ いきますよ。','Kono basu wa Toukyou e ikimasu yo.','এই বাস টোকিও যায়—জেনে রাখুন।'],['このバスは おおさかへ いきますよ。','Kono basu wa Oosaka e ikimasu yo.','এই বাস ওসাকা যায়—জেনে রাখুন।'],['このバスは きょうとへ いきますよ。','Kono basu wa Kyouto e ikimasu yo.','এই বাস কিয়োটো যায়—জেনে রাখুন।'],['このバスは なごやへ いきますよ。','Kono basu wa Nagoya e ikimasu yo.','এই বাস নাগোয়া যায়—জেনে রাখুন।'],['このバスは こうべへ いきますよ。','Kono basu wa Koube e ikimasu yo.','এই বাস কোবে যায়—জেনে রাখুন।'],['このバスは ふくおかへ いきますよ。','Kono basu wa Fukuoka e ikimasu yo.','এই বাস ফুকুওকা যায়—জেনে রাখুন।'],['このバスは さっぽろへ いきますよ。','Kono basu wa Sapporo e ikimasu yo.','এই বাস সাপ্পোরো যায়—জেনে রাখুন।'],['このバスは ひろしまへ いきますよ。','Kono basu wa Hiroshima e ikimasu yo.','এই বাস হিরোশিমা যায়—জেনে রাখুন।'],['このバスは せんだいへ いきますよ。','Kono basu wa Sendai e ikimasu yo.','এই বাস সেনদাই যায়—জেনে রাখুন।'],['このバスは よこはまへ いきますよ。','Kono basu wa Yokohama e ikimasu yo.','এই বাস ইয়োকোহামা যায়—জেনে রাখুন।']],
+ '8-2': [
+ ['このまちは しずかです。','Kono machi wa shizuka desu.','এই শহরটি শান্ত।'],['このまちは にぎやかです。','Kono machi wa nigiyaka desu.','এই শহরটি জমজমাট।'],['このまちは べんりです。','Kono machi wa benri desu.','এই শহরটি সুবিধাজনক।'],['このまちは ゆうめいです。','Kono machi wa yuumei desu.','এই শহরটি বিখ্যাত।'],['このまちは きれいです。','Kono machi wa kirei desu.','এই শহরটি সুন্দর/পরিষ্কার।'],['このえきは べんりです。','Kono eki wa benri desu.','এই স্টেশনটি সুবিধাজনক।'],['このへやは しずかです。','Kono heya wa shizuka desu.','এই ঘরটি শান্ত।'],['このへやは きれいです。','Kono heya wa kirei desu.','এই ঘরটি পরিষ্কার।'],['このホテルは べんりです。','Kono hoteru wa benri desu.','এই হোটেলটি সুবিধাজনক।'],['このとしょかんは しずかです。','Kono toshokan wa shizuka desu.','এই লাইব্রেরিটি শান্ত।']],
+ '8-3': [
+ ['このまちは にぎやかじゃありません。','Kono machi wa nigiyaka ja arimasen.','এই শহরটি জমজমাট নয়।'],['このまちは しずかじゃありません。','Kono machi wa shizuka ja arimasen.','এই শহরটি শান্ত নয়।'],['このまちは べんりじゃありません。','Kono machi wa benri ja arimasen.','এই শহরটি সুবিধাজনক নয়।'],['このまちは ゆうめいじゃありません。','Kono machi wa yuumei ja arimasen.','এই শহরটি বিখ্যাত নয়।'],['このまちは きれいじゃありません。','Kono machi wa kirei ja arimasen.','এই শহরটি সুন্দর/পরিষ্কার নয়।'],['このへやは しずかじゃありません。','Kono heya wa shizuka ja arimasen.','এই ঘরটি শান্ত নয়।'],['このへやは きれいじゃありません。','Kono heya wa kirei ja arimasen.','এই ঘরটি পরিষ্কার নয়।'],['このホテルは べんりじゃありません。','Kono hoteru wa benri ja arimasen.','এই হোটেলটি সুবিধাজনক নয়।'],['このとしょかんは しずかじゃありません。','Kono toshokan wa shizuka ja arimasen.','এই লাইব্রেরিটি শান্ত নয়।'],['このレストランは ゆうめいじゃありません。','Kono resutoran wa yuumei ja arimasen.','এই রেস্তোরাঁটি বিখ্যাত নয়。']],
+ '8-6': [
+ ['このレストランは おいしいですが、たかいです。','Kono resutoran wa oishii desu ga, takai desu.','এই রেস্তোরাঁর খাবার সুস্বাদু, কিন্তু দামি।'],['このレストランは おいしいですが、やすいです。','Kono resutoran wa oishii desu ga, yasui desu.','এই রেস্তোরাঁর খাবার সুস্বাদু, কিন্তু সস্তা।'],['このレストランは からいですが、たかいです。','Kono resutoran wa karai desu ga, takai desu.','এই রেস্তোরাঁর খাবার ঝাল, কিন্তু দামি।'],['このレストランは からいですが、やすいです。','Kono resutoran wa karai desu ga, yasui desu.','এই রেস্তোরাঁর খাবার ঝাল, কিন্তু সস্তা।'],['このレストランは あまいですが、たかいです。','Kono resutoran wa amai desu ga, takai desu.','এই রেস্তোরাঁর খাবার মিষ্টি, কিন্তু দামি।'],['このレストランは あまいですが、やすいです。','Kono resutoran wa amai desu ga, yasui desu.','এই রেস্তোরাঁর খাবার মিষ্টি, কিন্তু সস্তা।'],['このレストランは おいしいですが、ふるいです。','Kono resutoran wa oishii desu ga, furui desu.','এই রেস্তোরাঁর খাবার সুস্বাদু, কিন্তু রেস্তোরাঁটি পুরোনো।'],['このレストランは おいしいですが、せまいです。','Kono resutoran wa oishii desu ga, semai desu.','এই রেস্তোরাঁর খাবার সুস্বাদু, কিন্তু জায়গাটি ছোট।'],['このレストランは おいしいですが、こんでいます。','Kono resutoran wa oishii desu ga, konde imasu.','এই রেস্তোরাঁর খাবার সুস্বাদু, কিন্তু ভিড় আছে।'],['このレストランは おいしいですが、とおいです。','Kono resutoran wa oishii desu ga, tooi desu.','এই রেস্তোরাঁর খাবার সুস্বাদু, কিন্তু দূরে।']],
+ '9-5': [
+ ['おさけは あまり のみません。','Osake wa amari nomimasen.','অ্যালকোহল খুব একটা পান করি না।'],['コーヒーは あまり のみません。','Koohii wa amari nomimasen.','কফি খুব একটা পান করি না।'],['おちゃは あまり のみません。','Ocha wa amari nomimasen.','চা খুব একটা পান করি না।'],['みずは あまり のみません。','Mizu wa amari nomimasen.','পানি খুব একটা পান করি না।'],['ジュースは あまり のみません。','Juusu wa amari nomimasen.','জুস খুব একটা পান করি না।'],['ぎゅうにゅうは あまり のみません。','Gyuunyuu wa amari nomimasen.','দুধ খুব একটা পান করি না।'],['こうちゃは あまり のみません。','Koucha wa amari nomimasen.','কালো চা খুব একটা পান করি না।'],['ミルクティーは あまり のみません。','Miruku tii wa amari nomimasen.','মিল্ক টি খুব একটা পান করি না।'],['スポーツドリンクは あまり のみません。','Supootsu dorinku wa amari nomimasen.','স্পোর্টস ড্রিংক খুব একটা পান করি না।'],['コーラは あまり のみません。','Koora wa amari nomimasen.','কোলা খুব একটা পান করি না。']],
+ '10-5': [
+ ['れいぞうこのなかに なにが ありますか。','Reizouko no naka ni nani ga arimasu ka.','ফ্রিজের ভেতরে কী আছে?'],['はこのなかに なにが ありますか。','Hako no naka ni nani ga arimasu ka.','বাক্সের ভেতরে কী আছে?'],['かばんのなかに なにが ありますか。','Kaban no naka ni nani ga arimasu ka.','ব্যাগের ভেতরে কী আছে?'],['つくえのうえに なにが ありますか。','Tsukue no ue ni nani ga arimasu ka.','টেবিলের উপরে কী আছে?'],['つくえのしたに なにが ありますか。','Tsukue no shita ni nani ga arimasu ka.','টেবিলের নিচে কী আছে?'],['へやのなかに なにが ありますか。','Heya no naka ni nani ga arimasu ka.','ঘরের ভেতরে কী আছে?'],['きょうしつに なにが ありますか。','Kyoushitsu ni nani ga arimasu ka.','শ্রেণিকক্ষে কী আছে?'],['としょかんに なにが ありますか。','Toshokan ni nani ga arimasu ka.','লাইব্রেরিতে কী আছে?'],['ポケットのなかに なにが ありますか。','Poketto no naka ni nani ga arimasu ka.','পকেটের ভেতরে কী আছে?'],['ひきだしのなかに なにが ありますか。','Hikidashi no naka ni nani ga arimasu ka.','ড্রয়ারের ভেতরে কী আছে?']]
+});
+
+Object.assign(guideCuratedVariantSets, {
+ '1-0': [
+ ['わたしは シルジョです。','Watashi wa Sirjo desu.','আমি সিরজো।'],['わたしは たなかです。','Watashi wa Tanaka desu.','আমি তানাকা।'],['わたしは やまだです。','Watashi wa Yamada desu.','আমি ইয়ামাদা।'],['わたしは ミラーです。','Watashi wa Miraa desu.','আমি মিলার।'],['わたしは キムラです。','Watashi wa Kimura desu.','আমি কিমুরা।'],['わたしは サトウです。','Watashi wa Satou desu.','আমি সাতো।'],['わたしは マリアです。','Watashi wa Maria desu.','আমি মারিয়া।'],['わたしは スミスです。','Watashi wa Sumisu desu.','আমি স্মিথ।'],['わたしは ワンです。','Watashi wa Wan desu.','আমি ওয়ান।'],['わたしは いとうです。','Watashi wa Itou desu.','আমি ইতো।']],
+ '2-5': [
+ ['ミラーさんの かばんは どれですか。','Miraa-san no kaban wa dore desu ka.','মিলার-সানের ব্যাগ কোনটি?'],['たなかさんの ほんは どれですか。','Tanaka-san no hon wa dore desu ka.','তানাকা-সানের বই কোনটি?'],['やまださんの じしょは どれですか。','Yamada-san no jisho wa dore desu ka.','ইয়ামাদা-সানের অভিধান কোনটি?'],['キムラさんの かさは どれですか。','Kimura-san no kasa wa dore desu ka.','কিমুরা-সানের ছাতা কোনটি?'],['サトウさんの ノートは どれですか。','Satou-san no nooto wa dore desu ka.','সাতো-সানের নোটবুক কোনটি?'],['マリアさんの とけいは どれですか。','Maria-san no tokei wa dore desu ka.','মারিয়া-সানের ঘড়ি কোনটি?'],['スミスさんの ざっしは どれですか。','Sumisu-san no zasshi wa dore desu ka.','স্মিথ-সানের ম্যাগাজিন কোনটি?'],['ワンさんの しんぶんは どれですか。','Wan-san no shinbun wa dore desu ka.','ওয়ান-সানের সংবাদপত্র কোনটি?'],['いとうさんの えんぴつは どれですか。','Itou-san no enpitsu wa dore desu ka.','ইতো-সানের পেন্সিল কোনটি?'],['すずきさんの カメラは どれですか。','Suzuki-san no kamera wa dore desu ka.','সুজুকি-সানের ক্যামেরা কোনটি?']]
+});
+
+Object.assign(guideCuratedVariantSets, {
+ '1-0': [
+ ['わたしは シルジョです。','Watashi wa Sirjo desu.','আমি সিরজো।'],['わたしは たなかです。','Watashi wa Tanaka desu.','আমি তানাকা।'],['わたしは やまだです。','Watashi wa Yamada desu.','আমি ইয়ামাদা।'],['わたしは ミラーです。','Watashi wa Miraa desu.','আমি মিলার।'],['わたしは キムラです。','Watashi wa Kimura desu.','আমি কিমুরা।'],['わたしは サトウです。','Watashi wa Satou desu.','আমি সাতো।'],['わたしは マリアです。','Watashi wa Maria desu.','আমি মারিয়া।'],['わたしは スミスです。','Watashi wa Sumisu desu.','আমি স্মিথ।'],['わたしは ワンです。','Watashi wa Wan desu.','আমি ওয়ান।'],['わたしは いとうです。','Watashi wa Itou desu.','আমি ইতো।']],
+ '2-5': [
+ ['ミラーさんの かばんは どれですか。','Miraa-san no kaban wa dore desu ka.','মিলার-সানের ব্যাগ কোনটি?'],['たなかさんの ほんは どれですか。','Tanaka-san no hon wa dore desu ka.','তানাকা-সানের বই কোনটি?'],['やまださんの じしょは どれですか。','Yamada-san no jisho wa dore desu ka.','ইয়ামাদা-সানের অভিধান কোনটি?'],['キムラさんの かさは どれですか。','Kimura-san no kasa wa dore desu ka.','কিমুরা-সানের ছাতা কোনটি?'],['サトウさんの ノートは どれですか。','Satou-san no nooto wa dore desu ka.','সাতো-সানের নোটবুক কোনটি?'],['マリアさんの とけいは どれですか。','Maria-san no tokei wa dore desu ka.','মারিয়া-সানের ঘড়ি কোনটি?'],['スミスさんの ざっしは どれですか。','Sumisu-san no zasshi wa dore desu ka.','স্মিথ-সানের ম্যাগাজিন কোনটি?'],['ワンさんの しんぶんは どれですか。','Wan-san no shinbun wa dore desu ka.','ওয়ান-সানের সংবাদপত্র কোনটি?'],['いとうさんの えんぴつは どれですか。','Itou-san no enpitsu wa dore desu ka.','ইতো-সানের পেন্সিল কোনটি?'],['すずきさんの カメラは どれですか。','Suzuki-san no kamera wa dore desu ka.','সুজুকি-সানের ক্যামেরা কোনটি?']]
+});
+
+Object.assign(guideCuratedVariantSets, {
+ '5-2': [
+ ['ともだちと にほんへ いきます。','Tomodachi to Nihon e ikimasu.','বন্ধুর সঙ্গে জাপানে যাই।'],['かぞくと にほんへ いきます。','Kazoku to Nihon e ikimasu.','পরিবারের সঙ্গে জাপানে যাই।'],['せんせいと にほんへ いきます。','Sensei to Nihon e ikimasu.','শিক্ষকের সঙ্গে জাপানে যাই।'],['きょうだいと にほんへ いきます。','Kyoudai to Nihon e ikimasu.','ভাইবোনের সঙ্গে জাপানে যাই।'],['りょうしんと にほんへ いきます。','Ryoushin to Nihon e ikimasu.','বাবা-মায়ের সঙ্গে জাপানে যাই।'],['クラスメートと にほんへ いきます。','Kurasumeeto to Nihon e ikimasu.','সহপাঠীর সঙ্গে জাপানে যাই।'],['せんぱいと にほんへ いきます。','Senpai to Nihon e ikimasu.','সিনিয়রের সঙ্গে জাপানে যাই।'],['こうはいと にほんへ いきます。','Kouhai to Nihon e ikimasu.','জুনিয়রের সঙ্গে জাপানে যাই।'],['いとうさんと にほんへ いきます。','Itou-san to Nihon e ikimasu.','ইতো-সানের সঙ্গে জাপানে যাই।'],['すずきさんと にほんへ いきます。','Suzuki-san to Nihon e ikimasu.','সুজুকি-সানের সঙ্গে জাপানে যাই।']],
+ '9-6': [
+ ['じかんが ありませんから、テレビを みません。','Jikan ga arimasen kara, terebi o mimasen.','সময় নেই বলে টিভি দেখি না।'],['おかねが ありませんから、ほんを かいません。','Okane ga arimasen kara, hon o kaimasen.','টাকা নেই বলে বই কিনি না।'],['いそがしいですから、えいがを みません。','Isogashii desu kara, eiga o mimasen.','ব্যস্ত বলে সিনেমা দেখি না।'],['あめですから、そとへ いきません。','Ame desu kara, soto e ikimasen.','বৃষ্টি হচ্ছে বলে বাইরে যাই না।'],['びょうきですから、がっこうへ いきません。','Byouki desu kara, gakkou e ikimasen.','অসুস্থ বলে স্কুলে যাই না।'],['つかれましたから、はやく ねます。','Tsukaremashita kara, hayaku nemasu.','ক্লান্ত বলে তাড়াতাড়ি ঘুমাই।'],['しごとが ありますから、やすみません。','Shigoto ga arimasu kara, yasumimasen.','কাজ আছে বলে বিশ্রাম নিই না।'],['ようじが ありますから、はやく かえります。','Youji ga arimasu kara, hayaku kaerimasu.','কাজ আছে বলে তাড়াতাড়ি বাড়ি ফিরি।'],['おなかが すきましたから、ごはんを たべます。','Onaka ga sukimashita kara, gohan o tabemasu.','ক্ষুধা লেগেছে বলে ভাত খাই।'],['にほんごを べんきょうしますから、テレビを みません。','Nihongo o benkyou shimasu kara, terebi o mimasen.','জাপানি পড়াশোনা করি বলে টিভি দেখি না।']]
+});
+
+Object.assign(guideCuratedVariantSets, {
+ '4-3': [
+ ['きのう はたらきました。','Kinou hatarakimashita.','গতকাল কাজ করেছি।'],['おととい はたらきました。','Ototoi hatarakimashita.','পরশু কাজ করেছি।'],['せんしゅう はたらきました。','Senshuu hatarakimashita.','গত সপ্তাহে কাজ করেছি।'],['げつようび はたらきました。','Getsuyoubi hatarakimashita.','সোমবার কাজ করেছি।'],['かようび はたらきました。','Kayoubi hatarakimashita.','মঙ্গলবার কাজ করেছি।'],['きのう べんきょうしました。','Kinou benkyou shimashita.','গতকাল পড়াশোনা করেছি।'],['おととい べんきょうしました。','Ototoi benkyou shimashita.','পরশু পড়াশোনা করেছি।'],['せんしゅう べんきょうしました。','Senshuu benkyou shimashita.','গত সপ্তাহে পড়াশোনা করেছি।'],['きのう やすみました。','Kinou yasumimashita.','গতকাল বিশ্রাম নিয়েছি।'],['おととい やすみました。','Ototoi yasumimashita.','পরশু বিশ্রাম নিয়েছি。']]
+});
+
+Object.assign(guideCuratedVariantSets, {
+ '1-2': [
+ ['ミラーさんは がくせいですか。','Miraa-san wa gakusei desu ka.','মিলার-সান কি ছাত্র?'],['たなかさんは せんせいですか。','Tanaka-san wa sensei desu ka.','তানাকা-সান কি শিক্ষক?'],['やまださんは かいしゃいんですか。','Yamada-san wa kaishain desu ka.','ইয়ামাদা-সান কি কোম্পানির কর্মচারী?'],['キムラさんは いしゃですか。','Kimura-san wa isha desu ka.','কিমুরা-সান কি ডাক্তার?'],['サトウさんは ぎんこういんですか。','Satou-san wa ginkouin desu ka.','সাতো-সান কি ব্যাংক কর্মকর্তা?'],['マリアさんは エンジニアですか。','Maria-san wa enjinia desu ka.','মারিয়া-সান কি ইঞ্জিনিয়ার?'],['スミスさんは りゅうがくせいですか。','Sumisu-san wa ryuugakusei desu ka.','স্মিথ-সান কি বিদেশি শিক্ষার্থী?'],['ワンさんは こうこうせいですか。','Wan-san wa koukousei desu ka.','ওয়ান-সান কি হাইস্কুলের শিক্ষার্থী?'],['いとうさんは てんいんですか。','Itou-san wa tenin desu ka.','ইতো-সান কি দোকানের কর্মচারী?'],['すずきさんは けんきゅうしゃですか。','Suzuki-san wa kenkyuusha desu ka.','সুজুকি-সান কি গবেষক?']],
+ '1-4': [
+ ['これは わたしの ほんです。','Kore wa watashi no hon desu.','এটি আমার বই।'],['これは わたしの じしょです。','Kore wa watashi no jisho desu.','এটি আমার অভিধান।'],['これは わたしの ざっしです。','Kore wa watashi no zasshi desu.','এটি আমার ম্যাগাজিন।'],['これは わたしの しんぶんです。','Kore wa watashi no shinbun desu.','এটি আমার সংবাদপত্র।'],['これは わたしの ノートです。','Kore wa watashi no nooto desu.','এটি আমার নোটবুক।'],['これは わたしの かばんです。','Kore wa watashi no kaban desu.','এটি আমার ব্যাগ।'],['これは わたしの かさです。','Kore wa watashi no kasa desu.','এটি আমার ছাতা।'],['これは わたしの とけいです。','Kore wa watashi no tokei desu.','এটি আমার ঘড়ি।'],['これは わたしの えんぴつです。','Kore wa watashi no enpitsu desu.','এটি আমার পেন্সিল।'],['これは わたしの カメラです。','Kore wa watashi no kamera desu.','এটি আমার ক্যামেরা।']],
+ '2-1': [
+ ['このほんは たなかさんのです。','Kono hon wa Tanaka-san no desu.','এই বইটি তানাকা-সানের।'],['そのじしょは やまださんのです。','Sono jisho wa Yamada-san no desu.','সেই অভিধানটি ইয়ামাদা-সানের।'],['あのかばんは ミラーさんのです。','Ano kaban wa Miraa-san no desu.','ওই ব্যাগটি মিলার-সানের।'],['このかさは キムラさんのです。','Kono kasa wa Kimura-san no desu.','এই ছাতাটি কিমুরা-সানের।'],['そのノートは サトウさんのです。','Sono nooto wa Satou-san no desu.','সেই নোটবুকটি সাতো-সানের।'],['あのとけいは マリアさんのです。','Ano tokei wa Maria-san no desu.','ওই ঘড়িটি মারিয়া-সানের।'],['このざっしは スミスさんのです。','Kono zasshi wa Sumisu-san no desu.','এই ম্যাগাজিনটি স্মিথ-সানের।'],['そのしんぶんは ワンさんのです。','Sono shinbun wa Wan-san no desu.','সেই সংবাদপত্রটি ওয়ান-সানের।'],['あのえんぴつは いとうさんのです。','Ano enpitsu wa Itou-san no desu.','ওই পেন্সিলটি ইতো-সানের।'],['このカメラは すずきさんのです。','Kono kamera wa Suzuki-san no desu.','এই ক্যামেরাটি সুজুকি-সানের।']],
+ '7-2': [
+ ['きむらさんに はなを あげました。','Kimura-san ni hana o agemashita.','কিমুরা-সানকে ফুল দিয়েছি।'],['やまださんに はなを あげました。','Yamada-san ni hana o agemashita.','ইয়ামাদা-সানকে ফুল দিয়েছি।'],['たなかさんに はなを あげました。','Tanaka-san ni hana o agemashita.','তানাকা-সানকে ফুল দিয়েছি।'],['ミラーさんに はなを あげました。','Miraa-san ni hana o agemashita.','মিলার-সানকে ফুল দিয়েছি।'],['サトウさんに はなを あげました。','Satou-san ni hana o agemashita.','সাতো-সানকে ফুল দিয়েছি।'],['マリアさんに はなを あげました。','Maria-san ni hana o agemashita.','মারিয়া-সানকে ফুল দিয়েছি।'],['スミスさんに はなを あげました。','Sumisu-san ni hana o agemashita.','স্মিথ-সানকে ফুল দিয়েছি।'],['ワンさんに はなを あげました。','Wan-san ni hana o agemashita.','ওয়ান-সানকে ফুল দিয়েছি।'],['いとうさんに はなを あげました。','Itou-san ni hana o agemashita.','ইতো-সানকে ফুল দিয়েছি।'],['すずきさんに はなを あげました。','Suzuki-san ni hana o agemashita.','সুজুকি-সানকে ফুল দিয়েছি。']],
+ '10-1': [
+ ['たなかさんのへやに つくえが あります。','Tanaka-san no heya ni tsukue ga arimasu.','তানাকা-সানের ঘরে একটি টেবিল আছে।'],['やまださんのへやに いすが あります。','Yamada-san no heya ni isu ga arimasu.','ইয়ামাদা-সানের ঘরে একটি চেয়ার আছে।'],['ミラーさんのへやに テレビが あります。','Miraa-san no heya ni terebi ga arimasu.','মিলার-সানের ঘরে একটি টেলিভিশন আছে।'],['キムラさんのへやに ほんが あります。','Kimura-san no heya ni hon ga arimasu.','কিমুরা-সানের ঘরে একটি বই আছে।'],['サトウさんのへやに ベッドが あります。','Satou-san no heya ni beddo ga arimasu.','সাতো-সানের ঘরে একটি বিছানা আছে।'],['マリアさんのへやに かばんが あります。','Maria-san no heya ni kaban ga arimasu.','মারিয়া-সানের ঘরে একটি ব্যাগ আছে।'],['スミスさんのへやに じしょが あります。','Sumisu-san no heya ni jisho ga arimasu.','স্মিথ-সানের ঘরে একটি অভিধান আছে।'],['ワンさんのへやに ノートが あります。','Wan-san no heya ni nooto ga arimasu.','ওয়ান-সানের ঘরে একটি নোটবুক আছে।'],['いとうさんのへやに れいぞうこが あります。','Itou-san no heya ni reizouko ga arimasu.','ইতো-সানের ঘরে একটি ফ্রিজ আছে।'],['すずきさんのへやに カメラが あります。','Suzuki-san no heya ni kamera ga arimasu.','সুজুকি-সানের ঘরে একটি ক্যামেরা আছে।']]
+});
+
+const guideGeneratedHistory = window.guideGeneratedHistory || (window.guideGeneratedHistory = {});
+function replaceAlignedTriple(sentence,romaji,bengali,from,to){
+ const escapeRegExp=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const replaceJa=(text,a,b)=>text.split(a).join(b);
+ const replaceRom=(text,a,b)=>text.replace(new RegExp(escapeRegExp(a),'ig',),m=>m[0]===m[0].toUpperCase()?b.charAt(0).toUpperCase()+b.slice(1):b);
+ return [replaceJa(sentence,from[0],to[0]),replaceRom(romaji,from[1],to[1]),bengali.split(from[2]).join(to[2])];
+}
+function shuffleGuideArray(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+function buildAlignedGuideVariant(rule,key){
+ const curated=guideCuratedVariantSets[key];if(curated&&curated.length){return curated[Math.floor(Math.random()*curated.length)].slice();}
+ let triple=[String(rule[3]||'').trim(),String(rule[4]||'').trim(),String(rule[5]||'').trim()];
+ const applied=new Set();
+ // Choose only a replacement whose source appears in all three versions, so meaning and pronunciation stay aligned.
+ const title=String(rule[0]||''),pattern=String(rule[1]||'');
+ const eligible=guideSafeVariantGroups.filter(group=>{
+   if(group.kind==='interest'&&!/পছন্দ|অপছন্দ/.test(title))return false;
+   if(group.kind==='object'&&(/N を V|を V|Vます|Vません|Vました|なにを/.test(pattern)||/N を V|কাজের object|কাজের স্থান/.test(title)))return false;
+   if(group.kind==='tools'&&!(/উপকরণ বা মাধ্যম/.test(title)))return false;
+   if(group.kind==='vehicle'&&!/যানবাহনে/.test(title))return false;
+   if(group.kind==='verb-plain-polite'&&key!=='4-1')return false;
+   if(group.kind==='verb-negative'&&key!=='4-2')return false;
+   if(group.kind==='verb-past'&&key!=='4-3')return false;
+   if(group.kind==='reason'&&key!=='9-7')return false;
+   if(group.kind==='country-life'&&key!=='8-7')return false;
+   if(group.kind==='role'&&key==='1-6')return false;
+   if(group.kind==='food'&&!(/কাজের object|ইতিমধ্যে সম্পন্ন|উপকরণ বা মাধ্যম/.test(title)||/あげます|もらいます/.test(pattern)))return false;
+   if(group.kind==='adjective-i'&&!/い-adjective|Adjective \+ noun/.test(title))return false;
+   if(group.kind==='adjective-na'&&!/な-adjective|Adjective \+ noun/.test(title))return false;
+   if(group.kind==='role'&&!/পরিচয়|না বলা|প্রশ্ন|‘এছাড়াও|かします|じょうず|へた|Adjective \+ noun/.test(title))return false;
+   if(group.kind==='country-life'&&!/কেমন/.test(title))return false;
+   if(group.kind==='meal'&&!/ইতিমধ্যে সম্পন্ন/.test(title))return false;
+   if(group.kind==='days'&&!/কোন বার|নির্দিষ্ট সময়ে|না করা|অতীত|কখন|কী করবেন/.test(title))return false;
+   return true;
+ }).map(group=>({group,source:group.items.find(item=>triple[0].includes(item[0])&&new RegExp(item[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i').test(triple[1])&&triple[2].includes(item[2]))})).filter(x=>x.source);
+ shuffleGuideArray(eligible);
+ const substitutions=eligible.slice(0,Math.min(2,eligible.length));
+ substitutions.forEach(({group,source})=>{
+   const options=shuffleGuideArray(group.items.filter(item=>item!==source && !triple[0].includes(item[0])));
+   const target=options.find(item=>!triple[0].includes(item[0]));
+   if(target){triple=replaceAlignedTriple(...triple,source,target);applied.add(group.kind);}
+ });
+ return triple;
+}
+function renderGeneratedSentence(item,i){return `<li class="generated-sentence"><span class="sentence-number">${i+1}</span><div class="sentence-content"><div class="generated-japanese-line"><div class="generated-japanese">${guideEscape(item[0])}</div><button type="button" class="sentence-tts" data-speak-guide="${guideEscape(item[0])}" aria-label="Play Japanese sentence ${i+1}" title="এই বাক্যের জাপানি উচ্চারণ শুনুন">🔊</button></div><div class="generated-romaji"><span>ROMAJI</span>${guideEscape(item[1])}</div><div class="generated-bengali"><span>বাংলা অর্থ</span>${guideEscape(item[2])}</div></div></li>`;}
+function generateRuleSentences(key){
+ const [lessonNo,ruleNo]=key.split('-').map(Number);
+ const rule=grammarGuideData.find(x=>x.lesson===lessonNo)?.rules[ruleNo];
+ const list=document.querySelector(`[data-generated-sentences="${key}"]`);
+ if(!rule||!list)return;
+ let seen=guideGeneratedHistory[key]||(guideGeneratedHistory[key]=[]);
+ const batch=new Map(),usedNames=new Set();let attempts=0;
+ const nameKey=sentence=>{const m=sentence.match(/たなかさん|やまださん|ミラーさん|キムラさん|きむらさん|サトウさん|マリアさん|スミスさん|ワンさん|いとうさん|すずきさん/);if(!m)return '';const v=m[0];return v==='きむらさん'?'キムラさん':v;};
+ while(batch.size<10&&attempts<1600){
+   const item=buildAlignedGuideVariant(rule,key);attempts++;
+   const normalized=item[0].replace(/\s+/g,' ').trim(),person=nameKey(normalized);
+   if(normalized && !batch.has(normalized) && !seen.includes(normalized) && (!person||!usedNames.has(person))){batch.set(normalized,item);if(person)usedNames.add(person);}
+ }
+ // When every unseen safe variant has been used, start a fresh randomized round instead of showing fewer than 10.
+ if(batch.size<10 && seen.length){batch.clear();usedNames.clear();seen=[];guideGeneratedHistory[key]=seen;attempts=0;
+   while(batch.size<10&&attempts<3200){const item=buildAlignedGuideVariant(rule,key);attempts++;const normalized=item[0].replace(/\s+/g,' ').trim(),person=nameKey(normalized);if(normalized&&!batch.has(normalized)&&(!person||!usedNames.has(person))){batch.set(normalized,item);if(person)usedNames.add(person);}}
+ }
+ // The base example is a last-resort fallback, never duplicated within the visible set.
+ if(batch.size<10){
+   const base=[String(rule[3]||'').trim(),String(rule[4]||'').trim(),String(rule[5]||'').trim()];
+   if(base[0]&&!batch.has(base[0])&&!seen.includes(base[0]))batch.set(base[0],base);
+ }
+ const items=[...batch.values()].slice(0,10);
+ if(items.length<10){
+   list.innerHTML=`<li class="generated-placeholder">এই Rule-এর জন্য ১০টি আলাদা, অর্থপূর্ণ উদাহরণ তৈরি করতে আরও যাচাইকৃত sentence দরকার। আপাতত ${items.length}টি নির্ভরযোগ্য উদাহরণ দেখানো হলো—ভুল বাক্য দিয়ে ১০টি পূরণ করা হয়নি।</li>`+items.map((item,i)=>renderGeneratedSentence(item,i)).join('');
+ }else{
+   list.innerHTML=items.map((item,i)=>renderGeneratedSentence(item,i)).join('');
+ }
+ guideGeneratedHistory[key]=[...seen,...items.map(x=>x[0])].slice(-100);
+ const button=document.querySelector(`[data-generate-sentences="${key}"]`);
+ if(button){button.innerHTML='✓ ১০টি Sentence তৈরি হয়েছে · আবার তৈরি করো';button.classList.add('generated');}
+}
+function openGrammarGuide(){renderGrammarGuide();showScreen('grammar-guide-screen');vibrate('navigate')}
+const lessonSelect=$('lesson-select'),lessonAll=$('lesson-all'),lessonChecks=[...document.querySelectorAll('.lesson-check')],lessonSummary=$('lesson-picker-summary');
+const lessonPicker=$('lesson-picker'),lessonPickerHead=lessonPicker.querySelector('.lesson-picker-head'),lessonPickerOptions=$('lesson-picker-options');
+lessonPickerHead.setAttribute('role','button');lessonPickerHead.setAttribute('tabindex','0');lessonPickerHead.setAttribute('aria-expanded','false');lessonPickerHead.setAttribute('aria-controls','lesson-picker-options');
+function toggleLessonPicker(force){const open=typeof force==='boolean'?force:lessonPickerOptions.hidden;lessonPickerOptions.hidden=!open;lessonPicker.classList.toggle('open',open);lessonPickerHead.setAttribute('aria-expanded',String(open));}
+lessonPickerHead.addEventListener('click',()=>toggleLessonPicker());lessonPickerHead.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleLessonPicker();}});
+function syncLessonPicker(values){const all=!values||!values.length||values.includes('all');lessonAll.checked=all;lessonChecks.forEach(c=>c.checked=!all&&values.includes(c.value));[...lessonSelect.options].forEach(o=>o.selected=all?o.value==='all':values.includes(o.value));const chosen=lessonChecks.filter(c=>c.checked).map(c=>c.value);lessonSummary.textContent=all?'All lessons · 1–25':chosen.length===1?'Lesson '+chosen[0]:chosen.length+' lessons selected';}
+lessonAll.addEventListener('change',()=>syncLessonPicker(lessonAll.checked?['all']:[]));
+lessonChecks.forEach(c=>c.addEventListener('change',()=>{const chosen=lessonChecks.filter(x=>x.checked).map(x=>x.value);syncLessonPicker(chosen.length?chosen:['all']);if(chosen.length===25)syncLessonPicker(['all']);}));
+
+document.querySelectorAll('[data-mode]').forEach(btn=>btn.addEventListener('click',()=>{state.mode=btn.dataset.mode;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b===btn));const grammarMode=state.mode==='grammar';$('grammar-direction-wrap').hidden=!grammarMode;document.querySelectorAll('.lesson-check').forEach(c=>{c.disabled=false});$('question-limit').options[2].textContent=grammarMode?'All questions in selected format':'All words in selected lesson';const allLessonOption=$('lesson-select').options[0];allLessonOption.textContent=grammarMode?'All grammar lessons · 1–25':'All lessons · 1–25';[...$('lesson-select').options].forEach(o=>{if(o.value!=='all')o.disabled=false});if(grammarMode){$('lesson-all').checked=true;syncLessonPicker(['all']);}if(state.mode==='kana'){showScreen('kana-screen');renderKana()}else showScreen('home-screen');vibrate('tap')}));
+$('start-btn').addEventListener('click',()=>{state.mode=document.querySelector('[data-mode].active').dataset.mode;state.grammarDirection=$('grammar-direction').value;if(state.mode==='kana'){state.kanaRun=true;showScreen('kana-screen');renderKana()}else startQuiz()});
+function isValidSavedQuizSession(value){
+  if(!value||typeof value!=='object'||Array.isArray(value))return false;
+  if(!['jp-bn','bn-jp','hardest','grammar','kana'].includes(value.mode))return false;
+  if(!Array.isArray(value.list)||!value.list.length||!value.list.every(item=>item&&typeof item==='object'&&!Array.isArray(item)))return false;
+  const index=Number(value.index);if(!Number.isInteger(index)||index<0||index>=value.list.length)return false;
+  if(!Array.isArray(value.selectedLesson)&&typeof value.selectedLesson!=='string')return false;
+  if(!Number.isFinite(Number(value.score))||!Array.isArray(value.wrong))return false;
+  return true;
+}
+$('continue-btn').addEventListener('click',()=>{
+  const s=readStore(storageKeys.session,null);
+  if(!isValidSavedQuizSession(s)){try{localStorage.removeItem(storageKeys.session)}catch(_){}$('continue-btn').hidden=true;showToast('Saved quiz session পাওয়া যায়নি। নতুন quiz শুরু করো।');return;}
+  state.mode=s.mode;state.grammarDirection=s.grammarDirection||'particle';$('grammar-direction').value=state.grammarDirection;$('grammar-direction-wrap').hidden=state.mode!=='grammar';state.selectedLesson=Array.isArray(s.selectedLesson)?s.selectedLesson:[s.selectedLesson||'all'];syncLessonPicker(state.selectedLesson);startQuiz({restore:s});
+});
+$('quiz-home').addEventListener('click',goHome);$('results-home').addEventListener('click',goHome);$('kana-home').addEventListener('click',goHome);$('settings-home').addEventListener('click',goHome);
+$('speech-btn').addEventListener('click',()=>{const item=currentItem();if(item){if(state.mode==='grammar')speakGrammarQuestion(item);else speakJapaneseWord(item.j)}vibrate('tap')});
+$('skip-btn').addEventListener('click',()=>{if(!state.isAnswered){handleTimeout()}});
+$('retest-btn').addEventListener('click',startRetest);
+$('again-btn').addEventListener('click',()=>{speakEnglishLine('Let’s start practicing again!');if(state.kanaRun){state.mode='kana';showScreen('kana-screen');renderKana()}else startQuiz()});
+
+
+function verbRomaji(kana){
+ const base={'あ':'a','い':'i','う':'u','え':'e','お':'o','か':'ka','き':'ki','く':'ku','け':'ke','こ':'ko','さ':'sa','し':'shi','す':'su','せ':'se','そ':'so','た':'ta','ち':'chi','つ':'tsu','て':'te','と':'to','な':'na','に':'ni','ぬ':'nu','ね':'ne','の':'no','は':'ha','ひ':'hi','ふ':'fu','へ':'he','ほ':'ho','ま':'ma','み':'mi','む':'mu','め':'me','も':'mo','や':'ya','ゆ':'yu','よ':'yo','ら':'ra','り':'ri','る':'ru','れ':'re','ろ':'ro','わ':'wa','を':'o','ん':'n','が':'ga','ぎ':'gi','ぐ':'gu','げ':'ge','ご':'go','ざ':'za','じ':'ji','ず':'zu','ぜ':'ze','ぞ':'zo','だ':'da','ぢ':'ji','づ':'zu','で':'de','ど':'do','ば':'ba','び':'bi','ぶ':'bu','べ':'be','ぼ':'bo','ぱ':'pa','ぴ':'pi','ぷ':'pu','ぺ':'pe','ぽ':'po'};
+ const digraph={'きゃ':'kya','きゅ':'kyu','きょ':'kyo','しゃ':'sha','しゅ':'shu','しょ':'sho','ちゃ':'cha','ちゅ':'chu','ちょ':'cho','にゃ':'nya','にゅ':'nyu','にょ':'nyo','ひゃ':'hya','ひゅ':'hyu','ひょ':'hyo','みゃ':'mya','みゅ':'myu','みょ':'myo','りゃ':'rya','りゅ':'ryu','りょ':'ryo','ぎゃ':'gya','ぎゅ':'gyu','ぎょ':'gyo','じゃ':'ja','じゅ':'ju','じょ':'jo','びゃ':'bya','びゅ':'byu','びょ':'byo','ぴゃ':'pya','ぴゅ':'pyu','ぴょ':'pyo'};
+ let out='';
+ for(let i=0;i<kana.length;i++){
+  const c=kana[i];
+  if(c==='っ'){
+   const pair=kana.slice(i+1,i+3), next=kana.slice(i+1,i+2);
+   const r=digraph[pair]||base[next]||''; out+=(r&&r[0]!=='n'?r[0]:''); continue;
+  }
+  const pair=kana.slice(i,i+2);
+  if(digraph[pair]){out+=digraph[pair];i++;continue;}
+  if(c==='ん' && /[あいうえおやゆよ]/.test(kana[i+1]||'')){out+="n'";continue;}
+  out+=base[c]||c;
+ }
+ return out;
+}
+const verbRows={
+ 'う':['い','わ','え','お'],'く':['き','か','け','こ'],'ぐ':['ぎ','が','げ','ご'],'す':['し','さ','せ','そ'],
+ 'つ':['ち','た','て','と'],'ぬ':['に','な','ね','の'],'ぶ':['び','ば','べ','ぼ'],'む':['み','ま','め','も'],'る':['り','ら','れ','ろ']
+};
+function conjugateJapaneseVerb(verb,group){
+ const d=String(verb||'').trim();
+ const g=Number(group);
+ if(!d || !/[\u3041-\u3096]$/.test(d)) throw new Error('Hiragana dictionary form লিখো।');
+ const irregular=(g===3 || d.endsWith('する') || d==='くる');
+ const compoundSuru=d.endsWith('する');
+ const prefix=compoundSuru?d.slice(0,-2):'';
+ let stem='',masu='',nai='',te='',ta='',potential='',volitional='',ba='',passive='',causative='',causativePassive='',imperative='',masuStem='';
+ if(d==='ある'){
+  stem='あり';masu='あります';nai='ない';te='あって';ta='あった';potential='—';volitional='—';ba='あれば';passive='—';causative='—';causativePassive='—';imperative='—';masuStem='あり';
+ } else if(d==='する' || compoundSuru){
+  stem=prefix+'し';masu=stem+'ます';nai=stem+'ない';te=stem+'て';ta=stem+'た';potential=prefix+'できる';volitional=stem+'よう';ba=prefix+'すれば';passive=prefix+'される';causative=prefix+'させる';causativePassive=prefix+'させられる';imperative=stem+'ろ';masuStem=stem;
+ } else if(d==='くる'){
+  stem='き';masu='きます';nai='こない';te='きて';ta='きた';potential='こられる';volitional='こよう';ba='くれば';passive='こられる';causative='こさせる';causativePassive='こさせられる';imperative='こい';masuStem='き';
+ } else if(g===2){
+  if(!d.endsWith('る')) throw new Error('Group 2 verb は る で終わる必要があります。');
+  const b=d.slice(0,-1);stem=b;masu=b+'ます';nai=b+'ない';te=b+'て';ta=b+'た';potential=b+'られる';volitional=b+'よう';ba=b+'れば';passive=b+'られる';causative=b+'させる';causativePassive=b+'させられる';imperative=b+'ろ';masuStem=b;
+ } else {
+  const last=d.slice(-1),row=verbRows[last];
+  if(!row) throw new Error('Group 1 verb-এর শেষ kana চিনতে পারছি না।');
+  const b=d.slice(0,-1);
+  stem=b+row[0];masu=stem+'ます';masuStem=stem;
+  const aForm=b+row[1];nai=aForm+'ない';
+  if(last==='う') nai=b+'わない';
+  if(last==='く') {te=b+'いて';ta=b+'いた';}
+  else if(last==='ぐ'){te=b+'いで';ta=b+'いだ';}
+  else if(['う','つ','る'].includes(last)){te=b+'って';ta=b+'った';}
+  else if(['む','ぶ','ぬ'].includes(last)){te=b+'んで';ta=b+'んだ';}
+  else if(last==='す'){te=b+'して';ta=b+'した';}
+  else {te='—';ta='—';}
+  if(d==='いく'){te='いって';ta='いった';}
+  potential=b+row[2]+'る';volitional=b+row[3]+'う';ba=b+row[2]+'ば';passive=aForm+'れる';causative=aForm+'せる';causativePassive=aForm+'せられる';imperative=b+row[2];
+ }
+ if(!masuStem)masuStem=stem;
+ if(['できる','わかる','きこえる','みえる'].includes(d))potential='—（এই verb-টি নিজেই সক্ষমতা/অনুভব বোঝায়）';
+ const pastNegative=nai==='ない'?'なかった':nai.replace(/ない$/,'なかった');
+ return [
+  ['Dictionary form（辞書形）',d],['ます-form',masu],['ます negative',masu.replace(/ます$/,'ません')],['ます past',masu.replace(/ます$/,'ました')],['ます past negative',masu.replace(/ます$/,'ませんでした')],
+  ['ます-stem（連用形）',masuStem],['ない-form（plain negative）',nai],['Plain past negative',pastNegative],['て-form',te],['た-form',ta],['Potential（可能形）',potential],['Volitional（意向形）',volitional],['ば conditional（仮定形）',ba],['Passive（受身形）',passive],['Causative（使役形）',causative],['Causative-passive（使役受身）',causativePassive],['Imperative（命令形）',imperative],['Prohibitive（辞書形 + な）',d+'な'],
+  ['Vたい（want to）',masuStem+'たい'],['Vたくない',masuStem+'たくない'],['Vながら',masuStem+'ながら'],['Vたら',ta+'ら'],['Vても',te+'も'],['Vている',te==='—'?'—':te+'いる'],['Vておく',te==='—'?'—':te+'おく'],['Vてしまう',te==='—'?'—':te+'しまう'],['Vてみる',te==='—'?'—':te+'みる'],['Vてあげる',te==='—'?'—':te+'あげる'],['Vてもらう',te==='—'?'—':te+'もらう'],['Vてくれる',te==='—'?'—':te+'くれる'],['Vていく',te==='—'?'—':te+'いく'],['Vてくる',te==='—'?'—':te+'くる'],['Vてある',te==='—'?'—':te+'ある'],['Vないでください',nai+'でください'],['Vなければなりません',nai==='ない'?'—':nai.replace(/ない$/,'なければなりません')],['Vなくてもいい',nai==='ない'?'—':nai.replace(/ない$/,'なくてもいい')]
+ ];
+}
+function safeVerbText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+let activeVerbIndex=0;
+function renderVerbFormCards(rows){
+ return `<div class="verb-form-grid">${rows.map(([name,value])=>`<article class="verb-form-card"><div class="verb-form-card-copy"><span class="verb-form-name">${safeVerbText(name)}</span><strong class="verb-form-value">${safeVerbText(value)}</strong><span class="verb-form-romaji">${safeVerbText(value==='—'?'এই verb-এর জন্য প্রযোজ্য নয়':verbRomaji(value))}</span></div>${value==='—'?'':'<button type="button" class="verb-form-speak" data-verb-speak="'+safeVerbText(value)+'" aria-label="'+safeVerbText(value)+' উচ্চারণ শুনুন" title="এই form-এর Japanese উচ্চারণ শুনুন">🔊</button>'}</article>`).join('')}</div>`;
+}
+function renderVerbFormsDetail(verb,group,meta={}){
+ const rows=conjugateJapaneseVerb(verb,group);
+ const label=meta.kanji?`${meta.kanji}（${verb}）`:verb;
+ const groupName=group===1?'Group 1 · 五段':group===2?'Group 2 · 一段':'Group 3 · irregular';
+ const header=`<div class="verb-detail-head"><div><span class="verb-detail-jp">${safeVerbText(label)}</span><div class="verb-detail-meta">${safeVerbText(verbRomaji(verb))} · ${groupName} ${meta.level?`· ${safeVerbText(meta.level)} study estimate`:''}</div><div class="verb-detail-bn">${safeVerbText(meta.bn||'নিজস্ব verb')}</div></div><button class="small-btn" type="button" data-verb-speak="${safeVerbText(verb)}">🔊 Verb শুনুন</button></div><div class="verb-detail-help">প্রতিটি form-এর পাশে 🔊 চাপলে সেই Japanese রূপের উচ্চারণ শুনতে পারবে।</div>`;
+ $('verb-detail').innerHTML=header+renderVerbFormCards(rows);
+}
+function renderVerbBank(){
+ const q=($('verb-search')?.value||'').trim().toLocaleLowerCase();
+ const level=$('verb-level-filter')?.value||'all', group=$('verb-group-filter')?.value||'all';
+ const rows=verbBankData.map((v,i)=>({...v,i,romaji:verbRomaji(v.d)})).filter(v=>(level==='all'||v.level===level)&&(group==='all'||String(v.g)===group)&&(!q||[v.d,v.k,v.bn,v.romaji].some(x=>String(x).toLocaleLowerCase().includes(q))));
+ $('verb-bank-count').textContent=`${rows.length} / ${verbBankData.length}টি verb · প্রতিটি শব্দের TTS ও সব form দেখা যাবে`;
+ $('verb-bank-list').innerHTML=rows.length?`<div class="verb-bank-card-grid">${rows.map(v=>`<article class="verb-bank-card"><div class="verb-bank-card-head"><div><div class="verb-bank-kanji">${safeVerbText(v.k)}</div><div class="verb-bank-reading">${safeVerbText(v.d)}</div><div class="verb-bank-romaji">${safeVerbText(v.romaji)}</div></div><button type="button" class="verb-bank-speak" data-verb-speak="${safeVerbText(v.d)}" aria-label="${safeVerbText(v.d)} উচ্চারণ শুনুন" title="Japanese উচ্চারণ শুনুন">🔊</button></div><div class="verb-bank-meaning">${safeVerbText(v.bn)}</div><div class="verb-bank-tags"><span>Group ${v.g}</span><span>${v.level} study set*</span></div><button type="button" class="small-btn verb-open-row" data-verb-index="${v.i}">সব Verb Form দেখো →</button></article>`).join('')}</div>`:'<div class="verb-empty">এই search-এ কোনো verb পাওয়া যায়নি। বানান বা filter বদলে আবার দেখো।</div>';
+}
+function selectVerbIndex(index){
+ const v=verbBankData[index];if(!v)return;activeVerbIndex=index;
+ renderVerbFormsDetail(v.d,v.g,{kanji:v.k,bn:v.bn,level:v.level});
+}
+function initVerbStudio(){
+ if(!$('verb-bank-list'))return;
+ renderVerbBank();
+ if(verbBankData.length)selectVerbIndex(0);
+ $('verb-search').addEventListener('input',renderVerbBank);
+ $('verb-level-filter').addEventListener('change',renderVerbBank);
+ $('verb-group-filter').addEventListener('change',renderVerbBank);
+ $('verb-bank-list').addEventListener('click',e=>{const speaker=e.target.closest('[data-verb-speak]');if(speaker){speakJapaneseWord(speaker.dataset.verbSpeak);return;}const b=e.target.closest('[data-verb-index]');if(b)selectVerbIndex(Number(b.dataset.verbIndex));});
+ $('verb-detail').addEventListener('click',e=>{const b=e.target.closest('[data-verb-speak]');if(b&&typeof speakJapaneseWord==='function')speakJapaneseWord(b.dataset.verbSpeak);});
+ $('verb-custom-submit').addEventListener('click',()=>{
+  const v=$('verb-custom-input').value.trim(),g=Number($('verb-custom-group').value);
+  try{const rows=conjugateJapaneseVerb(v,g);$('verb-custom-result').innerHTML=renderVerbFormCards(rows);}catch(err){$('verb-custom-result').innerHTML=`<div class="verb-empty">${safeVerbText(err.message)}</div>`;}
+ });
+ $('verb-custom-input').addEventListener('keydown',e=>{if(e.key==='Enter')$('verb-custom-submit').click();});
+}
+
+initVerbStudio();
+$('open-grammar-guide').addEventListener('click',openGrammarGuide);$('open-verb-forms').addEventListener('click',()=>{showScreen('verb-forms-screen');vibrate('navigate')});$('verb-forms-home').addEventListener('click',goHome);$('verb-forms-bottom-home').addEventListener('click',goHome);$('open-vocabulary-reading').addEventListener('click',openVocabularyReading);$('vocabulary-reading-home').addEventListener('click',goHome);$('vocabulary-reading-bottom-home').addEventListener('click',goHome);$('vocab-reading-lesson').addEventListener('change',renderVocabularyReading);$('vocab-reading-search').addEventListener('input',renderVocabularyReading);$('grammar-guide-home').addEventListener('click',goHome);$('grammar-guide-bottom-home').addEventListener('click',goHome);$('grammar-guide-filter').addEventListener('change',renderGrammarGuide);$('grammar-guide-content').addEventListener('click',e=>{const toggle=e.target.closest('[data-lesson-toggle]');if(toggle){const wrap=$(toggle.dataset.lessonToggle);if(wrap){wrap.hidden=!wrap.hidden;toggle.textContent=wrap.hidden?'Show Rules':'Hide Rules';toggle.setAttribute('aria-expanded',String(!wrap.hidden));}vibrate('tap');return;}const speaker=e.target.closest('[data-speak-guide]');if(speaker){speakJapaneseWord(speaker.dataset.speakGuide);vibrate('tap');return;}const animate=e.target.closest('[data-animate-breakdown]');if(animate){const box=animate.closest('.grammar-breakdown');animateGrammarBreakdown(box,animate);vibrate('tap');return;}const button=e.target.closest('[data-generate-sentences]');if(button){generateRuleSentences(button.dataset.generateSentences);vibrate('tap');}});
+$('grammar-guide-search').addEventListener('input',renderGrammarGuide);
+$('grammar-guide-expand-all').addEventListener('click',()=>{document.querySelectorAll('#grammar-guide-content .guide-rules-wrap').forEach(x=>x.hidden=false);document.querySelectorAll('#grammar-guide-content [data-lesson-toggle]').forEach(x=>{x.textContent='Hide Rules';x.setAttribute('aria-expanded','true')})});
+$('grammar-guide-collapse-all').addEventListener('click',()=>{document.querySelectorAll('#grammar-guide-content .guide-rules-wrap').forEach(x=>x.hidden=true);document.querySelectorAll('#grammar-guide-content [data-lesson-toggle]').forEach(x=>{x.textContent='Show Rules';x.setAttribute('aria-expanded','false')})});
+$('settings-open').addEventListener('click',()=>{showScreen('settings-screen');renderProfile();vibrate('tap')});
+$('edit-profile').addEventListener('click',()=>openLogin(true));
+$('home-edit-profile').addEventListener('click',()=>openLogin(true));$('home-profile-picture').addEventListener('click',()=>openLogin(true));$('home-profile-picture').style.cursor='pointer';
+$('logout-btn').addEventListener('click',()=>{writeStore(authKey,false);editingProfile=false;openLogin(false);showToast('Signed out')});
+$('theme-toggle').addEventListener('click',()=>{prefs.accent=(prefs.accent+1)%accents.length;savePrefs();vibrate('tap');showToast('Accent theme changed')});
+$('sound-toggle').addEventListener('change',e=>{prefs.sound=e.target.checked;savePrefs();if(prefs.sound)playSound('tap')});
+$('vibrate-toggle').addEventListener('change',e=>{prefs.vibrate=e.target.checked;savePrefs();vibrate('tap');if(prefs.vibrate&&!('vibrate'in navigator))showToast('This browser does not support vibration.')});
+$('auto-speech-toggle').addEventListener('change',e=>{prefs.autoSpeech=e.target.checked;savePrefs()});
+$('timer-setting').addEventListener('change',e=>{prefs.timer=Number(e.target.value);savePrefs()});
+$('motion-toggle').addEventListener('change',e=>{prefs.reducedMotion=e.target.checked;savePrefs()});
+$('parallax-toggle').addEventListener('change',e=>{prefs.parallax=e.target.checked;savePrefs();if(prefs.parallax){showToast('Japanese parallax enabled ✦');window.dispatchEvent(new PointerEvent('pointermove',{clientX:window.innerWidth*.72,clientY:window.innerHeight*.35,pointerType:'mouse'}))}else showToast('Japanese wallpaper paused')});
+$('wallpaper-speed').addEventListener('change',e=>{prefs.wallpaperSpeed=e.target.value;savePrefs();showToast('Wallpaper speed: '+e.target.options[e.target.selectedIndex].text)});
+$('screen-off-reading-toggle')?.addEventListener('change',e=>{prefs.screenOffReading=e.target.checked;savePrefs();if(window.navigator.mediaSession){showToast(prefs.screenOffReading?'Screen-off reading option enabled.':'Screen-off reading option disabled.')}else if(prefs.screenOffReading){showToast('এই browser Media Session support করে না; screen-off playback নিশ্চিত নয়।')}});
+$('progress-gain-dismiss').addEventListener('click',()=>{try{localStorage.removeItem(pendingProgressKey)}catch(_){}renderProgressGain()});
+$('reset-progress').addEventListener('click',()=>{if(confirm('Reset all saved quiz statistics and progress on this device?')){stats={answered:0,correct:0,best:0,completed:0,lessons:{},learned:[],grammarAnswered:0,grammarCorrect:0,lessonLearned:{},lessonBaseline:{}};learned.clear();try{localStorage.removeItem(storageKeys.session);localStorage.removeItem(storageKeys.learned)}catch(_){}saveStats();showToast('Saved statistics reset.')}})
+document.querySelectorAll('[data-kana]').forEach(btn=>btn.addEventListener('click',()=>{state.kanaType=btn.dataset.kana;document.querySelectorAll('[data-kana]').forEach(b=>b.classList.toggle('active',b===btn));renderKana();vibrate('tap')}));
+$('kana-quiz-btn').addEventListener('click',()=>{state.mode='kana';state.kanaRun=true;startQuiz({kana:true})});
+// Consistent tactile/click feedback for navigation and controls.
+document.addEventListener('click',e=>{
+  const control=e.target.closest('button');
+  if(!control || control.disabled || control.classList.contains('option') || control.classList.contains('kana-cell'))return;
+  // Answer feedback and manual TTS already have their own dedicated sounds.
+  if(control.closest('#options-container') || control.id==='speech-btn')return;
+  playSound('tap');
+  // Existing handlers use a stronger navigation/correctness vibration where appropriate.
+  if(!['quiz-home','results-home','kana-home','settings-home','settings-open','theme-toggle','speech-btn','start-btn','continue-btn','again-btn','retest-btn','skip-btn','kana-quiz-btn'].includes(control.id) && !control.matches('[data-mode],[data-kana]'))vibrate('tap');
+});
+document.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>{playSound('tap');vibrate('tap')}));
+document.addEventListener('click',e=>{if(e.target.closest('input,select,textarea'))vibrate('tap')});
+window.addEventListener('beforeunload',()=>{if(state.list.length&&state.index<state.list.length)saveSession()});
+applyPrefs();renderStats();renderKana();animateJapaneseWallpaper();
+document.addEventListener('pointerdown',()=>{if(!welcomeTtsAttempted&&account&&readStore(authKey,false))speakWelcome()},{once:true,passive:true});
+if(account&&readStore(authKey,false)){renderProfile();showScreen('home-screen');renderProgressGain();speakWelcome()}else{editingProfile=false;updateLoginView();showScreen('login-screen')}
+$('stat-words').title=`${vocabData.length} entries; ${new Set(vocabData.map(v=>v.j)).size} distinct headwords`;
+const savedSession=readStore(storageKeys.session,null);if(isValidSavedQuizSession(savedSession))$('continue-btn').hidden=false;else try{localStorage.removeItem(storageKeys.session)}catch(_){}
+
+// Speed presets scale only the Japanese glyph animation; learning/quiz timing stays untouched.
+const jpGlyphSets=[
+ ['あ','い','う','え','お','か','き','く','け','こ','さ','し','す','せ','そ','ひ','の','ま','ゆ','り'],
+ ['ア','イ','ウ','エ','オ','カ','キ','ク','ケ','コ','サ','シ','ス','セ','ソ','ヒ','ノ','マ','ユ','リ'],
+ ['日','本','語','学','校','生','先','友','時','間','人','月','火','水','木','金','土','年','大','小','上','下','山','川']
+];
+// Random ambient palette transitions happen gradually and independently from word motion.
+(function startAmbientColorFlow(){
+ const palette=[
+  ['#102f68','#174f65','#35205f'],['#123f80','#087e83','#452878'],
+  ['#1d3f86','#126d8a','#3c246b'],['#0b526d','#164c91','#502b80'],
+  ['#1c3470','#087f79','#392a75'],['#154a76','#176b9c','#4a2d79'],
+  ['#143b79','#0b666c','#31245e'],['#214b91','#087b83','#4c3183']
+ ];
+ let last=-1;
+ const shift=()=>{
+   let next=Math.floor(Math.random()*palette.length);if(next===last)next=(next+1+Math.floor(Math.random()*(palette.length-1)))%palette.length;last=next;
+   const root=document.documentElement,colors=palette[next];
+   root.style.setProperty('--ambient-a',colors[0]);root.style.setProperty('--ambient-b',colors[1]);root.style.setProperty('--ambient-c',colors[2]);
+   window.__ambientColorTimer=setTimeout(shift,8500+Math.random()*7500);
+ };
+ shift();
+})();
+function animateJapaneseWallpaper(){
+ const wall=$('jp-parallax-wall');if(!wall)return;
+ // The mobile stylesheet intentionally hides this decorative layer; skip its
+ // 400-keyframe generation and hundreds of animated nodes on small screens.
+ const mobile=window.matchMedia('(max-width:760px)').matches;
+ if(mobile){wall.replaceChildren();return;}
+ const sets=[
+  ['あ','い','う','え','お','か','き','く','け','こ','さ','し','す','せ','そ','ひ','の','ま','ゆ','り','日本語','勉強','こんにちは','ありがとう','学生','学校','毎日','練習','言葉','友だち','শিখি','জাপানি','অনুশীলন','ভাষা','শুভেচ্ছা','ধন্যবাদ','শিক্ষার্থী','স্কুল','প্রতিদিন','বন্ধু','বই','সময়'],
+  ['ア','イ','ウ','エ','オ','カ','キ','ク','ケ','コ','サ','シ','ス','セ','ソ','ヒ','ノ','マ','ユ','リ','カタカナ','コンニチハ','ガクセイ','ガッコウ','ベンキョウ','レンシュウ','コトバ','トモダチ','জাপানি','শেখা','ভাষা','পড়াশোনা','ধন্যবাদ','বন্ধু','প্রতিদিন','সময়'],
+  ['日','本','語','学','校','生','先','友','時','間','人','月','火','水','木','金','土','年','大','小','上','下','山','川','日本語','学生','先生','勉強','言葉','練習','জাপানি','শিক্ষা','শব্দ','অনুশীলন','জীবন','স্বপ্ন','ভালো','নতুন','জ্ঞান','সাফল্য']
+ ];
+ const colors=['#70f0d7','#9d91ff','#82caff','#a8e7ff','#ffb7d5','#ffc98f','#c4f28b','#f5a8ff','#7ce7f4','#ffd86f','#b6bfff','#f6f0ff'];
+ // Generate 400 distinct animation keyframes; each visible wallpaper word receives its own motion.
+ if(!document.getElementById('jp-192-motion-keyframes')){
+   const motionStyle=document.createElement('style');motionStyle.id='jp-192-motion-keyframes';let css='';
+   for(let n=0;n<400;n++){
+     const a=(n*37)%31-15,b=(n*19)%35-17,r1=(n*13)%37-18,r2=(n*7)%41-20;
+     const s1=(.72+((n*3)%17)*.025).toFixed(3),s2=(1.01+((n*5)%15)*.025).toFixed(3),s3=(.78+((n*7)%13)*.035).toFixed(3);
+     const hue=(n*29)%160, bend=(n*11)%25-12, skew=(n*17)%19-9;
+     const path=(n%8);
+     let p1=`translate3d(${-b}px,${a-8}px,0) rotate(${r2}deg) scale(${s2})`,p2=`translate3d(${b+7}px,${-a-5}px,0) rotate(${-r1}deg) scale(${s3})`,p3=`translate3d(${a-5}px,${b+8}px,0) rotate(${r2+4}deg) scale(${s2})`;
+     if(path===1){p1=`translate3d(${a+12}px,${-b-10}px,0) rotate(${r1+28}deg) scale(${s2})`;p2=`translate3d(${-a-8}px,${b+12}px,0) rotate(${-r2-20}deg) scale(${s1})`}
+     if(path===2){p1=`translate3d(${bend}px,${-Math.abs(a)-8}px,0) rotate(${r2}deg) scale(${s2})`;p2=`translate3d(${-bend}px,${Math.abs(b)+6}px,0) rotate(${-r1}deg) scale(${s3})`}
+     if(path===3){p1=`translate3d(${skew}px,${bend}px,0) rotate(${r1+45}deg) scale(${s1})`;p2=`translate3d(${-skew}px,${-bend}px,0) rotate(${r2-45}deg) scale(${s2})`}
+     if(path===4){p1=`translate3d(${a*1.6}px,${b*.4}px,0) rotate(${r2+90}deg) scale(${s2})`;p2=`translate3d(${-a*1.4}px,${-b*.6}px,0) rotate(${r1-90}deg) scale(${s3})`}
+     if(path===5){p1=`translate3d(${b*.5}px,${a*1.4}px,0) rotate(${r1-32}deg) scale(${s3})`;p2=`translate3d(${-b*.7}px,${-a*1.2}px,0) rotate(${r2+32}deg) scale(${s2})`}
+     if(path===6){p1=`translate3d(${a-18}px,${b+14}px,0) rotate(${r1+12}deg) scale(${s2})`;p2=`translate3d(${-a+15}px,${-b-12}px,0) rotate(${r2-12}deg) scale(${s1})`}
+     if(path===7){p1=`translate3d(${Math.sin(n)*18}px,${Math.cos(n)*17}px,0) rotate(${r2+65}deg) scale(${s2})`;p2=`translate3d(${Math.cos(n)*-16}px,${Math.sin(n)*-19}px,0) rotate(${r1-65}deg) scale(${s3})`}
+     css+=`@keyframes jpWordMotion${n}{0%,100%{transform:translate3d(${a}px,${b}px,0) rotate(${r1}deg) scale(${s1});opacity:var(--jp-opacity,.1);filter:hue-rotate(${hue}deg) drop-shadow(0 0 5px currentColor)}23%{transform:${p1};opacity:calc(var(--jp-opacity,.1)*1.75);filter:hue-rotate(${hue+37}deg) drop-shadow(0 0 ${9+(n%17)}px currentColor)}51%{transform:${p2};opacity:calc(var(--jp-opacity,.1)*1.35);filter:hue-rotate(${hue+79}deg) drop-shadow(0 0 ${7+(n%19)}px currentColor)}77%{transform:${p3};opacity:calc(var(--jp-opacity,.1)*1.7);filter:hue-rotate(${hue+121}deg) drop-shadow(0 0 ${11+(n%15)}px currentColor)}}`;
+   }
+   motionStyle.textContent=css;document.head.appendChild(motionStyle);
+ }
+ let existing=[...wall.querySelectorAll('.jp-float')];
+ const cols=12,rows=16,total=cols*rows;
+ if(existing.length>total){existing.slice(total).forEach(el=>el.remove());existing=existing.slice(0,total)}
+ for(let i=existing.length;i<total;i++){const el=document.createElement('span');el.className='jp-float';el.setAttribute('aria-hidden','true');wall.appendChild(el);existing.push(el)}
+ existing.forEach((el,i)=>{
+   const row=Math.floor(i/cols),col=i%cols;
+   el.dataset.glyphIndex=String(i);
+   el.style.left=(col*(100/cols)+.2)+'%';el.style.top=(row*(100/rows))+'%';
+   el.style.setProperty('--tilt',((i%7)-3)*1.15+'deg');el.style.setProperty('--glyph-seq',String(i+1));el.style.setProperty('--ripple-duration',(3.6+(i%43)*.11).toFixed(2)+'s');el.style.setProperty('--ripple-delay',(-((i*.23)%5)).toFixed(2)+'s');
+   el.style.setProperty('--jp-opacity',(.055+Math.random()*.07).toFixed(3));
+   el.style.setProperty('--jp-color',colors[Math.floor(Math.random()*colors.length)]);
+   el.style.setProperty('--jp-size',`clamp(${mobile?11:14}px, ${(mobile?1.9:2.1)+(i%5)*.32}vw, ${mobile?24:36}px)`);
+   const motionIndex=Math.floor(Math.random()*400);el.dataset.motion=String(motionIndex);
+   el.style.setProperty('--duration',(7+Math.random()*13).toFixed(2)+'s');el.style.setProperty('--delay',(-Math.random()*12).toFixed(2)+'s');
+   el.style.animation=`jpWordMotion${motionIndex} ${(7+Math.random()*13).toFixed(2)}s cubic-bezier(${(.18+Math.random()*.42).toFixed(2)},${(Math.random()*.28).toFixed(2)},${(.35+Math.random()*.4).toFixed(2)},1) ${(-Math.random()*12).toFixed(2)}s infinite alternate`;
+   el.style.marginLeft='0px';el.style.marginTop='0px';el.style.setProperty('--float-x',`${((i%5)-2)*3}px`);const initialSet=sets[Math.floor(Math.random()*sets.length)];el.textContent=initialSet[Math.floor(Math.random()*initialSet.length)];
+ });
+ // Each word changes on its own random schedule; no synchronized wallpaper-wide swaps.
+ if(window.__jpWordTimers){window.__jpWordTimers.forEach(clearTimeout)}
+ window.__jpWordTimers=[];
+ const randomizeOneWord=(el)=>{
+   if(!el.isConnected||prefs.parallax===false)return;
+   const chosenSet=sets[Math.floor(Math.random()*sets.length)];
+   const oldOpacity=parseFloat(el.style.getPropertyValue('--jp-opacity'))||.1;
+   const nextOpacity=(.045+Math.random()*.09).toFixed(3);
+   const nextColor=colors[Math.floor(Math.random()*colors.length)];
+   const nextMotion=Math.floor(Math.random()*400);
+   const duration=5.5+Math.random()*17.5;
+   el.style.setProperty('--jp-color',nextColor);
+   el.style.setProperty('--jp-opacity',nextOpacity);
+   el.style.setProperty('--duration',duration.toFixed(2)+'s');
+   el.textContent=chosenSet[Math.floor(Math.random()*chosenSet.length)];
+   el.dataset.motion=String(nextMotion);
+   el.style.animation=`jpWordMotion${nextMotion} ${duration.toFixed(2)}s cubic-bezier(${(.2+Math.random()*.35).toFixed(2)},${(.08+Math.random()*.22).toFixed(2)},${(.35+Math.random()*.4).toFixed(2)},1) ${(-Math.random()*6).toFixed(2)}s infinite alternate`;
+   try{el.animate([{opacity:Math.max(.02,oldOpacity*.35),filter:'blur(3px) brightness(1.2)',letterSpacing:'-.04em'},{opacity:Number(nextOpacity),filter:'blur(0px) brightness(1)',letterSpacing:'.02em'}],{duration:950+Math.random()*1900,easing:'cubic-bezier(.16,1,.3,1)'});}catch(_){}
+   const timer=setTimeout(()=>randomizeOneWord(el),2200+Math.random()*11500);
+   window.__jpWordTimers.push(timer);
+ };
+ [...wall.querySelectorAll('.jp-float')].forEach((el)=>{
+   const timer=setTimeout(()=>randomizeOneWord(el),Math.random()*6500);
+   window.__jpWordTimers.push(timer);
+ });
+}
+function replayWallpaperEntrance(){
+ const wall=$('jp-parallax-wall');if(!wall||prefs.parallax===false)return;
+ wall.classList.remove('wallpaper-reentry');void wall.offsetWidth;wall.classList.add('wallpaper-reentry');
+ wall.querySelectorAll('.jp-float').forEach((el,i)=>{
+   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||prefs.reducedMotion)return;
+   try{el.animate([
+    {opacity:0,filter:'blur(7px) brightness(1.8)',transform:`translate3d(0,${18+(i%9)*4}px,0) rotate(${(i%2?1:-1)*22}deg) scale(.25)`},
+    {opacity:Math.min(.34,.09+(i%5)*.045),filter:'blur(0) brightness(1.6)',transform:`translate3d(0,${-8-(i%11)*2}px,0) rotate(${(i%7)-3}deg) scale(1.25)`},
+    {opacity:parseFloat(el.style.getPropertyValue('--jp-opacity'))||.1,filter:'brightness(1)',transform:'translate3d(0,0,0) rotate(0deg) scale(1)'}
+   ],{duration:1150+(i%17)*43,delay:(i%23)*19,easing:'cubic-bezier(.16,1,.3,1)',composite:'add'});}catch(_){}
+ });
+ clearTimeout(window.__jpWallRevealTimer);window.__jpWallRevealTimer=setTimeout(()=>wall.classList.remove('wallpaper-reentry'),2100);
+}
+let wallpaperResizeFrame=0;window.addEventListener('resize',()=>{if(wallpaperResizeFrame)cancelAnimationFrame(wallpaperResizeFrame);wallpaperResizeFrame=requestAnimationFrame(()=>{wallpaperResizeFrame=0;animateJapaneseWallpaper()})},{passive:true});
+window.addEventListener('pageshow',()=>{animateJapaneseWallpaper();replayWallpaperEntrance()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){animateJapaneseWallpaper();replayWallpaperEntrance()}});
+['retest-btn','again-btn','start-btn','continue-btn'].forEach(id=>document.getElementById(id)?.addEventListener('click',()=>{animateJapaneseWallpaper();replayWallpaperEntrance()}));
+window.addEventListener('load',()=>{animateJapaneseWallpaper();replayWallpaperEntrance()},{once:true});
+animateJapaneseWallpaper();
+/* Certificate feature removed as requested. */
+function applyWallpaperSpeed(){const wall=$('jp-parallax-wall');if(!wall)return;const factor=({fast:.72,faster:.48,ultra:.32})[prefs.wallpaperSpeed||'faster']||.48;wall.querySelectorAll('.jp-float').forEach(el=>{const base=parseFloat(el.dataset.baseDuration||el.style.getPropertyValue('--duration'))||9;el.dataset.baseDuration=String(base);el.style.animationDuration=`${Math.max(1.7,base*factor)}s`})}
+// Adaptive Japanese live wallpaper: mouse on PC, touch on phones, orientation/motion sensors when permitted.
+(()=>{
+ const wall=$('jp-parallax-wall'); if(!wall)return;
+ const chars=[...wall.querySelectorAll('.jp-float')], status=$('sensor-status'), enableBtn=$('sensor-enable-btn');
+ let tx=0,ty=0,sy=0,raf=0,sensorActive=false,sensorAttempted=false,lastPointer=0,orientationSeen=0;
+ const reduced=()=>!!prefs.reducedMotion||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const setStatus=(label,kind='fallback')=>{if(status){status.textContent=label;status.dataset.state=kind}};
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ const paint=()=>{if(window.matchMedia('(max-width: 680px), (pointer: coarse)').matches){raf=0;return;}chars.forEach((el,i)=>{const depth=.006+(i%4)*.002;const x=clamp(tx,-220,220)*depth;const y=clamp(ty,-220,220)*depth+clamp(sy,-1500,1500)*(.0004+(i%3)*.0003);el.style.setProperty('--px',`${x}px`);el.style.setProperty('--py',`${y}px`);/* margin offsets are not overwritten by the float keyframes' transform/translate */el.style.marginLeft=`${x}px`;el.style.marginTop=`${y}px`;});raf=0};
+ const schedule=()=>{if(!raf&&!reduced()&&prefs.parallax!==false)raf=requestAnimationFrame(paint)};
+ const pointerPosition=(x,y)=>{tx=x-window.innerWidth/2;ty=y-window.innerHeight/2;schedule()};
+ window.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){lastPointer=Date.now();pointerPosition(e.clientX,e.clientY)}},{passive:true});
+ window.addEventListener('scroll',()=>{sy=window.scrollY||0;schedule()},{passive:true});
+ // Touch position is a universal fallback even if sensors are unavailable or permission is denied.
+ let touchStart=null;
+ window.addEventListener('touchstart',e=>{const t=e.touches&&e.touches[0];if(t){touchStart={x:t.clientX,y:t.clientY};pointerPosition(t.clientX,t.clientY)}},{passive:true});
+ window.addEventListener('touchmove',e=>{const t=e.touches&&e.touches[0];if(t)pointerPosition(t.clientX,t.clientY)},{passive:true});
+ window.addEventListener('touchend',()=>{touchStart=null},{passive:true});
+ const onOrientation=e=>{if(e.gamma==null||e.beta==null)return;orientationSeen=Date.now();sensorActive=true;tx=clamp(e.gamma,-25,25)*3.2;ty=clamp(e.beta-35,-25,25)*3.0;setStatus('Phone orientation sensor active','active');schedule()};
+ const onMotion=e=>{if(Date.now()-orientationSeen<1200)return;const a=e.accelerationIncludingGravity;if(!a)return;const x=a.x,y=a.y;if(x==null||y==null)return;sensorActive=true;tx=clamp(x,-9,9)*7;ty=clamp(y,-9,9)*7;setStatus('Motion sensor active','active');schedule()};
+ const attachSensors=()=>{if(sensorAttempted)return;sensorAttempted=true;
+   const listen=()=>{let attached=false;
+     if('DeviceOrientationEvent'in window){window.addEventListener('deviceorientation',onOrientation,{passive:true});attached=true}
+     if('DeviceMotionEvent'in window){window.addEventListener('devicemotion',onMotion,{passive:true});attached=true}
+     if(attached){setStatus('Waiting for phone movement…','fallback');setTimeout(()=>{if(!sensorActive)setStatus('Sensor unavailable — touch parallax active','fallback')},1800)}
+     else setStatus('No motion sensor — touch parallax active','fallback');
+   };
+   try{
+     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+       DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')listen();else setStatus('Sensor permission declined — touch fallback active','fallback')}).catch(()=>setStatus('Sensor permission unavailable — touch fallback active','fallback'));
+     }else if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+       DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')listen();else setStatus('Sensor permission declined — touch fallback active','fallback')}).catch(()=>setStatus('Sensor permission unavailable — touch fallback active','fallback'));
+     }else listen();
+   }catch(_){setStatus('Sensor blocked — touch fallback active','fallback')}
+ };
+ if(enableBtn)enableBtn.addEventListener('click',()=>{attachSensors();if(!sensorAttempted)setStatus('Requesting sensor permission…','fallback');else if(sensorActive)setStatus('Phone motion sensor active','active');else setStatus('Mouse / touch fallback remains active','fallback')});
+ // One deliberate interaction attempts sensor setup on browsers that do not need a permission prompt.
+ document.addEventListener('pointerdown',()=>{if(!sensorAttempted&&('DeviceOrientationEvent'in window||'DeviceMotionEvent'in window))attachSensors()},{once:true,passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0}else if(!document.hidden)schedule()});
+ const mq=window.matchMedia('(prefers-reduced-motion: reduce)');mq.addEventListener?.('change',()=>{if(reduced()){chars.forEach(el=>{el.style.setProperty('--px','0px');el.style.setProperty('--py','0px')})}else schedule()});
+ if(prefs.parallax===false)setStatus('Wallpaper paused in settings','fallback');else setStatus('Mouse / touch parallax ready','fallback');
+})();
