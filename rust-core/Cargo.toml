@@ -1,0 +1,12 @@
+[package]
+name = "japanese_n5_core"
+version = "0.1.0"
+edition = "2021"
+description = "Rust/WebAssembly core progressively powering the original Japanese N5 Practice application"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "NodeList", "DomTokenList"] }
