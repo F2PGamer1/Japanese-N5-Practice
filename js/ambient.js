@@ -1,6 +1,6 @@
 /* Live ambient field: pointer-reactive particles, connective light trails and smooth parallax. */
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (!reduceMotion) {
+if (!reduceMotion && matchMedia('(pointer:fine)').matches && innerWidth > 700) {
   const root = document.documentElement;
   const finePointer = matchMedia('(pointer:fine)').matches;
   const canvas = document.createElement('canvas');
