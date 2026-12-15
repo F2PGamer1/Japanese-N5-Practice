@@ -14,7 +14,6 @@
  const markDay=()=>{const d=today();if(!store.days.includes(d)){store.days.push(d);store.days=store.days.slice(-90);save()}};
  const streak=()=>{let n=0,d=new Date();while(store.days.includes(d.toLocaleDateString('en-CA'))){n++;d.setDate(d.getDate()-1)}return n};
  let cardIndex=0,focusLeft=15*60,focusTimer=null,quiz=null;
- const style=document.createElement('link');style.rel='stylesheet';style.href='css/study-lab.css';document.head.append(style);
  const root=document.createElement('div');root.id='study-lab-root';root.innerHTML=`
  <button class="lab-launch" id="lab-open" aria-label="Open Study Lab"><span>✦</span><b>Study Lab</b></button>
  <section class="lab-panel" id="lab-panel" aria-label="Study Lab" hidden>
