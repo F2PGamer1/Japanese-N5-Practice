@@ -11,7 +11,7 @@ async function go(){
  const my=++tok;const h=(location.hash.replace(/^#\/?/,'')||'home').split('/')[0];const key=R[h]?h:'home';
  const main=$('#main'),w=$('#wipe'),first=!cur;
  main.classList.add('leave');
- if(!first&&!RM){w.classList.remove('on');void w.offsetWidth;w.classList.add('on')}
+ if(!first&&!RM&&w){w.classList.remove('on');void w.offsetWidth;w.classList.add('on')}
  await sleep(first||RM?0:260);if(my!==tok)return;
  try{cleanup&&cleanup()}catch(e){}
  keys.fn=null;cleanup=null;main.innerHTML='';

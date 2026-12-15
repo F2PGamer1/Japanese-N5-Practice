@@ -1,16 +1,15 @@
-# N5 Dojo 道場 - Japanese N5 Practice
+# Kotoba — Japanese N5 Studio
 
-A plain HTML/CSS/JS study site for JLPT N5. No build step, no external downloads.
-All content comes from `assets/data.js` (words, verbs, kanji, kana, grammar lessons and questions).
+A lightweight browser-based Japanese learning workspace. The learning content is kept separately in `assets/data.js`; the application modules in `js/` provide flashcards, quizzes, kana, kanji, grammar, dictionary, progress tracking and JLPT-style mock exams.
 
-## Features
-Flip flashcards with spaced repetition, 6 quiz modes (choice, reverse, listening, typing, matching, speed round), hiragana/katakana chart and drills, kanji browser with draw-on animation, 25 grammar lessons with practice, search across all words, daily goal, streak, XP, levels, badges, dark/light theme, ja-JP speech, Web Audio SFX and optional ambient music, keyboard access and reduced-motion support. Progress is saved in your browser (localStorage).
+## Learning content
+- Vocabulary, verbs, kana and kanji
+- Minna no Nihongo grammar lessons and question bank
+- Bengali meanings and explanations
+- Reading and listening practice content
 
 ## Run locally
-Open a static server in the repo root, for example `python3 -m http.server`, then visit http://localhost:8000.
+Serve the repository root with any static HTTP server, then open the local address. No build step is required.
 
 ## Deploy
-The workflow `.github/workflows/pages.yml` publishes the repo root to GitHub Pages. In Settings > Pages set the source to GitHub Actions.
-
-## Keys
-Space = flip, 1/2/3 = grade a card or pick option 1-4, S = speak, Esc = close dialogs.
+GitHub Actions publishes the repository root to GitHub Pages. Browser progress is stored locally on the learner's device.
