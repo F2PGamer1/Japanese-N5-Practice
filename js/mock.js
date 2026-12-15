@@ -31,7 +31,7 @@ function lobby(root){
  const fullBest=h.filter(a=>a.mode==='full').reduce((m,a)=>Math.max(m,Number(a.total)||0),0);const hasPass=h.some(a=>a.mode==='full'&&Number(a.total)>=PASS&&(Number(a.sections?.vocab?.score||0)+Number(a.sections?.grammar?.score||0))>=38&&Number(a.sections?.lis?.score||0)>=19);
  const bar=(k)=>'<div class="mrow"><span>'+esc(SEC[k].name)+'</span><div class="pbar"><i style="width:'+(best(k)/SEC[k].max*100)+'%"></i></div><b>'+best(k)+' / '+SEC[k].max+'</b></div>';
  root.innerHTML='<section class="wrap"><p class="eyebrow">模試 · JLPT N5 Mock Test</p><div class="head"><h2>Sit a full mock exam</h2></div>'+
- '<p class="muted">JLPT N5-style paper: Vocabulary 35 questions / 20 min, Grammar + Reading 25 questions / 40 min, Listening 24 questions / 30 min. Four listening Mondai groups; results appear after each section.</p>'+
+ '<p class="muted">JLPT N5-style paper: Vocabulary 35 questions / 20 min, Grammar + Reading 25 questions / 40 min, Listening 24 questions / 30 min. Four listening Mondai groups. No answer feedback is shown until the complete mock is submitted.</p>'+
  '<div class="grid g3 mstats"><div class="card stat" data-tilt><b>'+fullBest+'<small>/180</small></b><span>Best full mock</span></div><div class="card stat" data-tilt><b>'+h.length+'</b><span>Attempts</span></div><div class="card stat" data-tilt><b>'+(hasPass?'Pass':'Not yet')+'</b><span>Benchmark: '+PASS+' / 180</span></div></div>'+
  '<div class="grid g3 mstart">'+
  '<div class="card tile" data-tilt><div class="k">90 min</div><h3>Full JLPT N5 mock</h3><p>35 Vocabulary · 25 Grammar/Reading · 24 Listening questions. Three timed sections.</p><button class="btn pri" data-m="full">Start full mock</button></div>'+
