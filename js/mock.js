@@ -9,7 +9,7 @@ const SEC={
  vocab:{name:'Language Knowledge · Vocabulary',jp:'言語知識（文字・語彙）',max:66,mins:20,types:VOCAB_TYPES,build:buildVocab,listen:false},
  grammar:{name:'Language Knowledge · Grammar + Reading',jp:'言語知識（文法）・読解',max:54,mins:40,types:GRAMMAR_TYPES,build:buildGrammarReading,listen:false},
  lis:{name:'Listening',jp:'聴解',max:60,mins:30,types:LIS_TYPES,build:buildListening,listen:true}};
-const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a:[]}catch(e){return[]}};
+const load=()=>{try{const a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&x.sections&&typeof x.sections==='object'&&Number.isFinite(+x.t)):[]}catch(e){return[]}};
 const store=a=>{try{localStorage.setItem(KEY,JSON.stringify(a.slice(-30)))}catch(e){}};
 let run=null,tm=null,rootEl=null,clickGuard=null,unload=null;
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
@@ -26,9 +26,9 @@ function lobbyOrKeep(root){lobby(root);return()=>{stopAll();run=null}}
 /* ---------- lobby ---------- */
 function lobby(root){
  stopAll();run=null;const h=load();
- const best=(k)=>h.reduce((m,a)=>a.sections[k]?Math.max(m,a.sections[k].score):m,0);
- const cnt=k=>h.filter(a=>a.sections[k]).length;
- const fullBest=h.filter(a=>a.mode==='full').reduce((m,a)=>Math.max(m,a.total),0);
+ const best=(k)=>h.reduce((m,a)=>a.sections?.[k]&&Number.isFinite(+a.sections[k].score)?Math.max(m,+a.sections[k].score):m,0);
+ const cnt=k=>h.filter(a=>a.sections?.[k]).length;
+ const fullBest=h.filter(a=>a.mode==='full').reduce((m,a)=>Math.max(m,Number(a.total)||0),0);
  const bar=(k)=>'<div class="mrow"><span>'+esc(SEC[k].name)+'</span><div class="pbar"><i style="width:'+(best(k)/SEC[k].max*100)+'%"></i></div><b>'+best(k)+' / '+SEC[k].max+'</b></div>';
  root.innerHTML='<section class="wrap"><p class="eyebrow">模試 · JLPT N5 Mock Test</p><div class="head"><h2>Sit a full mock exam</h2></div>'+
  '<p class="muted">Exam conditions: Vocabulary 20 min, Grammar + Reading 40 min, Listening 30 min. No feedback until submission; questions are original practice items from this site's study data.</p>'+
