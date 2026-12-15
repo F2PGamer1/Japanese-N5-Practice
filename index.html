@@ -15,6 +15,12 @@
 <script>try{var t=JSON.parse(localStorage.getItem('n5dojo.v3')).set.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
+<div class="video-backdrop" aria-hidden="true">
+  <video class="video-backdrop__media" autoplay muted loop playsinline preload="metadata" disablepictureinpicture poster="">
+    <source src="https://media.telarlabs.net/blue-purple-gradient-flow-loop.mp4" type="video/mp4">
+  </video>
+  <div class="video-backdrop__shade"></div>
+</div>
 <a class="skip" href="#main">Skip to content</a>
 <canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="top" aria-hidden="true"></canvas>
