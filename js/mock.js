@@ -20,8 +20,8 @@ function stopAll(){clearInterval(tm);tm=null;keys.fn=null;try{ttsOK&&speechSynth
  if(unload){removeEventListener('beforeunload',unload);unload=null}}
 export function render(root){
  rootEl=root;
- if(run&&run.view==='result')return lobbyOrKeep(root);
- lobby(root);return()=>{stopAll();run=null}}
+ try{lobby(root)}catch(err){console.error('Mock lobby failed',err);root.innerHTML='<section class="wrap card" role="alert" style="padding:2rem"><p class="eyebrow">Mock Test</p><h2>Mock Test could not load</h2><p class="muted">'+esc(err&&err.message||err)+'</p><button class="btn pri" id="mockRetry">Reload Mock Test</button></section>';const b=$('#mockRetry',root);if(b)b.onclick=()=>render(root)}
+ return()=>{stopAll();run=null;root.onclick=null}}
 function lobbyOrKeep(root){lobby(root);return()=>{stopAll();run=null}}
 /* ---------- lobby ---------- */
 function lobby(root){
