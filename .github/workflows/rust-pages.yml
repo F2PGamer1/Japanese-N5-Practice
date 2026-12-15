@@ -37,17 +37,3 @@ jobs:
       - name: Build Leptos app
         working-directory: rust-app
         run: trunk build --release --public-url /Japanese-N5-Practice/
-      - name: Publish generated site to the live Pages root
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: |
-          cp -a rust-app/dist/. .
-          rm -rf rust-app/dist
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Generated site is already up to date."
-          else
-            git commit -m "Deploy Rust/WASM website to Pages root"
-            git push origin HEAD:main
-          fi
