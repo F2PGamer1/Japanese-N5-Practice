@@ -17,7 +17,11 @@ async function go(){
  try{cleanup&&cleanup()}catch(e){}
  keys.fn=null;cleanup=null;main.innerHTML='';
  const m=await R[key]();if(my!==tok)return;
- try{cleanup=await m.render(main)||null}catch(err){main.innerHTML='<p class="wrap">Something went wrong: '+err.message+'</p>';console.error(err)}
+ try{cleanup=await m.render(main)||null}catch(err){
+ console.error('N5 Dojo route error ['+key+']',err);
+ main.innerHTML='<section class="wrap card" role="alert" style="margin:2rem auto;padding:2rem"><p class="eyebrow">Page error · '+key+'</p><h2>This page could not load</h2><p class="muted">'+String(err&&err.message||err).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p><button class="btn pri" id="routeRetry">Try again</button><a class="btn" href="#/home">Home</a></section>';
+ const retry=$('#routeRetry');if(retry)retry.onclick=()=>go();
+ }
  bind(main);main.classList.remove('leave');scrollTo(0,0);
  $$('#nav a').forEach(a=>{if(a.dataset.r===key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  cur=key;document.title=NAMES[key]+' \u00b7 N5 Dojo \u9053\u5834';
