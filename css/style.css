@@ -106,3 +106,31 @@ kbd{font-family:inherit;font-size:.72rem;padding:2px 7px;border-radius:6px;borde
  .hud .chip{padding:3px 8px;font-size:.75rem}.pairs{gap:8px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}.draw text{stroke-dashoffset:0;fill:var(--tx)}.rv{opacity:1;transform:none}}
+
+
+/* Touch-device performance profile: preserve the visual style without stacking
+   multiple live canvases, expensive backdrop filters, or continuous transforms. */
+@media (pointer: coarse), (max-width: 700px) {
+  .card, .bar, .nav, .pop, .mask, .dlg {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  body::before { display: none; }
+  main.leave { filter: none; }
+  .moon, .scroll { animation: none !important; }
+  #scene .gl, #scene .cr, #scene .floor { animation: none !important; }
+  [data-tilt] { transform: none !important; transition: none !important; }
+  [data-tilt]::after { display: none !important; }
+  .rv { opacity: 1; transform: none; transition: none; }
+  .btn:hover, .tile:hover, .cell:hover { transform: none; box-shadow: none; }
+}
+@media (max-width: 480px) {
+  .wrap { width: calc(100% - 20px); }
+  .card { border-radius: 15px; padding: 1rem; }
+  .mhead { align-items: stretch; }
+  .mhead > * { min-width: 0; }
+  .mhead .btn { width: 100%; }
+  .mctl { gap: 7px; }
+  .mctl .btn { min-width: 0; font-size: .78rem; }
+  .mtab { display: block; overflow-x: auto; white-space: nowrap; }
+}
