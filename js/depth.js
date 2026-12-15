@@ -16,7 +16,7 @@ G.slice(0,small?4:7).forEach(g=>{const e=mk('div','gl '+g[6],'<i>'+g[0]+'</i>');
 body.prepend(sc);
 /* pointer glides: fx.js sets --px/--py in steps; depth.js smooths them when it can, and never runs without pointer movement or scroll */
 /* fireflies: depth-sorted light motes, capped, throttled to ~40fps, paused when hidden */
-if(!RM){
+if(!RM && fine && !small){
  const cv=mk('canvas');cv.id='fly';body.insertBefore(cv,sc.nextSibling);const cx=cv.getContext('2d');
  let W=0,H=0,dpr=Math.min(devicePixelRatio||1,1.5),mx=.5,my=.5,sv=0,ly=scrollY,run=true,last=0;
  const N=small?14:34,P=[];
