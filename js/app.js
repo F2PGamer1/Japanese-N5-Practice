@@ -28,11 +28,11 @@ async function go(){
 addEventListener('hashchange',go);
 function hud(){const l=level(state.xp);$('#hLv').textContent=l.l;$('#hXp').style.width=(l.left/l.need*100)+'%';$('#hStreak').textContent='\ud83d\udd25 '+liveStreak();$('#hGoal').textContent='\ud83c\udfaf '+Math.min(todayCount(),state.goal)+'/'+state.goal}
 onChange(hud);hud();
-function ctl(){const s=state.set;document.documentElement.dataset.theme=s.theme;$('#vol').value=s.vol;const m=$('#bMute');m.textContent=s.mute?'Sound off':'Sound on';m.setAttribute('aria-pressed',s.mute);const mu=$('#bMusic');mu.textContent=s.music?'Pause Suzume':'Play Suzume';mu.setAttribute('aria-pressed',s.music);$('#bTheme').textContent=s.theme==='dark'?'Light theme':'Dark theme'}
+function ctl(){const s=state.set;document.documentElement.dataset.theme=s.theme;$('#vol').value=s.vol;const m=$('#bMute');m.textContent=s.mute?'Sound off':'Sound on';m.setAttribute('aria-pressed',s.mute);$('#bTheme').textContent=s.theme==='dark'?'Light theme':'Dark theme'}
 ctl();
 $('#vol').oninput=e=>A.setVol(+e.target.value);
 $('#bMute').onclick=()=>{A.setMute(!state.set.mute);ctl()};
-$('#bMusic').onclick=()=>{A.setMusic(!state.set.music);ctl()};
+
 $('#bTheme').onclick=()=>{state.set.theme=state.set.theme==='dark'?'light':'dark';save();ctl()};
 document.addEventListener('n5:badge',e=>{toast('Badge unlocked: '+e.detail[2],e.detail[1]);A.sfx('badge');burst()});
 document.addEventListener('n5:levelup',e=>{toast('Level up! You are level '+e.detail,'\u2b50');A.sfx('level');burst(innerWidth/2,innerHeight/3,70)});
