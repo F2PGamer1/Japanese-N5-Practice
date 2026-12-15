@@ -1,0 +1,9 @@
+[package]
+name = "japanese-n5-static-site"
+version = "0.1.0"
+edition = "2021"
+description = "Rust static-site builder for the original Japanese N5 Practice website"
+
+[[bin]]
+name = "build-site"
+path = "src/main.rs"
