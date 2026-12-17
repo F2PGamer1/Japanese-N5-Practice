@@ -1,34 +1,8 @@
-/* N5 Dojo: live background. Makes the colour field, motes, grid floor, kanji and crystals clearly visible and clearly moving. */
+/* Nihongo Studio: live background. A morphing colour field and glowing depth-sorted motes, drawn by js/live.js. Sits under the app (#app is z-index 1). */
 #live{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;filter:blur(18px) saturate(1.35);transform:scale(1.15);opacity:.95}
 [data-theme=light] #live{opacity:.8;filter:blur(18px) saturate(1.2)}
-#motes{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-/* soft veil keeps the reading column calm: strongest motion stays in the open margins */
-#veil{position:fixed;inset:0;z-index:1;pointer-events:none;
- background:radial-gradient(ellipse 46% 80% at 50% 50%,rgba(7,6,26,.42),rgba(7,6,26,.12) 70%,transparent)}
+#motes{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+/* soft veil keeps the reading column calm */
+#veil{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 46% 80% at 50% 50%,rgba(7,6,26,.42),rgba(7,6,26,.12) 70%,transparent)}
 [data-theme=light] #veil{background:radial-gradient(ellipse 46% 80% at 50% 50%,rgba(246,247,255,.5),rgba(246,247,255,.15) 70%,transparent)}
-#fly{display:none}
-/* existing aurora: faster and stronger */
-.aurora i{opacity:.8!important}
-.aurora i:nth-child(1){animation-duration:11s}.aurora i:nth-child(2){animation-duration:13s}.aurora i:nth-child(3){animation-duration:15s}.aurora i:nth-child(4){animation-duration:12s}
-/* 3D parallax layers made present */
-#scene{z-index:1}
-#scene .floor{opacity:.7!important;animation-duration:1.8s!important;background-image:linear-gradient(var(--a3) 2px,transparent 2px),linear-gradient(90deg,var(--a3) 2px,transparent 2px)!important;filter:drop-shadow(0 0 6px var(--a3))}
-[data-theme=light] #scene .floor{opacity:.6!important;background-image:linear-gradient(var(--a2) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--a2) 1.5px,transparent 1.5px)!important;filter:none}
-#scene .gl{opacity:.6!important;-webkit-text-stroke-width:2px}
-#scene .gl.f{opacity:.4!important}
-#scene .gl.n{opacity:.7!important}
-#scene .gl i{animation-duration:calc(var(--t,9s)*.55)}
-#scene .cr{background:linear-gradient(135deg,rgba(255,255,255,.4),rgba(255,255,255,.06));border-color:rgba(255,255,255,.6);box-shadow:inset 0 1px 0 var(--gl-hi),0 0 30px var(--a1);animation-duration:calc(var(--t,14s)*.5)}
-[data-theme=light] #scene .cr{box-shadow:inset 0 1px 0 #fff,0 0 24px var(--a2)}
-/* text outside cards stays legible over the motion */
-main h1,main h2,main h3,main>.wrap>p{text-shadow:0 1px 10px rgba(7,6,26,.55)}
-[data-theme=light] main h1,[data-theme=light] main h2,[data-theme=light] main h3,[data-theme=light] main>.wrap>p{text-shadow:0 1px 10px rgba(255,255,255,.8)}
 @media(max-width:820px){#live{filter:blur(12px) saturate(1.3)}#veil{background:radial-gradient(ellipse 90% 80% at 50% 50%,rgba(7,6,26,.35),rgba(7,6,26,.1) 80%,transparent)}[data-theme=light] #veil{background:radial-gradient(ellipse 90% 80% at 50% 50%,rgba(246,247,255,.45),transparent 85%)}}
-@media(prefers-reduced-motion:reduce){.aurora i,#scene .floor,#scene .gl i,#scene .cr{animation:none!important}}
-/* readability scrim: a calm tinted layer under every glass surface and the intro text */
-[data-theme=dark]{--mut:#cfc9e6}
-[data-theme=dark] .card,[data-theme=dark] .tile,[data-theme=dark] .stat,[data-theme=dark] .dlg,[data-theme=dark] .item,[data-theme=dark] .opt,[data-theme=dark] .cell{background-image:linear-gradient(rgba(7,6,26,.42),rgba(7,6,26,.42)),var(--gl-fill)}
-[data-theme=light] .card,[data-theme=light] .tile,[data-theme=light] .stat,[data-theme=light] .dlg{background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)),var(--gl-fill)}
-.hero p,.hero .sub,main .mut,main small{text-shadow:0 1px 12px rgba(7,6,26,.9),0 0 3px rgba(7,6,26,.6)}
-[data-theme=light] .hero p,[data-theme=light] main small{text-shadow:0 1px 10px rgba(255,255,255,.95)}
-.hero p{color:var(--tx)}
