@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Japanese N5 Practice — SiRJ0",
+  "short_name": "N5 Practice",
+  "description": "Japanese N5 vocabulary, grammar, kanji, kana and listening practice with Bangla meanings and pronunciation.",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090e1b",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
