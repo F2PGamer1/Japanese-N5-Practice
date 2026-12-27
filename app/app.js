@@ -9,6 +9,12 @@ const view=$('#view');
 
 let store={};try{store=JSON.parse(localStorage.getItem('n5app_v3'))||{}}catch{}
 store={theme:'light',answered:0,correct:0,stars:[],wrong:[],...store};
+const today=()=>new Date().toLocaleDateString('en-CA');
+function bump(){
+  const t=today();
+  if(store.day!==t){const y=new Date();y.setDate(y.getDate()-1);store.streak=store.day===y.toLocaleDateString('en-CA')?(store.streak||0)+1:1;store.day=t;store.done=0}
+  store.done++;
+}
 const save=()=>{try{localStorage.setItem('n5app_v3',JSON.stringify(store))}catch{}};
 document.documentElement.dataset.theme=store.theme;
 $('#theme').onclick=()=>{store.theme=store.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=store.theme;save()};
@@ -65,11 +71,25 @@ const head=(t,s='')=>`<h1>${t}</h1>${s?`<p class="muted">${s}</p>`:''}`;
 
 /* ---------- pages ---------- */
 const pages={};
+const TILES=[
+ ['শেখো',[['words','語','শব্দভান্ডার',`${words.length}টি শব্দ`],['grammar','文','গ্রামার','Lesson 1–25'],['verbs','動','ক্রিয়ার রূপ',`${D.verbBankData.length}টি verb`],['kana','あ','কানা','Hiragana · Katakana'],['kanji','漢','কাঞ্জি',`${D.kanjiMasterData.length}টি, লেখাসহ`],['talk','話','সংলাপ','Kaiwa ও পড়া']]],
+ ['অনুশীলন করো',[['quiz','問','কুইজ','৪ ধরনের'],['cards','札','ফ্ল্যাশকার্ড','উল্টে মনে রাখো'],['speak','声','বলে অনুশীলন','বাংলা · English · 日本語'],['listening','聴','লিসেনিং',`${X.listening.length}টি প্রশ্ন`],['mock','試','মক টেস্ট','Vocab · Grammar · Listening']]]
+];
+function greet(){const h=new Date().getHours();return h<12?['おはよう','সুপ্রভাত']:h<18?['こんにちは','শুভ দিন']:['こんばんは','শুভ সন্ধ্যা']}
 pages.home=()=>{
   const acc=store.answered?Math.round(store.correct/store.answered*100):0;
-  view.innerHTML=`<div class="card hero"><h1><span class="jp">こんにちは！</span></h1><p class="muted">আজ একটু জাপানি শিখি।</p>
-  <div class="stats"><div><b>${store.answered}</b><span>উত্তর দিয়েছ</span></div><div><b>${acc}%</b><span>সঠিক</span></div><div><b>${store.stars.length}</b><span>★ সেভ করা শব্দ</span></div></div></div>
-  <div class="grid">${[['words','語','শব্দভান্ডার',`${words.length}টি শব্দ`],['quiz','問','কুইজ','৪ ধরনের অনুশীলন'],['cards','札','ফ্ল্যাশকার্ড','উল্টে মনে রাখো'],['speak','声','বলে অনুশীলন','বাংলা · English · 日本語'],['grammar','文','গ্রামার','Lesson 1–25'],['verbs','動','ক্রিয়ার রূপ',`${D.verbBankData.length}টি verb`],['kana','あ','কানা','Hiragana · Katakana'],['kanji','漢','কাঞ্জি',`${D.kanjiMasterData.length}টি, লেখাসহ`],['talk','話','সংলাপ','Kaiwa ও পড়া'],['listening','聴','লিসেনিং',`${X.listening.length}টি প্রশ্ন`],['mock','試','মক টেস্ট','Vocab · Grammar · Listening']].map(([k,i,t,s])=>`<button class="tile" data-go="${k}"><i>${i}</i><b>${t}</b><span>${s}</span></button>`).join('')}</div>`;
+  const done=store.day===today()?store.done:0,goal=20,[jp,bn]=greet();
+  const y=new Date();y.setDate(y.getDate()-1);
+  const streak=[today(),y.toLocaleDateString('en-CA')].includes(store.day)?store.streak:0;
+  const w=words[Math.floor(Date.now()/864e5)%words.length];
+  view.innerHTML=`<section class="hero"><div class="sun"></div><div class="waves"></div>
+    <p class="vert jp" aria-hidden="true">日本語を学ぼう</p><h1 class="jp">${jp}</h1><p>${bn}! আজ একটু জাপানি শিখি।</p>
+    <div class="goal"><div class="ring" style="--p:${Math.min(100,done/goal*100)}"><b>${done}</b><small>/${goal}</small></div>
+    <div><b>আজকের লক্ষ্য</b><span>${done>=goal?'পূরণ হয়েছে 🎉':`আর ${goal-done}টি প্রশ্ন`}</span><span>🔥 ${streak} দিনের ধারাবাহিকতা</span></div></div></section>
+  <div class="stats">${[[store.answered,'উত্তর',''],[acc,'সঠিক','%'],[store.stars.length,'সেভ করা','']].map(([n,t,u])=>`<div><b data-count="${n}" data-unit="${u}">0${u}</b><span>${t}</span></div>`).join('')}</div>
+  <div class="word card"><div class="grow"><small>আজকের শব্দ</small><div class="jp">${esc(w.j)}</div><p>${esc(w.b)} <span class="muted">· ${esc(w.u)}</span></p></div><button class="icon" data-say="${esc(w.j)}" aria-label="শোনো">🔊</button></div>
+  ${TILES.map(([title,list])=>`<h2>${title}</h2><div class="grid">${list.map(([k,i,t,d])=>`<button class="tile" data-go="${k}"><i>${i}</i><b>${t}</b><span>${d}</span></button>`).join('')}</div>`).join('')}`;
+  $$('[data-count]').forEach(el=>{const n=+el.dataset.count,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/800);el.textContent=Math.round(n*k)+el.dataset.unit;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
 };
 
 let wf={lesson:0,q:'',lang:'bn-BD',star:false,n:40};
@@ -106,10 +126,10 @@ function run(items,title){
     ${q.options.map((o,n)=>`<button class="opt jp" data-n="${n}">${esc(o)}</button>`).join('')}<div id="after"></div>`;
     if(q.say){$('#play').onclick=()=>say(q.say);say(q.say)}
     $$('.opt').forEach(b=>b.onclick=()=>{
-      const ok=+b.dataset.n===q.answer;store.answered++;
+      const ok=+b.dataset.n===q.answer;store.answered++;bump();
       if(ok){store.correct++;score++}else missed.push(q);save();
       $$('.opt').forEach((o,n)=>{o.disabled=true;if(n===q.answer)o.classList.add('good')});if(!ok)b.classList.add('bad');
-      $('#after').innerHTML=`<div class="card">${ok?'✅ সঠিক!':'❌ ঠিক হয়নি'}${q.exp?`<p class="muted">${esc(q.exp)}</p>`:''}${q.say?`<p class="jp">${esc(q.say)}</p>`:''}</div><button class="btn" id="next">পরেরটি →</button>`;
+      stamp(ok);$('#after').innerHTML=`<div class="card pop">${ok?'✅ সঠিক!':'❌ ঠিক হয়নি'}${q.exp?`<p class="muted">${esc(q.exp)}</p>`:''}${q.say?`<p class="jp">${esc(q.say)}</p>`:''}</div><button class="btn" id="next">পরেরটি →</button>`;
       $('#next').onclick=()=>{i++;show();scrollTo(0,0)};
     });
   };
@@ -134,10 +154,10 @@ pages.quiz=()=>{
 let cl=1;
 pages.cards=()=>{
   let list=words.filter(w=>w.l==cl),i=0,back=false;
-  view.innerHTML=head('ফ্ল্যাশকার্ড','কার্ডে চাপ দিলে উল্টে যাবে')+lessonSelect(cl,false)+`<button class="card flash" id="card"></button><div class="row"><button class="btn alt" id="prev">←</button><button class="btn alt grow" id="hear">🔊 শোনো</button><button class="btn" id="next">→</button></div><button class="btn alt" id="mix">🔀 এলোমেলো</button>`;
-  const draw=()=>{const w=list[i];$('#card').innerHTML=back?`<div class="q">${esc(w.b)}</div><p class="muted">${esc(w.u)} ${w.k?'· '+esc(w.k):''}</p>`:`<div class="q jp">${esc(w.j)}</div><p class="muted">${i+1} / ${list.length}</p>`};
-  const move=d=>{i=(i+d+list.length)%list.length;back=false;draw()};
-  $('#card').onclick=()=>{back=!back;draw()};$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);$('#hear').onclick=()=>say(list[i].j);
+  view.innerHTML=head('ফ্ল্যাশকার্ড','কার্ডে চাপ দিলে উল্টে যাবে')+lessonSelect(cl,false)+`<button class="flash" id="card"><span class="face front"></span><span class="face back"></span></button><div class="row"><button class="btn alt" id="prev">←</button><button class="btn alt grow" id="hear">🔊 শোনো</button><button class="btn" id="next">→</button></div><button class="btn alt" id="mix">🔀 এলোমেলো</button>`;
+  const draw=()=>{const w=list[i],c=$('#card');c.querySelector('.front').innerHTML=`<span class="q jp">${esc(w.j)}</span><span class="muted">${i+1} / ${list.length}</span>`;c.querySelector('.back').innerHTML=`<span class="q">${esc(w.b)}</span><span class="muted">${esc(w.u)} ${w.k?'· '+esc(w.k):''}</span>`;c.classList.toggle('flipped',back)};
+  const move=d=>{i=(i+d+list.length)%list.length;back=false;const c=$('#card');c.classList.add('swap');draw();c.offsetWidth;c.classList.remove('swap');c.animate([{opacity:0,translate:d*40+'px 0'},{opacity:1,translate:'0 0'}],{duration:260,easing:'ease-out'})};
+  $('#card').onclick=()=>{back=!back;$('#card').classList.toggle('flipped',back)};$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);$('#hear').onclick=()=>say(list[i].j);
   $('#mix').onclick=()=>{list=shuf(list);i=0;back=false;draw()};
   $('#lesson').onchange=e=>{cl=+e.target.value;pages.cards()};draw();
 };
@@ -239,6 +259,29 @@ pages.mock=()=>{
     run(qs.map(q=>({text:q.say?'':q.prompt,say:q.say,hint:q.label,options:q.options,answer:q.answer,exp:q.exp})),'মক টেস্ট')});
 };
 
+/* ---------- motion ---------- */
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stamp(ok){
+  const el=document.createElement('div');el.className='stamp jp'+(ok?'':' no');el.textContent=ok?'正':'惜';el.setAttribute('aria-hidden','true');
+  document.body.append(el);setTimeout(()=>el.remove(),900);
+  if(ok)petals(14,true);else navigator.vibrate?.(80);
+}
+function petals(n,burst){
+  if(calm)return;
+  for(let k=0;k<n;k++){
+    const p=document.createElement('i');p.className='petal';
+    const x=Math.random()*innerWidth,size=8+Math.random()*9;
+    p.style.cssText=`left:${x}px;width:${size}px;height:${size*.8}px`;document.body.append(p);
+    const a=p.animate([{transform:'translate(0,0) rotate(0)',opacity:.85},{transform:`translate(${Math.random()*160-80}px,${innerHeight+40}px) rotate(${Math.random()*720}deg)`,opacity:.15}],{duration:(burst?1500:7000)+Math.random()*(burst?900:6000),delay:burst?Math.random()*250:Math.random()*3000});
+    a.onfinish=()=>p.remove();
+  }
+}
+setInterval(()=>{if(!document.hidden&&(location.hash===''||location.hash==='#home'))petals(2)},2600);
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.tile,.btn,.opt,.chip,.mic,nav button');if(!b||calm)return;
+  b.animate([{scale:1},{scale:.95},{scale:1}],{duration:240,easing:'ease-out'});
+});
+
 /* ---------- routing ---------- */
 const nav=[['home','家','হোম'],['words','語','শব্দ'],['speak','声','বলো'],['quiz','問','কুইজ'],['talk','話','সংলাপ']];
 function route(){
@@ -246,6 +289,9 @@ function route(){
   const p=pages[location.hash.slice(1)]?location.hash.slice(1):'home';
   $('#nav').innerHTML=nav.map(([k,i,t])=>`<button class="${k===p?'on':''}" data-go="${k}"><i>${i}</i>${t}</button>`).join('');
   pages[p]();scrollTo(0,0);
+  view.classList.remove('enter');view.offsetWidth;view.classList.add('enter');
+  $$('#view .tile,#view .kgrid button').forEach((el,n)=>el.style.setProperty('--d',Math.min(n,20)*35+'ms'));
+  if(p==='home')petals(10);
 }
 document.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]'),s=e.target.closest('[data-say]');
