@@ -16,16 +16,29 @@ $('#theme').onclick=()=>{store.theme=store.theme==='dark'?'light':'dark';documen
 let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)};
 
 /* ---------- speech: text to speech + speech to text ---------- */
+const NP=window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins:null;
 function say(text,rate=.85){
+  if(NP)return void NP.TextToSpeech.speak({text:text.replace(/___/g,' '),lang:'ja-JP',rate}).catch(()=>toast('ফোনে জাপানি ভয়েস (Text-to-speech) ইনস্টল করা নেই'));
   if(!('speechSynthesis' in window))return toast('এই ডিভাইসে উচ্চারণ শোনানো যাচ্ছে না');
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/___/g,' '));u.lang='ja-JP';u.rate=rate;speechSynthesis.speak(u);
 }
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SR=NP||window.SpeechRecognition||window.webkitSpeechRecognition;
 const LANGS={'bn-BD':'বাংলা','en-US':'English','ja-JP':'日本語'};
 const ERR={'not-allowed':'মাইক্রোফোনের অনুমতি দাও (ব্রাউজারের সাইট সেটিংস)','service-not-allowed':'এই ব্রাউজারে ভয়েস সার্ভিস বন্ধ। Chrome দিয়ে খোলো','no-speech':'কিছু শোনা যায়নি, আবার বলো','audio-capture':'মাইক্রোফোন পাওয়া যায়নি',network:'ভয়েস ইনপুটের জন্য ইন্টারনেট লাগবে','language-not-supported':'এই ভাষা এই ডিভাইসে সাপোর্ট করে না'};
 let rec=null;
 function stopRec(){const r=rec;rec=null;if(r){r.onresult=r.onerror=r.onend=null;r.abort()}$$('.on[data-mic]').forEach(b=>b.classList.remove('on'))}
+async function listenNative(lang,button,onText){
+  button.classList.add('on');
+  try{
+    if(!(await NP.SpeechRecognition.available()).available)return toast('ফোনে Google ভয়েস সার্ভিস পাওয়া যায়নি');
+    if((await NP.SpeechRecognition.requestPermissions()).speechRecognition!=='granted')return toast(ERR['not-allowed']);
+    const {matches}=await NP.SpeechRecognition.start({language:lang,maxResults:3,popup:true,partialResults:false});
+    if(matches?.length&&button.isConnected)onText(matches[0],true,matches);
+  }catch{toast('কিছু শোনা যায়নি, আবার বলো')}
+  finally{button.classList.remove('on')}
+}
 function listen(lang,button,onText){
+  if(NP)return void listenNative(lang,button,onText);
   if(!SR)return toast('এই ব্রাউজারে ভয়েস ইনপুট নেই। Chrome বা Safari ব্যবহার করো');
   if(rec){stopRec();return}
   const r=rec=new SR();r.lang=lang;r.interimResults=true;r.maxAlternatives=3;
@@ -229,7 +242,7 @@ pages.mock=()=>{
 /* ---------- routing ---------- */
 const nav=[['home','家','হোম'],['words','語','শব্দ'],['speak','声','বলো'],['quiz','問','কুইজ'],['talk','話','সংলাপ']];
 function route(){
-  stopRec();if('speechSynthesis' in window)speechSynthesis.cancel();
+  stopRec();if('speechSynthesis' in window)speechSynthesis.cancel();if(NP)NP.TextToSpeech.stop().catch(()=>{});
   const p=pages[location.hash.slice(1)]?location.hash.slice(1):'home';
   $('#nav').innerHTML=nav.map(([k,i,t])=>`<button class="${k===p?'on':''}" data-go="${k}"><i>${i}</i>${t}</button>`).join('');
   pages[p]();scrollTo(0,0);
