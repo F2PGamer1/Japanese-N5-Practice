@@ -177,3 +177,88 @@ button:focus-visible { outline:2px solid #55e8dc !important; outline-offset:3px;
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
 }
+
+
+/* NEO NIHONGO · lightweight 3D universe */
+.neo3d-stage {
+  position:fixed;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 1.1s ease;
+  background:
+    radial-gradient(ellipse at 50% 48%,rgba(27,79,112,.13),transparent 55%),
+    radial-gradient(ellipse at 85% 12%,rgba(91,68,171,.10),transparent 38%);
+}
+.neo3d-stage.neo3d-ready { opacity:1; }
+.neo3d-canvas { display:block;width:100%;height:100%; }
+.neo3d-stage::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,rgba(5,11,22,.22),transparent 30%,transparent 70%,rgba(5,11,22,.2)),
+             linear-gradient(180deg,rgba(5,11,22,.12),transparent 28%,transparent 72%,rgba(5,11,22,.24));
+}
+.app { isolation:isolate; }
+.topbar { transform:translateZ(0); }
+.panel {
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .panel:not(.login-wrap) {
+    transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+  }
+  .panel:not(.login-wrap):hover {
+    transform:perspective(1200px) rotateX(var(--neo-tilt-x,0deg)) rotateY(var(--neo-tilt-y,0deg)) translateY(-2px);
+    border-color:rgba(85,232,220,.34) !important;
+  }
+}
+.login-wrap {
+  transform:perspective(1400px) translateZ(0);
+  overflow:hidden;
+}
+.login-wrap::before {
+  content:"";
+  position:absolute;
+  width:240px;
+  height:240px;
+  right:-95px;
+  top:-110px;
+  border:1px solid rgba(85,232,220,.2);
+  border-radius:50%;
+  box-shadow:0 0 0 22px rgba(85,232,220,.025),0 0 0 46px rgba(140,131,255,.025),inset 0 0 35px rgba(85,232,220,.08);
+  pointer-events:none;
+}
+.login-wrap::after {
+  content:"日本語 · N5";
+  position:absolute;
+  right:24px;
+  bottom:18px;
+  color:rgba(131,210,231,.22);
+  font-size:clamp(20px,4vw,38px);
+  font-weight:700;
+  letter-spacing:.16em;
+  pointer-events:none;
+}
+.home-glance-card,.stat,.mode,.jlpt-mock-launch,.grammar-guide-launch,
+.verb-forms-launch,.vocabulary-reading-launch,.kanji-launch,.kaiwa-launch {
+  transform-style:preserve-3d;
+}
+.home-glance-card:hover .home-glance-kicker,
+.stat:hover .stat-label { color:#c4f8ff !important; }
+.neo3d-fallback { opacity:.5; }
+@media (max-width:700px) {
+  .neo3d-stage { opacity:.42; }
+  .neo3d-stage::after {
+    background:linear-gradient(180deg,rgba(5,11,22,.15),transparent 30%,rgba(5,11,22,.18));
+  }
+  .login-wrap::after { font-size:18px;right:16px;bottom:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .neo3d-stage { opacity:.35; }
+  .neo3d-stage,.neo3d-stage * { transition:none !important; }
+  .panel { transform:none !important; }
+}
