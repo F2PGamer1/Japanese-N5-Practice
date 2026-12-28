@@ -1,5 +1,5 @@
-const CACHE_NAME = 'japanese-n5-practice-v1';
-const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'japanese-n5-practice-v2';
+const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './css/neo-futuristic.css', './js/neo-3d.js'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
