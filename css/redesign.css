@@ -1,0 +1,36 @@
+/* Redesign layer: calm ink-navy + vermilion. Delete this file's <link> to undo the look. */
+:root{--bg:#12141c;--panel:#1b1e29;--panel2:#232736;--line:#303547;--text:#f4f1ea;--muted:#a9adbd;--accent:#ff7a5c;--accent2:#ffb38a}
+html,body{background:var(--bg)!important}
+#si-animated-backdrop,#color-fog-layer,#jp-parallax-wall,#neo-3d-canvas,.firefly-field{display:none!important}
+.app .panel,.app .stat,.app .topbar{background:var(--panel)!important;border:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:16px!important}
+.app .panel::before,.app .panel::after,.app .stat::before,.app .stat::after{display:none!important}
+.app .topbar{display:flex;flex-wrap:nowrap!important;align-items:center;padding:12px 14px!important;margin-bottom:12px}
+body.login-mode .app .topbar{display:none!important}
+.app .top-actions{width:auto!important;flex:0 0 auto;margin:0!important}
+.rd-by{font-size:11px;color:var(--muted)}
+.app .brand-mark,.app .login-mark{background:var(--accent)!important;color:#1b0e0a!important;box-shadow:none!important}
+.app .primary{background:var(--accent)!important;color:#1b0e0a!important;box-shadow:none!important}
+.app .gradient-text{background:none!important;-webkit-text-fill-color:var(--accent)!important;color:var(--accent)!important}
+#home-screen .layout{margin:0 0 16px}
+#home-screen .mode.active{border-color:var(--accent)!important;background:#ff7a5c1f!important}
+#home-screen .mode-icon,#home-screen .home-profile-kicker,#home-screen .stat-value,#home-screen .home-rule-count strong,#home-screen .grammar-progress-meta{color:var(--accent)!important;background:none!important;-webkit-text-fill-color:currentColor}
+#home-screen .home-profile-picture{border-color:var(--accent)}
+/* lesson progress scrolls inside its own box */
+#home-screen #lesson-progress{max-height:430px;overflow-y:auto}
+.rd-heading{font-size:17px;margin:22px 2px 10px}
+#home-screen .rd-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+#home-screen .rd-tiles>.panel{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;gap:10px!important;padding:14px!important;margin:0!important;min-width:0;text-align:left!important}
+#home-screen .rd-tiles [class*=-desc],#home-screen .rd-tiles [class*=-copy] p{display:none!important}
+#home-screen .rd-tiles [class*=-title]{font-size:13.5px!important;line-height:1.45}
+#home-screen .rd-tiles [class*=-mark],#home-screen .rd-tiles .vocab-read-icon{width:44px!important;height:44px!important;flex:0 0 44px!important;font-size:17px!important;border-radius:12px!important;margin:0!important;background:#ff7a5c1f!important;color:var(--accent)!important;box-shadow:none!important;display:grid;place-items:center}
+#home-screen .rd-tiles button{width:100%!important;margin:0!important;min-height:40px;padding:8px!important;font-size:12.5px!important}
+#home-screen .rd-tiles .grammar-home-actions{display:grid!important;gap:6px;width:100%;margin:0!important}
+#home-screen .rd-tiles>.panel>button,#home-screen .rd-tiles>.panel>.grammar-home-actions{margin-top:auto!important}
+@media(min-width:760px){#home-screen .rd-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.neo3d-stage{display:none!important}
+#home-screen .rd-tiles>.panel>button{position:static!important;grid-column:auto!important;align-self:stretch!important}
+#home-screen .mode,#home-screen .lesson-picker-head,#home-screen .select,#home-screen .tip,#home-screen .lesson-progress>*,.app .icon-btn,.app .secondary,.app .small-btn{background-color:var(--panel2)!important;background-image:none!important;border-color:var(--line)!important;box-shadow:none!important}
+#home-screen .mode.active{border-color:var(--accent)!important;background-color:#3a2a2c!important}
+#home-screen .rd-tiles [class*=-title]{background:none!important}
+#home-screen .pill{background:#ff7a5c1f!important;color:var(--accent)!important;border-color:transparent!important}
+#home-screen .rd-tiles>.panel>button{width:100%!important;min-width:0!important;max-width:100%!important;margin:auto 0 0!important;box-sizing:border-box}

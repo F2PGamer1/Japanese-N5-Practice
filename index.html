@@ -1125,7 +1125,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 <div class="app">
   <header class="topbar">
-    <div class="brand"><div class="brand-mark">日</div><div><div class="brand-title">Japanese N5 Vocabulary Practice - Created By SiRJ0</div></div></div>
+    <div class="brand"><div class="brand-mark">日</div><div><div class="brand-title">Japanese N5 Practice</div><div class="rd-by">by SiRJ0</div></div></div>
     <div class="top-actions"><button class="icon-btn" id="settings-open" aria-label="Settings" title="Settings">⚙</button><button class="icon-btn" id="theme-toggle" aria-label="Change accent theme" title="Change accent theme">◐</button></div>
   </header>
 
@@ -1157,52 +1157,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <div class="home-profile-info"><div class="home-profile-kicker">YOUR PROFILE</div><div class="home-profile-name" id="home-profile-name">Username</div><div class="home-profile-meta" id="home-profile-meta">Profile saved on this device</div></div>
       <button class="small-btn home-profile-edit" id="home-edit-profile" type="button">Edit</button>
     </section>
-    <section class="home-glance-grid" aria-label="Study overview">
-      <article class="panel home-glance-card home-clock-card"><div class="home-glance-kicker">LOCAL TIME</div><div class="home-clock-value" id="home-local-time">--:--:--</div><div class="home-clock-date" id="home-local-date">Local date</div></article>
-      <article class="panel home-glance-card home-rule-card"><div class="home-glance-kicker">GRAMMAR LIBRARY</div><div class="home-rule-count"><strong id="home-grammar-count">172</strong><span>rules</span></div><div class="home-clock-date"><b id="home-n5-core-count">77</b> N5 Core · <span id="home-grammar-lessons">25</span> Lessons</div></article>
-    </section>
-    <div class="stats">
-      <div class="stat"><div class="stat-label">▦ Vocabulary</div><div class="stat-value" id="stat-words">—</div></div>
-      <div class="stat"><div class="stat-label">✓ Accuracy</div><div class="stat-value" id="stat-accuracy">0%</div></div>
-      <div class="stat"><div class="stat-label">✦ Answered</div><div class="stat-value" id="stat-answered">0</div></div>
-      <div class="stat"><div class="stat-label">↗ Best score</div><div class="stat-value" id="stat-best">0%</div></div>
-    </div>
-    <section class="panel progress-gain-panel" id="progress-gain-panel" aria-live="polite" aria-label="New progress added">
-      <div class="progress-gain-head"><div><div class="progress-gain-title">✦ নতুন Progress যোগ হয়েছে!</div><div class="progress-gain-sub">শেষ practice-এর পর তোমার অগ্রগতি কতটা বেড়েছে</div></div><button type="button" class="progress-gain-close" id="progress-gain-dismiss">ঠিক আছে</button></div>
-      <div class="progress-gain-grid" id="progress-gain-grid"></div>
-    </section>
-    <section class="panel grammar-progress-panel" aria-label="Grammar test progress">
-      <div class="grammar-ring" id="grammar-progress-ring" style="--progress:0%" role="img" aria-label="Grammar progress 0 percent"><div class="grammar-ring-inner"><div class="grammar-ring-value" id="grammar-progress-percent">0%</div><div class="grammar-ring-label">Grammar</div></div></div>
-      <div class="grammar-progress-copy"><div class="grammar-progress-title">Grammar Test Progress</div><div class="grammar-progress-desc">তোমার Grammar practice-এর অগ্রগতি এখানে জমা হবে। যত প্রশ্নের উত্তর দেবে, বৃত্তটি তত এগোবে।</div><div class="grammar-progress-meta" id="grammar-progress-meta">0 questions answered</div></div>
-    </section>
-    <section class="panel jlpt-mock-launch" aria-label="Full JLPT N5 mock examination · Vocabulary, Kanji, Grammar & Listening">
-      <div class="jlpt-mock-launch-mark">N5</div>
-      <div class="grammar-guide-launch-copy"><div class="grammar-guide-launch-title">🎓 JLPT N5 Full Mock Exam · 180-point estimate</div><div class="grammar-guide-launch-desc">Vocabulary 20 min · Grammar & Reading 40 min · Listening 30 min। JLPT N5 timing, Easy ও Hard mode, প্রতিবার random question, exam শেষে section-wise result এবং ভুল প্রশ্নের review।</div></div>
-      <button class="primary" id="open-jlpt-mock" type="button">Mock Exam শুরু ↗</button>
-    </section>
-
-    <section class="panel grammar-guide-launch" aria-label="Grammar rules library">
-      <div class="grammar-guide-launch-copy"><div class="grammar-guide-launch-title">📚 Grammar Rules Library · Lesson 1–25</div><div class="grammar-guide-launch-desc">শুধু Grammar Pattern ও Rules-এর পরিষ্কার তালিকা। Lesson 1–10 N5 Core, Lesson 11–25 Extended Rules। বিস্তারিত ব্যাখ্যা ও উদাহরণের পুরোনো guide-ও রাখা হয়েছে।</div></div>
-      <div class="grammar-home-actions"><button class="primary" id="open-grammar-rules" type="button">শুধু Grammar Rules ↗</button><button class="secondary" id="open-grammar-guide" type="button">Full Grammar Guide</button></div>
-    </section>
-
-    <section class="panel verb-forms-launch" aria-label="Japanese verb forms study guide">
-      <div class="verb-forms-mark">動詞</div><div class="grammar-guide-launch-copy"><div class="grammar-guide-launch-title">🔤 Verb Forms Studio · ます / て / ない / た / Dictionary</div><div class="grammar-guide-launch-desc">N5/N4-এ বহুল ব্যবহৃত ২২২টি study-set verb খুঁজে দেখো। ます, dictionary, ない, て, た, potential, volitional, passive, causative-সহ form converter এক জায়গায়। JLPT level tag আনুমানিক, official list নয়।</div></div><button class="primary" id="open-verb-forms" type="button">Verb Forms শিখি ↗</button>
-    </section>
-    <section class="panel vocabulary-reading-launch" aria-label="Vocabulary reading only">
-      <div class="vocab-read-icon" aria-hidden="true">あ</div>
-      <div class="vocabulary-reading-copy"><div class="grammar-guide-launch-title">📖 Vocabulary Reading · Lesson 1–25</div><div class="grammar-guide-launch-desc">সব Lesson-এর vocabulary আলাদা করে পড়ো—Japanese, Romaji, বাংলা অর্থ ও থাকলে Kanji। এটি শুধু পড়ার জন্য; এখানে quiz বা test শুরু হবে না।</div></div>
-      <button class="primary" id="open-vocabulary-reading" type="button">শুধু Vocabulary পড়ি ↗</button>
-    </section>
-
-    <section class="panel kanji-launch" aria-label="Kanji Master Lesson 3 to 12">
-      <div class="kanji-launch-mark">漢</div><div class="kanji-launch-copy"><div class="grammar-guide-launch-title">漢字 Kanji Master · Lesson 3–12</div><div class="grammar-guide-launch-desc">১৪৫টি Kanji-এর Hiragana reading, Romaji উচ্চারণ, বাংলা অর্থ, আলাদা Test এবং Stroke Practice। Vocabulary ও Grammar থেকে সম্পূর্ণ আলাদা।</div></div><button class="primary" id="open-kanji-master" type="button">Kanji শিখি ↗</button>
-    </section>
-
-    <section class="panel grammar-guide-launch kaiwa-launch" aria-label="Kaiwa and Listening Studio">
-      <div class="kaiwa-launch-mark">会話</div><div class="grammar-guide-launch-copy"><div class="grammar-guide-launch-title">🎧 Kaiwa & Listening Studio · Lesson 1–25 + Mixed Lessons</div><div class="grammar-guide-launch-desc">২৫টি Lesson-এর পূর্ণ নতুন dialogue, Listening Passage, sentence practice, বাংলা অর্থ, Romaji, Japanese ও Bengali TTS এবং microphone pronunciation practice। Mixed Lessons mode-এ একাধিক Lesson মিশিয়ে অনুশীলন করো।</div></div><button class="primary" id="open-kaiwa-studio" type="button">Kaiwa শুরু করি ↗</button>
-    </section>
-
     <div class="layout">
       <section class="panel section">
         <div class="section-head"><div><div class="section-title">Start a practice</div></div><span class="pill">N5 · Beginner</span></div>
@@ -1241,6 +1195,54 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="section-head"><div><div class="section-title">Lesson progress</div></div><span class="pill" id="lesson-completion">0 / 25</span></div>
         <div class="lesson-progress" id="lesson-progress"></div>
       </aside>
+    </div>
+    <section class="home-glance-grid" aria-label="Study overview">
+      <article class="panel home-glance-card home-clock-card"><div class="home-glance-kicker">LOCAL TIME</div><div class="home-clock-value" id="home-local-time">--:--:--</div><div class="home-clock-date" id="home-local-date">Local date</div></article>
+      <article class="panel home-glance-card home-rule-card"><div class="home-glance-kicker">GRAMMAR LIBRARY</div><div class="home-rule-count"><strong id="home-grammar-count">172</strong><span>rules</span></div><div class="home-clock-date"><b id="home-n5-core-count">77</b> N5 Core · <span id="home-grammar-lessons">25</span> Lessons</div></article>
+    </section>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">▦ Vocabulary</div><div class="stat-value" id="stat-words">—</div></div>
+      <div class="stat"><div class="stat-label">✓ Accuracy</div><div class="stat-value" id="stat-accuracy">0%</div></div>
+      <div class="stat"><div class="stat-label">✦ Answered</div><div class="stat-value" id="stat-answered">0</div></div>
+      <div class="stat"><div class="stat-label">↗ Best score</div><div class="stat-value" id="stat-best">0%</div></div>
+    </div>
+    <section class="panel progress-gain-panel" id="progress-gain-panel" aria-live="polite" aria-label="New progress added">
+      <div class="progress-gain-head"><div><div class="progress-gain-title">✦ নতুন Progress যোগ হয়েছে!</div><div class="progress-gain-sub">শেষ practice-এর পর তোমার অগ্রগতি কতটা বেড়েছে</div></div><button type="button" class="progress-gain-close" id="progress-gain-dismiss">ঠিক আছে</button></div>
+      <div class="progress-gain-grid" id="progress-gain-grid"></div>
+    </section>
+    <section class="panel grammar-progress-panel" aria-label="Grammar test progress">
+      <div class="grammar-ring" id="grammar-progress-ring" style="--progress:0%" role="img" aria-label="Grammar progress 0 percent"><div class="grammar-ring-inner"><div class="grammar-ring-value" id="grammar-progress-percent">0%</div><div class="grammar-ring-label">Grammar</div></div></div>
+      <div class="grammar-progress-copy"><div class="grammar-progress-title">Grammar Test Progress</div><div class="grammar-progress-desc">তোমার Grammar practice-এর অগ্রগতি এখানে জমা হবে। যত প্রশ্নের উত্তর দেবে, বৃত্তটি তত এগোবে।</div><div class="grammar-progress-meta" id="grammar-progress-meta">0 questions answered</div></div>
+    </section>
+    <h2 class="rd-heading">পড়ার বিভাগ</h2>
+    <div class="rd-tiles">
+    <section class="panel jlpt-mock-launch" aria-label="Full JLPT N5 mock examination · Vocabulary, Kanji, Grammar & Listening">
+      <div class="jlpt-mock-launch-mark">N5</div>
+      <div class="grammar-guide-launch-copy"><div class="grammar-guide-launch-title">🎓 JLPT N5 Full Mock Exam · 180-point estimate</div><div class="grammar-guide-launch-desc">Vocabulary 20 min · Grammar & Reading 40 min · Listening 30 min। JLPT N5 timing, Easy ও Hard mode, প্রতিবার random question, exam শেষে section-wise result এবং ভুল প্রশ্নের review।</div></div>
+      <button class="primary" id="open-jlpt-mock" type="button">Mock Exam শুরু ↗</button>
+    </section>
+
+    <section class="panel grammar-guide-launch" aria-label="Grammar rules library">
+      <div class="grammar-guide-launch-copy"><div class="grammar-guide-launch-title">📚 Grammar Rules Library · Lesson 1–25</div><div class="grammar-guide-launch-desc">শুধু Grammar Pattern ও Rules-এর পরিষ্কার তালিকা। Lesson 1–10 N5 Core, Lesson 11–25 Extended Rules। বিস্তারিত ব্যাখ্যা ও উদাহরণের পুরোনো guide-ও রাখা হয়েছে।</div></div>
+      <div class="grammar-home-actions"><button class="primary" id="open-grammar-rules" type="button">শুধু Grammar Rules ↗</button><button class="secondary" id="open-grammar-guide" type="button">Full Grammar Guide</button></div>
+    </section>
+
+    <section class="panel verb-forms-launch" aria-label="Japanese verb forms study guide">
+      <div class="verb-forms-mark">動詞</div><div class="grammar-guide-launch-copy"><div class="grammar-guide-launch-title">🔤 Verb Forms Studio · ます / て / ない / た / Dictionary</div><div class="grammar-guide-launch-desc">N5/N4-এ বহুল ব্যবহৃত ২২২টি study-set verb খুঁজে দেখো। ます, dictionary, ない, て, た, potential, volitional, passive, causative-সহ form converter এক জায়গায়। JLPT level tag আনুমানিক, official list নয়।</div></div><button class="primary" id="open-verb-forms" type="button">Verb Forms শিখি ↗</button>
+    </section>
+    <section class="panel vocabulary-reading-launch" aria-label="Vocabulary reading only">
+      <div class="vocab-read-icon" aria-hidden="true">あ</div>
+      <div class="vocabulary-reading-copy"><div class="grammar-guide-launch-title">📖 Vocabulary Reading · Lesson 1–25</div><div class="grammar-guide-launch-desc">সব Lesson-এর vocabulary আলাদা করে পড়ো—Japanese, Romaji, বাংলা অর্থ ও থাকলে Kanji। এটি শুধু পড়ার জন্য; এখানে quiz বা test শুরু হবে না।</div></div>
+      <button class="primary" id="open-vocabulary-reading" type="button">শুধু Vocabulary পড়ি ↗</button>
+    </section>
+
+    <section class="panel kanji-launch" aria-label="Kanji Master Lesson 3 to 12">
+      <div class="kanji-launch-mark">漢</div><div class="kanji-launch-copy"><div class="grammar-guide-launch-title">漢字 Kanji Master · Lesson 3–12</div><div class="grammar-guide-launch-desc">১৪৫টি Kanji-এর Hiragana reading, Romaji উচ্চারণ, বাংলা অর্থ, আলাদা Test এবং Stroke Practice। Vocabulary ও Grammar থেকে সম্পূর্ণ আলাদা।</div></div><button class="primary" id="open-kanji-master" type="button">Kanji শিখি ↗</button>
+    </section>
+
+    <section class="panel grammar-guide-launch kaiwa-launch" aria-label="Kaiwa and Listening Studio">
+      <div class="kaiwa-launch-mark">会話</div><div class="grammar-guide-launch-copy"><div class="grammar-guide-launch-title">🎧 Kaiwa & Listening Studio · Lesson 1–25 + Mixed Lessons</div><div class="grammar-guide-launch-desc">২৫টি Lesson-এর পূর্ণ নতুন dialogue, Listening Passage, sentence practice, বাংলা অর্থ, Romaji, Japanese ও Bengali TTS এবং microphone pronunciation practice। Mixed Lessons mode-এ একাধিক Lesson মিশিয়ে অনুশীলন করো।</div></div><button class="primary" id="open-kaiwa-studio" type="button">Kaiwa শুরু করি ↗</button>
+    </section>
     </div>
   </section>
 
@@ -3070,7 +3072,7 @@ prefs.wallpaperSpeed=['fast','faster','ultra'].includes(prefs.wallpaperSpeed)?pr
 prefs.accent=Number.isInteger(Number(prefs.accent))&&Number(prefs.accent)>=0&&Number(prefs.accent)<3?Number(prefs.accent):defaultPrefs.accent;
 const storedLearned=readStore(storageKeys.learned,[]);
 let learned = new Set([...stats.learned,...(Array.isArray(storedLearned)?storedLearned.filter(v=>typeof v==='string'&&v.trim()):[])]);
-const accents = [{a:'#55e0c0',b:'#75caff'},{a:'#a89bff',b:'#f09bda'},{a:'#ffbf69',b:'#ff8b9d'}];
+const accents = [{a:'#ff7a5c',b:'#ffb38a'},{a:'#a89bff',b:'#f09bda'},{a:'#ffbf69',b:'#ff8b9d'}];
 const accountKey='n5master_local_profile_v1';const authKey='n5master_auth_v1';let account=readStore(accountKey,null),editingProfile=false,previewData='';
 function updateLoginView(){const quick=$('quick-login');if(quick){quick.hidden=!!editingProfile||!account;if(account&&!editingProfile){$('quick-login-avatar').src=account.picture||'';$('quick-login-name').textContent=account.name;}}
   const editing=editingProfile&&!!account;
@@ -6206,5 +6208,6 @@ html.mobile-performance .jp-parallax-wall { display: none !important; }
 </script>
 
 <script type="module" src="./js/neo-3d.js"></script>
+<link rel="stylesheet" href="./css/redesign.css">
 </body>
 </html>
